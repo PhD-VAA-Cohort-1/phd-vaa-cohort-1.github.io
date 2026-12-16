@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCS VAA k1</title>
+<meta name="claude:search" content="NCS VAA k1: công cụ chuẩn bị dữ liệu cho tổng quan tài liệu có hệ thống: gộp tệp Web of Science, Scopus, RIS và BibTeX, loại bản ghi trùng, sàng lọc có ghi lý do, thống kê trắc lượng thư mục, lập bản đồ biến nghiên cứu bằng quy tắc hoặc AI, trích phiếu toàn văn từ PDF và vẽ sơ đồ PRISMA. Giao diện xanh rừng với đường ống xử lý dữ liệu ở đầu trang. Phần AI mặc định dùng Google Gemini bằng khoá API riêng của người dùng (cũng hỗ trợ Groq, OpenRouter, OpenAI, Anthropic), khoá không được lưu. Tương tự VOSviewer, Bibliometrix hay Rayyan nhưng chạy trong trình duyệt.">
+<meta name="description" content="NCS VAA k1 – xưởng tổng quan tài liệu cho nghiên cứu sinh: gộp dữ liệu Web of Science và Scopus, loại trùng, sàng lọc, trắc lượng thư mục, bản đồ biến nghiên cứu bằng AI và sơ đồ PRISMA 2020.">
+<meta property="og:title" content="NCS VAA k1 – Xưởng tổng quan tài liệu">
+<meta property="og:description" content="Gộp WoS/Scopus, loại trùng, sàng lọc, bản đồ biến nghiên cứu bằng AI và sơ đồ PRISMA, chạy ngay trong trình duyệt.">
+<meta name="theme-color" content="#00433D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23C87A19'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='9' cy='10' r='3.2'/%3E%3Ccircle cx='23' cy='10' r='3.2'/%3E%3Ccircle cx='16' cy='23' r='3.8'/%3E%3C/g%3E%3Cpath d='M9 10L16 23M23 10L16 23M9 10H23' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F8FAF9,#111414);--card:light-dark(#FFFFFF,#191C1C);--low:light-dark(#F2F4F3,#1D2020);--hi:light-dark(#E6E9E8,#272B2A);
+--ink:light-dark(#191C1C,#E1E3E2);--mute:light-dark(#3F4947,#BEC9C6);--line:light-dark(#BEC9C6,#3F4947);
+--pri:light-dark(#00433D,#90D3CA);--pri2:light-dark(#0F5C55,#5FB3A8);--onpri:light-dark(#FFFFFF,#003732);--pritint:light-dark(#DAE5E2,#14302D);
+--band:light-dark(#00433D,#0A2523);--bandink:#EAF5F2;--bandmute:#9ED8CF;
+--acc:light-dark(#8B5000,#FFB870);--accf:#C87A19;--accbg:light-dark(#FFDCBE,#4A2800);
+--err:light-dark(#BA1A1A,#FFB4AB);--errbg:light-dark(#FFDAD6,#4F0B0B);--ok:light-dark(#1B6B46,#86D9AE);--okbg:light-dark(#D3F4E2,#0B3B24);
+--ff:"Source Sans 3",system-ui,sans-serif;--fh:"Outfit",system-ui,sans-serif;--fm:"Fira Code",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ff);overflow-x:clip}
+h1,h2,h3{font-family:var(--fh);font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(22px,2.6vw,28px)}h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:6px}h3{font-size:17px;margin-bottom:8px}
+p{margin:6px 0 12px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{background:var(--band);color:var(--bandink)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:16px 4px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--accf);display:grid;place-items:center;flex:none}
+.brand p{margin:0;color:var(--bandmute);font-size:14px}
+.save{color:var(--bandmute);font-size:14px}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding-block:18px 22px}
+.stage{padding:14px 18px;background:rgba(255,255,255,.07)}
+.stage:first-child{border-radius:12px 0 0 12px}.stage:last-child{border-radius:0 12px 12px 0;background:rgba(200,122,25,.22)}
+.stage b{display:block;font:600 clamp(28px,4.6vw,46px)/1.05 var(--fh);color:#fff;font-variant-numeric:tabular-nums}
+.stage span{color:var(--bandink);font-size:15px}
+.stage small{display:block;color:#FFC98A;font-size:13px;margin-top:2px}
+@media(max-width:640px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{border-radius:0!important}}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{flex:none;color:var(--bandmute);text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+nav.tabs a:hover{color:#fff}
+nav.tabs a[aria-current]{background:var(--bg);color:var(--ink)}
+main{padding-block:28px 72px}
+section.v{display:none}section.v.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.split{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:start}
+.grid3{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:20px}
+.stack-v>*+*{margin-top:20px}
+.mute{color:var(--mute)}.small{font-size:14px}.num{font-family:var(--fm);font-size:14px;font-variant-numeric:tabular-nums}.r{text-align:right}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{font:600 15px var(--ff);min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--pri);background:var(--pri);color:var(--onpri);cursor:pointer}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--pri)}
+.btn.acc{background:var(--accf);border-color:var(--accf);color:#fff}
+.link{background:none;border:0;color:var(--pri);font:600 14px var(--ff);cursor:pointer;padding:8px;min-height:36px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accf);outline-offset:2px}
+input[type=text],input[type=number],input[type=search],textarea,select{font:16px var(--ff);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-height:44px}
+textarea{min-height:88px;resize:vertical;line-height:1.45}
+input[type=range]{width:100%;accent-color:var(--pri2)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--pri2)}
+.fld{display:block;margin:12px 0;font-weight:600;font-size:15px}.fld>span{display:block;font-weight:400;color:var(--mute);font-size:14px;margin:2px 0 6px}
+.chk{display:flex;gap:8px;align-items:center;min-height:36px;font-size:15px}.chk .num{margin-left:auto;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px dashed var(--pri2);border-radius:12px;padding:28px 16px;margin:14px 0;background:var(--pritint);cursor:pointer;text-align:center}
+.drop.over{background:var(--accbg);border-color:var(--accf)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop b{font:600 18px var(--fh);color:var(--pri)}.drop span{color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+.t th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.t td{padding:10px;border-bottom:1px solid var(--hi);vertical-align:top}
+.t tr.sel td{background:var(--pritint)}
+.t summary{cursor:pointer;font-weight:600;list-style:none}.t summary::-webkit-details-marker{display:none}
+.t details p{font-size:14px;color:var(--mute);max-width:75ch}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--hi);color:var(--mute);margin:1px 2px 1px 0;white-space:nowrap}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.pill.in{background:var(--okbg);color:var(--ok)}.pill.out{background:var(--errbg);color:var(--err)}.pill.wait{background:var(--accbg);color:var(--acc)}
+.big b{display:block;font:600 44px/1 var(--fh);color:var(--pri);margin:8px 0 2px}.big span{color:var(--mute)}
+.bars{display:grid;gap:7px;margin:14px 0}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar i{display:block;height:12px;background:var(--hi);border-radius:3px;overflow:hidden}
+.bar em{display:block;height:100%;background:var(--pri2)}
+.bar.a em{background:var(--accf)}.bar.e em{background:var(--err)}
+.bar b{font:500 13px var(--fm);text-align:right}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:3px;margin:18px 0 20px}
+.kpi{background:var(--card);border-top:3px solid var(--pri2);padding:14px 16px}
+.kpi b{display:block;font:600 32px/1.05 var(--fh);color:var(--ink)}.kpi span{color:var(--mute);font-size:14px}
+.kpi:nth-child(6){border-color:var(--accf)}
+.cols{display:flex;align-items:flex-end;gap:4px;height:200px;padding-top:20px;margin-top:10px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.col em{display:block;width:100%;background:var(--pri2);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.col em::before{content:attr(data-n);position:absolute;top:-18px;left:0;right:0;text-align:center;font:500 11px var(--fm);color:var(--mute)}
+.col.pk em{background:var(--accf)}
+.col span{font:500 11px var(--fm);color:var(--mute)}
+.maphead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
+.maphead h1{max-width:30ch}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:20px;align-items:start}
+@media(max-width:960px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+.graph{padding:8px;position:relative}
+svg.net{display:block;width:100%;touch-action:manipulation}
+svg.net text{font:600 12.5px var(--ff);fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+svg.net .nd{cursor:pointer}svg.net .ed{cursor:pointer}
+svg.net .dim{opacity:.13}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);padding:6px 10px 4px}
+.key i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.prog{height:8px;background:var(--hi);border-radius:4px;overflow:hidden;margin:10px 0 4px}.prog em{display:block;height:100%;width:0;background:var(--accf);transition:width .3s}
+.note{font-size:14px;background:var(--accbg);color:var(--ink);border-radius:8px;padding:10px 12px;margin:10px 0}
+.gap li{margin:6px 0;font-size:15px}.gap ul{padding-left:18px;margin:6px 0}
+.ev td:nth-child(5){max-width:46ch;font-size:14px;color:var(--mute)}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;font:600 14px var(--ff);color:var(--mute);padding:8px 14px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pri);color:var(--onpri)}
+.prisma{display:grid;grid-template-columns:7em minmax(0,1fr) 28px minmax(0,1fr);gap:14px 0;align-items:stretch;margin-top:12px}
+.ph{writing-mode:vertical-rl;transform:rotate(180deg);background:var(--pri);color:var(--onpri);border-radius:8px;display:flex;align-items:center;justify-content:center;font:600 15px var(--fh);margin-right:14px;padding:8px 0}
+.pb{border:1.5px solid var(--pri2);border-radius:8px;padding:12px 14px;background:var(--card)}
+.pb b{font:600 22px var(--fh);color:var(--pri)}.pb ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.pb.x{border-color:var(--err)}.pb.x b{color:var(--err)}.pb.f{background:var(--pritint)}
+.arr{display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:20px}
+.blank{grid-column:3/5}
+@media(max-width:640px){.prisma{grid-template-columns:minmax(0,1fr)}.ph{writing-mode:horizontal-tb;transform:none;margin:0}.arr{transform:rotate(90deg)}.blank{display:none}}
+.exp{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:12px}
+.exp button{text-align:left;display:block;width:100%;min-height:72px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font:15px var(--ff)}
+.exp button:hover{border-color:var(--pri2);background:var(--pritint)}
+.exp button b{display:block;font:600 16px var(--fh);color:var(--pri)}
+.ftcell[contenteditable]{outline:none;border-radius:4px}.ftcell[contenteditable]:focus{background:var(--accbg)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:50;width:min(92vw,520px)}
+#toast div{background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;font-size:15px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#toast button{background:none;border:0;color:var(--accf);font:700 15px var(--ff);cursor:pointer;min-height:36px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal.on{display:flex}.modal .card{max-width:460px}
+footer{border-top:1px solid var(--line);padding-block:28px 40px;color:var(--ink);font-size:15px;background:var(--low)}
+.terms ul{padding-left:20px;max-width:80ch}.terms li{margin:6px 0}
+.keybar{background:var(--accbg);color:var(--ink);font-size:14.5px;padding-block:10px}.keybar a{color:var(--acc);font-weight:700}
+.topr{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.aibtn{font:600 14px var(--ff);color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer}
+.aibtn:hover{background:rgba(255,255,255,.2)}
+.aim{max-width:720px!important;width:100%;max-height:92vh;overflow:auto}
+.provs{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin:12px 0}
+.provs button{text-align:left;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:10px 12px;cursor:pointer;font:15px var(--ff);min-height:64px}
+.provs button[aria-checked=true]{border-color:var(--pri2);background:var(--pritint)}
+.provs b{display:block;font:600 15px var(--fh)}.provs small{font-size:12.5px;font-weight:700;color:var(--acc)}.provs small.paid{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 2.6em}.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="4" cy="5" r="2.6" fill="#fff"/><circle cx="16" cy="5" r="2.6" fill="#fff"/><circle cx="10" cy="15" r="3.2" fill="#fff"/><path d="M4 5L10 15M16 5L10 15M4 5H16" stroke="#fff" stroke-width="1.6"/></svg></span>
+        <div><h1>NCS VAA k1</h1><p>Xưởng tổng quan tài liệu: từ tệp thư mục thô đến bản đồ biến và sơ đồ PRISMA</p></div>
+      </div>
+      <div class="topr"><button class="aibtn" data-act="ai-set" id="aiPill">Nguồn AI: chưa chọn</button><span class="save" id="saveState">Dữ liệu chỉ nằm trong trình duyệt này</span></div>
+    </div>
+    <div class="pipe" id="pipe"></div>
+    <nav class="tabs" aria-label="Các bước">
+      <a href="#nhap" data-v="nhap">Nhập và gộp</a>
+      <a href="#sang-loc" data-v="sang-loc">Sàng lọc</a>
+      <a href="#tong-quan" data-v="tong-quan">Tổng quan</a>
+      <a href="#ban-do" data-v="ban-do">Bản đồ biến</a>
+      <a href="#toan-van" data-v="toan-van">Toàn văn AI</a>
+      <a href="#prisma" data-v="prisma">PRISMA và xuất</a>
+    </nav>
+  </div>
+</header>
+<div class="keybar"><div class="wrap"><b>Khoá API không bao giờ được lưu.</b> Khoá bạn nhập chỉ nằm trong bộ nhớ của tab này và chỉ được gửi thẳng tới nhà cung cấp bạn chọn; tải lại hoặc đóng trang là khoá mất. <a href="#dieu-kien">Xem điều kiện sử dụng</a></div></div>
+<main class="wrap">
+  <section class="v" id="v-nhap"></section>
+  <section class="v" id="v-sang-loc"></section>
+  <section class="v" id="v-tong-quan"></section>
+  <section class="v" id="v-ban-do"></section>
+  <section class="v" id="v-toan-van"></section>
+  <section class="v" id="v-prisma"></section>
+  <p class="mute small" id="demoNote" hidden>Đang hiển thị dữ liệu mẫu (bài báo hư cấu về dịch vụ hàng không) để minh hoạ. Nạp tệp của bạn ở thẻ “Nhập và gộp”.</p>
+</main>
+<footer><div class="wrap terms" id="dieu-kien"><h2>Điều kiện sử dụng</h2>
+<ul>
+<li>Ai cũng có thể dùng trang này. Mỗi người dùng khoá API của chính mình hoặc dùng Claude trong trang bằng tài khoản Claude của mình.</li>
+<li><b>Trang không lưu khoá API của bất kỳ ai.</b> Khoá chỉ được giữ trong bộ nhớ tạm của tab trình duyệt đang mở: không ghi vào localStorage, IndexedDB hay cookie, không nằm trong tệp dự án hay tệp xuất, không gửi về máy chủ của trang. Tải lại hoặc đóng trang là khoá bị xoá.</li>
+<li>Khoá chỉ được gửi thẳng từ trình duyệt của bạn tới nhà cung cấp bạn chọn (Google, Groq, OpenRouter, OpenAI hoặc Anthropic), kèm nội dung bạn yêu cầu phân tích.</li>
+<li>Chi phí và giới hạn sử dụng do nhà cung cấp tính trên tài khoản của bạn. Gói miễn phí của một số nhà cung cấp có thể dùng dữ liệu gửi lên để cải thiện mô hình: đừng gửi bản thảo chưa công bố hoặc dữ liệu nhạy cảm qua gói miễn phí.</li>
+<li>Không nhập khoá trên máy tính công cộng; nên tạo khoá riêng cho trang này và thu hồi khi không dùng nữa.</li>
+<li>Tệp thư mục được xử lý ngay trong trình duyệt. Chỉ khi bạn bấm nút AI, tóm tắt hoặc toàn văn mới được gửi đi. Kết quả trích xuất tự động cần được người nghiên cứu kiểm tra trước khi dùng.</li>
+</ul></div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="aiModal" role="dialog" aria-modal="true" aria-labelledby="aiTitle"><div class="card aim"><div class="row" style="justify-content:space-between"><h2 id="aiTitle" style="margin:0">Chọn nguồn AI</h2><button class="link" data-act="ai-close">Đóng</button></div>
+<p class="note"><b>Khoá API không được lưu.</b> Khoá chỉ nằm trong bộ nhớ của tab này, chỉ được gửi tới nhà cung cấp bạn chọn, và mất khi tải lại trang. Trang không ghi khoá vào trình duyệt, tệp dự án hay máy chủ nào.</p>
+<div id="aiProv" class="provs" role="radiogroup" aria-label="Nhà cung cấp"></div><div id="aiForm"></div></div></div>
+<div class="modal" id="modal"><div class="card"><h3 id="mTitle"></h3><p id="mBody" class="mute"></p><div class="row"><button class="btn" id="mOk">Đồng ý</button><button class="btn ghost" id="mNo">Huỷ</button></div></div></div>
+
+<script id="core">
+const C=(()=>{
+const strip=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d');
+const normT=s=>strip(s).toLowerCase().replace(/<[^>]+>/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
+const normDoi=s=>String(s??'').trim().toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//,'').replace(/^doi:\s*/,'');
+const semi=s=>String(s??'').split(';').map(x=>x.trim()).filter(Boolean);
+const uniq=a=>{const s=new Set,o=[];for(const x of a){const k=String(x).toLowerCase();if(!s.has(k)){s.add(k);o.push(x)}}return o};
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+const mk=o=>({src:[],ti:'',au:[],py:0,so:'',ab:'',de:[],kw:[],doi:'',dt:'',la:'',tc:0,ut:'',eid:'',issn:'',...o});
+
+function detect(name,t){const h=t.slice(0,4000);if(/^(FN |PT )/m.test(h)&&/^ER\s*$/m.test(t))return 'wos';if(/^TY  - /m.test(h))return 'ris';if(/\.bib$/i.test(name)||/^\s*@\w+\s*\{/m.test(h))return 'bib';return 'csv'}
+function parse(name,t){t=String(t).replace(/^\uFEFF/,'');const f=detect(name,t);return{fmt:f,recs:f=='wos'?parseWoS(t):f=='ris'?parseRIS(t):f=='bib'?parseBib(t):parseCSVRecs(t)}}
+
+function parseWoS(t){const out=[];let r={},tag=null;
+ for(const line of t.split(/\r?\n/)){
+  if(/^ER\s*$/.test(line)){if(r.TI||r.AU)out.push(r);r={};tag=null;continue}
+  const m=line.match(/^([A-Z][A-Z0-9])(?: (.*))?$/);
+  if(m&&!/^\s/.test(line)){tag=m[1];if(tag=='FN'||tag=='VR'||tag=='EF'){tag=null;continue}(r[tag]=r[tag]||[]).push(m[2]||'')}
+  else if(tag&&/^\s+\S/.test(line))(r[tag]=r[tag]||[]).push(line.trim())}
+ return out.map(r=>{const j=(k,s=' ')=>(r[k]||[]).join(s).trim();
+  return mk({src:['WoS'],ti:j('TI'),au:r.AU||r.AF||[],py:+j('PY')||0,so:j('SO'),ab:j('AB'),de:semi(j('DE')),kw:semi(j('ID')),doi:j('DI'),dt:j('DT'),la:j('LA'),tc:+(j('TC')||j('Z9'))||0,ut:j('UT'),issn:j('SN')||j('EI')})})}
+
+function parseRIS(t){const out=[];let r=null;
+ for(const line of t.split(/\r?\n/)){const m=line.match(/^([A-Z][A-Z0-9])  -\s?(.*)$/);if(!m)continue;const k=m[1],v=m[2].trim();
+  if(k=='TY'){r={TY:v};continue}if(!r)continue;if(k=='ER'){out.push(r);r=null;continue}(r[k]=r[k]||[]).push(v)}
+ const TY={JOUR:'Article',CONF:'Conference Paper',CPAPER:'Conference Paper',BOOK:'Book',CHAP:'Book Chapter',THES:'Thesis'};
+ return out.map(r=>{const g=(...ks)=>{for(const k of ks)if(r[k])return r[k];return[]};const j=(...ks)=>g(...ks).join(' ').trim();
+  return mk({src:['RIS'],ti:j('TI','T1'),au:g('AU','A1'),py:parseInt(j('PY','Y1'))||0,so:j('T2','JO','JF','J2'),ab:j('AB','N2'),de:g('KW'),doi:j('DO'),dt:TY[r.TY]||r.TY||'',la:j('LA'),issn:j('SN')})})}
+
+function parseBib(t){const out=[];const re=/@(\w+)\s*\{[^,]*,([\s\S]*?)\n\s*\}/g;let m;
+ while((m=re.exec(t))){const b={};const fr=/(\w+)\s*=\s*(?:\{((?:[^{}]|\{[^{}]*\})*)\}|"([^"]*)"|(\d+))/g;let g;
+  while((g=fr.exec(m[2])))b[g[1].toLowerCase()]=(g[2]??g[3]??g[4]??'').replace(/[{}]/g,'').replace(/\s+/g,' ').trim();
+  const ty=m[1].toLowerCase();
+  out.push(mk({src:['BibTeX'],ti:b.title||'',au:(b.author||'').split(/\s+and\s+/i).filter(Boolean),py:+b.year||0,so:b.journal||b.booktitle||'',ab:b.abstract||'',de:(b.keywords||'').split(/[;,]/).map(x=>x.trim()).filter(Boolean),doi:b.doi||'',dt:ty=='article'?'Article':ty=='inproceedings'?'Conference Paper':ty,la:b.language||'',issn:b.issn||''}))}
+ return out}
+
+function parseCSV(t){const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c=='"')q=true;else if(c==','){row.push(f);f=''}
+  else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+ if(f||row.length){row.push(f);rows.push(row)}
+ return rows.filter(r=>r.some(x=>x.trim()))}
+
+function parseCSVRecs(t){const rows=parseCSV(t);if(!rows.length)return[];
+ const h=rows[0].map(x=>x.replace(/^\uFEFF/,'').trim().toLowerCase());
+ const ix=(...n)=>{for(const x of n){const i=h.indexOf(x);if(i>=0)return i}return -1};
+ const I={au:ix('authors','author','au'),ti:ix('title','article title','ti'),py:ix('year','publication year','py'),so:ix('source title','source','journal','so'),tc:ix('cited by','times cited','tc'),doi:ix('doi'),ab:ix('abstract','ab'),de:ix('author keywords','keywords','de'),kw:ix('index keywords','keywords plus','id'),dt:ix('document type','dt'),la:ix('language of original document','language','la'),eid:ix('eid'),issn:ix('issn')};
+ return rows.slice(1).map(r=>{const v=k=>I[k]>=0?String(r[I[k]]??'').trim():'';const a=v('au');
+  const au=!a||/no author/i.test(a)?[]:a.includes(';')?semi(a):a.split(/\.,\s+/).map((x,i,arr)=>i<arr.length-1?x+'.':x).filter(Boolean);
+  return mk({src:['Scopus'],ti:v('ti'),au,py:+v('py')||0,so:v('so'),tc:+v('tc')||0,doi:v('doi'),ab:/no abstract available/i.test(v('ab'))?'':v('ab'),de:semi(v('de')),kw:semi(v('kw')),dt:v('dt'),la:v('la'),eid:v('eid'),issn:v('issn')})}).filter(r=>r.ti)}
+
+const toks=t=>new Set(t.split(' ').filter(w=>w.length>2));
+function jac(a,b){let i=0;for(const x of a)if(b.has(x))i++;return i/((a.size+b.size-i)||1)}
+function merge(a,b){for(const k of ['ti','so','doi','dt','la','ut','eid','issn'])if(!a[k]&&b[k])a[k]=b[k];
+ if((b.ab||'').length>(a.ab||'').length)a.ab=b.ab;if(!a.py)a.py=b.py;a.tc=Math.max(a.tc||0,b.tc||0);if(!a.au.length)a.au=b.au;
+ a.de=uniq([...a.de,...b.de]);a.kw=uniq([...a.kw,...b.kw]);a.src=uniq([...a.src,...b.src])}
+function dedup(raw,th=.88){const pri={WoS:0,Scopus:1,RIS:2,BibTeX:3};
+ const list=raw.map((r,i)=>[r,i]).sort((a,b)=>((pri[a[0].src[0]]??4)-(pri[b[0].src[0]]??4))||a[1]-b[1]).map(x=>x[0]);
+ const out=[],byD=new Map,byT=new Map,byY=new Map,log=[];
+ for(const r0 of list){const r={...r0,src:[...r0.src],au:[...r0.au],de:[...r0.de],kw:[...r0.kw]};const d=normDoi(r.doi),t=normT(r.ti);let hit=null,how='';
+  if(d&&byD.has(d)){hit=byD.get(d);how='Trùng DOI'}
+  if(!hit&&t){const c=byT.get(t);if(c){hit=c.find(x=>!x.py||!r.py||Math.abs(x.py-r.py)<=1&&!(d&&x.doi&&normDoi(x.doi)!==d))||null;if(hit)how='Trùng tiêu đề'}}
+  if(!hit&&t&&th<1){const tk=toks(t);let best=0,bh=null;
+   for(const y of [r.py-1,r.py,r.py+1])for(const x of byY.get(y)||[]){if(d&&x.doi&&normDoi(x.doi)!==d)continue;const s=jac(tk,x._tk);if(s>best){best=s;bh=x}}
+   if(best>=th){hit=bh;how='Gần giống '+Math.round(best*100)+'%'}}
+  if(hit){const had=normDoi(hit.doi);merge(hit,r);log.push({keep:hit.id,ti:r.ti,src:r0.src[0],how});const nd=normDoi(hit.doi);if(nd&&!had)byD.set(nd,hit);continue}
+  r.id='r'+hash(t+'|'+(d||r.py));r._tk=toks(t);out.push(r);
+  if(d)byD.set(d,r);if(t){if(!byT.has(t))byT.set(t,[]);byT.get(t).push(r)}if(!byY.has(r.py))byY.set(r.py,[]);byY.get(r.py).push(r)}
+ const seen=new Set;for(const r of out){while(seen.has(r.id))r.id+='x';seen.add(r.id)}
+ return{recs:out,log}}
+
+function screen(recs,o,ov={}){
+ const bl=new Set(String(o.black||'').split(/\r?\n/).map(normT).filter(Boolean));
+ const groups=String(o.query||'').split(/\r?\n/).map(l=>l.split(',').map(x=>x.trim()).filter(Boolean).map(x=>({t:normT(x),star:/\*$/.test(x)})).filter(x=>x.t)).filter(g=>g.length);
+ const xdt=new Set(o.xdt||[]),xla=new Set(o.xla||[]);const y0=+o.y0||0,y1=+o.y1||0;const inc=[],exc=[];
+ for(const r of recs){let why='';const v=ov[r.id];
+  if(v=='out')why='Loại thủ công';
+  else if(v!='in'){
+   if(/^(retracted|retraction|withdrawn|expression of concern)\b/i.test(r.ti)||/retract/i.test(r.dt))why='Bài bị rút hoặc cảnh báo';
+   else if(r.py&&((y0&&r.py<y0)||(y1&&r.py>y1)))why='Ngoài khoảng năm';
+   else if(xdt.has(r.dt||'Không rõ'))why='Loại tài liệu';
+   else if(xla.has(r.la||'Không rõ'))why='Ngôn ngữ';
+   else if(o.abs&&!r.ab)why='Thiếu tóm tắt';
+   else if(bl.size&&(bl.has(normT(r.so))||(r.issn&&String(r.issn).split(/[;,\s]+/).some(x=>bl.has(normT(x))))))why='Tạp chí trong danh sách loại';
+   else if(groups.length){const h=' '+normT([r.ti,r.ab,r.de.join(' '),r.kw.join(' ')].join(' '))+' ';if(!groups.every(g=>g.some(x=>h.includes(' '+x.t+(x.star?'':' ')))))why='Không khớp truy vấn chủ đề'}}
+  if(why)exc.push({r,why});else inc.push(r)}
+ return{inc,exc}}
+
+/* ---- variable relations by rules ---- */
+const SW=new Set('the a an this that these those our its their of and or to in on for with by from as is are was were be been being which who whose study studies paper research results result findings finding data analysis evidence also further furthermore moreover however thus therefore hence both significantly significant positive negative positively negatively direct directly indirect indirectly strong strongly weak partially fully it they we has have had role roles interestingly'.split(' '));
+function clean(p,side){if(!p)return'';p=String(p).replace(/['’]s\b/g,'').replace(/\s+/g,' ').trim();
+ if(side=='L')p=p.replace(/^.*\b(?:that|whereas|while|but|however|furthermore|moreover|additionally|thus|hence|whether|how|if|when|where|and|indicate|indicates|show|shows|reveal|reveals|suggest|suggests|confirm|confirms|found|demonstrate|demonstrates)\s+/i,'');
+ let w=p.split(' ');w=side=='L'?w.slice(-5):w.slice(0,5);
+ while(w.length&&SW.has(w[0].toLowerCase()))w.shift();while(w.length&&SW.has(w[w.length-1].toLowerCase()))w.pop();
+ const s=w.join(' ').toLowerCase();return s.length>=3&&w.length?s:''}
+const Lc=s=>clean(s,'L'),Fc=s=>clean(s,'F');
+const W="([A-Za-z][A-Za-z'’\\- ]{1,90}?)";
+const T="(?=\\s*[.,;:()]|\\s(?:in|among|amongst|for|through|via|when|within|across|and|while|whereas|but|which|by|at|during|with|is|are|was|were|has|have|had|remains?|also)\\s|\\s*$)";
+const ADV="((?:(?:positively|negatively|significantly|directly|indirectly|strongly|partially|also|further|substantially)\\s)*)";
+const VB="(affects?|affected|influences?|influenced|predicts?|predicted|impacts?|impacted|drives?|drove|enhances?|enhanced|increases?|increased|reduces?|reduced|decreases?|decreased|lowers?|lowered|determines?|determined|shapes?|shaped|fosters?|fostered|improves?|improved|strengthens?|strengthened|weakens?|weakened|undermines?|undermined|promotes?|promoted|boosts?|boosted|hinders?|hindered|leads? to|led to|contributes? to|contributed to)";
+const NEGV=/reduc|decreas|lower|weaken|undermin|hinder/i;
+const med=(m,x,y)=>[{x,y:m,t:'mediation',s:'?',me:m},{x:m,y,t:'mediation',s:'?',me:m}];
+const REL="(?:the\\s)?(?:relationships?|links?|associations?|effects?|impacts?)";
+const PAT=[
+ [`${W}\\s(?:has|had|have|showed|shows|exerts?|exerted)\\sno\\s(?:significant\\s|direct\\s|statistically\\s)*(?:effects?|impacts?|influences?|relationships?)\\s(?:on|with|upon)\\s${W}${T}`,m=>[{x:Lc(m[1]),y:Fc(m[2]),t:'direct',s:'ns'}]],
+ [`${W}\\s(?:does|did|do)\\snot\\s(?:significantly\\s|directly\\s)?(?:affect|influence|predict|impact|determine)\\s${W}${T}`,m=>[{x:Lc(m[1]),y:Fc(m[2]),t:'direct',s:'ns'}]],
+ [`${W}\\s(?:partially\\s|fully\\s|significantly\\s)?mediates?\\s${REL}\\s(?:between|of)\\s${W}\\s(?:and|on)\\s${W}${T}`,m=>med(Lc(m[1]),Fc(m[2]),Fc(m[3]))],
+ [`mediating\\s(?:role|effect)s?\\sof\\s${W}\\s(?:in|on)\\s${REL}\\s(?:between|of)\\s${W}\\s(?:and|on)\\s${W}${T}`,m=>med(Fc(m[1]),Fc(m[2]),Fc(m[3]))],
+ [`moderating\\s(?:role|effect)s?\\sof\\s${W}\\s(?:in|on)\\s${REL}\\s(?:between|of)\\s${W}\\s(?:and|on)\\s${W}${T}`,m=>[{x:Fc(m[2]),y:Fc(m[3]),t:'moderation',s:'?',mo:Fc(m[1])}]],
+ [`${W}\\smoderates?\\s${REL}\\s(?:between|of)\\s${W}\\s(?:and|on)\\s${W}${T}`,m=>[{x:Fc(m[2]),y:Fc(m[3]),t:'moderation',s:'?',mo:Lc(m[1])}]],
+ [`${W}\\s(?:has|had|have|exerts?|exerted|shows?|showed)\\s((?:(?:a|an|significant|significantly|strong|direct|weak|positive|negative|and|statistically|substantial)\\s)*)(?:effects?|impacts?|influences?)\\s(?:on|upon)\\s${W}${T}`,m=>[{x:Lc(m[1]),y:Fc(m[3]),t:'direct',s:/negative/i.test(m[2])?'-':'+'}]],
+ [`(?:effects?|impacts?|influences?|roles?)\\sof\\s${W}\\s(?:on|upon|in shaping)\\s${W}${T}`,m=>[{x:Fc(m[1]),y:Fc(m[2]),t:'direct',s:'?'}]],
+ [`${W}(?<!\\b(?:the|a|an|of|this|its|their))\\s${ADV}${VB}\\s${W}${T}`,m=>[{x:Lc(m[1]),y:Fc(m[4]),t:'direct',s:/negatively/i.test(m[2])||NEGV.test(m[3])?'-':'+'}]],
+ [`(?:relationships?|associations?|links?)\\s(?:between|among)\\s${W}\\sand\\s${W}${T}`,m=>[{x:Fc(m[1]),y:Fc(m[2]),t:'assoc',s:'?'}]],
+].map(([r,f])=>[new RegExp(r,'gi'),f]);
+function extract(recs,o={}){const out=[];const core=String(o.core||'').split(',').map(normT).filter(Boolean);
+ for(const r of recs){const text=r.ab||'';if(!text)continue;
+  if(core.length){const h=' '+normT(r.ti+' '+text)+' ';if(!core.some(c=>h.includes(' '+c)))continue}
+  for(const sent of text.split(/(?<=[.!?])\s+(?=[A-Z])/)){let s=sent;
+   for(const[re,f]of PAT){re.lastIndex=0;s=s.replace(re,(...a)=>{for(const x of f(a))if(x.x&&x.y&&x.x!==x.y&&(x.t!='moderation'||x.mo)&&(x.t!='mediation'||x.me))out.push({...x,rid:r.id,ev:sent.trim(),by:'rule'});return ' ; '})}}}
+ return out}
+
+function canon0(s){return normT(s).split(' ').map(w=>w.length>4&&/[^su]s$/.test(w)&&!/(ss|is|us|ics)$/.test(w)?w.slice(0,-1):w).join(' ')}
+function parseAlias(txt){const m=new Map;for(const line of String(txt||'').split(/\r?\n/)){const p=line.split(/=|→|->/);if(p.length<2)continue;const tgt=canon0(p[p.length-1]);if(!tgt)continue;for(const s of p.slice(0,-1).join(',').split(','))if(canon0(s))m.set(canon0(s),tgt)}return m}
+const canon=(s,al)=>{const k=canon0(s);return al.get(k)||k};
+
+function graph(rels,al){const nodes=new Map,edges=new Map;
+ const node=(raw,rid)=>{const k=canon(raw,al);if(!k)return null;let n=nodes.get(k);if(!n){n={k,rids:new Set,lab:new Map,med:0,mod:0,th:new Map};nodes.set(k,n)}n.rids.add(rid);n.lab.set(raw,(n.lab.get(raw)||0)+1);return n};
+ const edge=(from,to,kind,r)=>{const key=from+'>'+to+'|'+kind;let e=edges.get(key);if(!e){e={key,from,to,kind,n:0,pos:0,neg:0,ns:0,unk:0,rids:new Set,list:[]};edges.set(key,e)}e.rids.add(r.rid);e.list.push(r);if(kind!='mod')e[{'+':'pos','-':'neg','ns':'ns'}[r.s]||'unk']++};
+ for(const r of rels){const a=node(r.x,r.rid),b=node(r.y,r.rid);if(!a||!b||a===b)continue;
+  if(r.me){const m=node(r.me,r.rid);if(m)m.med++}
+  if(r.th){for(const n of [a,b])n.th.set(r.th,(n.th.get(r.th)||0)+1)}
+  let f=a.k,t=b.k,kind=r.t=='assoc'?'assoc':'dir';if(kind=='assoc'&&f>t)[f,t]=[t,f];edge(f,t,kind,r);
+  if(r.mo){const m=node(r.mo,r.rid);if(m&&m!==b){m.mod++;edge(m.k,b.k,'mod',r)}}}
+ for(const e of edges.values())e.n=e.rids.size;
+ for(const n of nodes.values()){n.n=n.rids.size;n.label=[...n.lab].sort((a,b)=>b[1]-a[1])[0][0]}
+ return{nodes:[...nodes.values()],edges:[...edges.values()]}}
+
+function layout(ns,es,w,h){const N=ns.length;if(!N)return;
+ ns.forEach((n,i)=>{const a=i*2.399963,r=Math.min(w,h)*.42*Math.sqrt((i+.5)/N);n.x=w/2+r*Math.cos(a);n.y=h/2+r*Math.sin(a)});
+ const ix=new Map(ns.map((n,i)=>[n.k,i]));const L=es.map(e=>[ix.get(e.from),ix.get(e.to),Math.min(e.n||1,4)]).filter(x=>x[0]!=null&&x[1]!=null&&x[0]!==x[1]);
+ const k=Math.sqrt(w*h/N)*.62;
+ for(let it=0;it<320;it++){const t=Math.max(w,h)*.07*(1-it/320)+.6;for(const n of ns){n.dx=0;n.dy=0}
+  for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=ns[i],b=ns[j];let dx=a.x-b.x,dy=a.y-b.y;const d=Math.max(Math.hypot(dx,dy),.5);const f=k*k/d;dx/=d;dy/=d;a.dx+=dx*f;a.dy+=dy*f;b.dx-=dx*f;b.dy-=dy*f}
+  for(const[i,j,wt]of L){const a=ns[i],b=ns[j];let dx=a.x-b.x,dy=a.y-b.y;const d=Math.max(Math.hypot(dx,dy),.5);const f=d*d/k*(.6+wt*.15);dx/=d;dy/=d;a.dx-=dx*f;a.dy-=dy*f;b.dx+=dx*f;b.dy+=dy*f}
+  for(const n of ns){n.dx+=(w/2-n.x)*2.2;n.dy+=(h/2-n.y)*2.2*(w/h);const d=Math.hypot(n.dx,n.dy)||1;n.x+=n.dx/d*Math.min(d,t);n.y+=n.dy/d*Math.min(d,t)}}
+ const xs=ns.map(n=>n.x),ys=ns.map(n=>n.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const mx=Math.min(90,w*.12),my=36;
+ for(const n of ns){n.x=N>1&&x1>x0?mx+(n.x-x0)/(x1-x0)*(w-2*mx):w/2;n.y=N>1&&y1>y0?my+(n.y-y0)/(y1-y0)*(h-2*my-12):h/2}}
+
+/* ---- writers ---- */
+function toWoS(recs){const L=['FN Clarivate Analytics Web of Science','VR 1.0'];
+ const f=(t,v)=>{if(v==null||v===''||(Array.isArray(v)&&!v.length))return;const a=Array.isArray(v)?v:[v];L.push(t+' '+a[0]);for(const x of a.slice(1))L.push('   '+x)};
+ for(const r of recs){f('PT','J');f('AU',r.au);f('TI',r.ti);f('SO',r.so);f('LA',r.la);f('DT',r.dt);f('DE',r.de.join('; '));f('ID',r.kw.join('; '));f('AB',r.ab);f('SN',r.issn);f('TC',String(r.tc||0));f('PY',r.py?String(r.py):'');f('DI',r.doi);f('UT',r.ut||(r.eid?'SCOPUS:'+r.eid:''));L.push('ER','')}
+ L.push('EF');return L.join('\n')}
+const q=v=>{const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const CSVH=['Authors','Title','Year','Source title','Cited by','DOI','Abstract','Author Keywords','Index Keywords','Document Type','Language of Original Document','ISSN','EID'];
+function toCSV(recs,extra){const H=[...CSVH,...(extra?extra.h:[])];return '\uFEFF'+[H.map(q).join(','),...recs.map((r,i)=>[r.au.join('; '),r.ti,r.py||'',r.so,r.tc||0,r.doi,r.ab,r.de.join('; '),r.kw.join('; '),r.dt,r.la,r.issn,r.eid,...(extra?extra.f(r,i):[])].map(q).join(','))].join('\r\n')}
+function toRIS(recs){const TY={'Article':'JOUR','Conference Paper':'CONF','Proceedings Paper':'CONF','Book':'BOOK','Book Chapter':'CHAP'};
+ return recs.map(r=>{const L=['TY  - '+(TY[r.dt]||'JOUR')];r.au.forEach(a=>L.push('AU  - '+a));const p=(k,v)=>{if(v)L.push(k+'  - '+v)};p('TI',r.ti);p('T2',r.so);p('PY',r.py);p('AB',r.ab);r.de.forEach(k=>p('KW',k));p('DO',r.doi);p('SN',r.issn);p('LA',r.la);L.push('ER  - ');return L.join('\r\n')}).join('\r\n\r\n')}
+
+/* ---- sample data (fictional) ---- */
+function demo(){let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646};const pick=a=>a[Math.floor(rnd()*a.length)];
+ const V={sq:'service quality',pv:'perceived value',cs:'customer satisfaction',bi:'brand image',tr:'trust',lo:'airline loyalty',wom:'word of mouth',pf:'price fairness',sc:'switching costs',esq:'e-service quality',trd:'technology readiness',sst:'self-service technology use',pr:'perceived risk',ri:'repurchase intention',ce:'customer experience'};
+ const R=[['sq','cs','+'],['sq','pv','+'],['pv','cs','+'],['cs','lo','+'],['tr','lo','+'],['bi','tr','+'],['bi','lo','+'],['cs','wom','+'],['pr','tr','-'],['pf','cs','+'],['esq','cs','+'],['trd','sst','+'],['pr','sst','-'],['cs','ri','+'],['ce','cs','+'],['ce','wom','+'],['esq','ri','+'],['sq','lo','+']];
+ const MED=[['sq','pv','cs'],['bi','tr','lo'],['ce','cs','wom'],['esq','cs','ri']],MOD=[['sc','cs','lo'],['trd','esq','cs']];
+ const cap=x=>x[0].toUpperCase()+x.slice(1);
+ const DIR=[(x,y)=>`The results indicate that ${x} positively influences ${y}.`,(x,y)=>`${cap(x)} has a significant positive effect on ${y}.`,(x,y)=>`Findings show that ${x} significantly enhances ${y} among passengers.`,(x,y)=>`${cap(x)} strongly predicts ${y}.`];
+ const NEG=[(x,y)=>`${cap(x)} negatively affects ${y}.`,(x,y)=>`Moreover, ${x} reduces ${y} in the post-pandemic context.`];
+ const NS=[(x,y)=>`However, ${x} has no significant effect on ${y}.`,(x,y)=>`Interestingly, ${x} does not significantly affect ${y}.`];
+ const SO=['Aviation Service Review','Journal of Travel Behaviour','Transport Policy Letters','Tourism and Hospitality Quarterly','Asian Journal of Air Transport','Global Journal of Applied Business Research'];
+ const AU=['Nguyen, T. H.','Tran, V. A.','Le, M. K.','Pham, Q. D.','Hoang, L. N.','Vo, T. T.','Smith, J.','Garcia, M.','Kim, S.','Chen, Y.','Ahmed, R.','Rossi, F.','Okafor, C.','Yilmaz, E.','Wang, L.'];
+ const CT=['Vietnam','Thailand','Malaysia','Indonesia','South Korea','Turkey','Nigeria','Italy','India','Brazil'];
+ const TT=[(x,y,c)=>`The effect of ${x} on ${y}: evidence from full-service airlines in ${c}`,(x,y,c)=>`How ${x} shapes ${y} in low-cost carriers: the case of ${c}`,(x,y,c)=>`Linking ${x} and ${y}: a PLS-SEM study of air passengers in ${c}`,(x,y,c)=>`${cap(x)}, ${y} and the role of trust in ${c} aviation`,(x,y,c)=>`Revisiting ${x} and ${y} in ${c} airport services`];
+ const P=[];
+ for(let i=0;i<66;i++){const n=2+Math.floor(rnd()*2),rs=[];while(rs.length<n){const r=pick(R);if(!rs.includes(r))rs.push(r)}
+  const c=pick(CT),s=[`This study examines the impact of ${V[rs[0][0]]} on ${V[rs[0][1]]} in the airline industry.`,`Data were collected from ${200+Math.floor(rnd()*600)} passengers in ${c} and analysed using PLS-SEM.`];
+  for(const[a,b,sg]of rs)s.push((rnd()<.12?pick(NS):sg=='-'?pick(NEG):pick(DIR))(V[a],V[b]));
+  if(rnd()<.45){const[x,m,y]=pick(MED);s.push(`Furthermore, ${V[m]} mediates the relationship between ${V[x]} and ${V[y]}.`)}
+  if(rnd()<.25){const[mo,x,y]=pick(MOD);s.push(`The moderating role of ${V[mo]} in the relationship between ${V[x]} and ${V[y]} is also confirmed.`)}
+  s.push('Implications for airline managers are discussed.');
+  const py=2014+Math.floor(rnd()*12);
+  P.push({ti:pick(TT)(V[rs[0][0]],V[rs[0][1]],c),au:uniq([pick(AU),pick(AU),pick(AU)]),py,so:i%23==5?SO[5]:SO[Math.floor(rnd()*5)],ab:s.join(' '),de:uniq([...rs.flatMap(r=>[V[r[0]],V[r[1]]]),'airline',c]),kw:['satisfaction','loyalty','service','model','passengers'].filter(()=>rnd()<.4),doi:i%9==4?'':`10.5555/demo.${py}.${1000+i}`,dt:i%17==3?'Proceedings Paper':'Article',la:i==30?'Vietnamese':'English',tc:Math.floor(rnd()*rnd()*160),ut:'WOS:00'+(9100000+i*37),issn:''})}
+ P[12].ti='RETRACTED: '+P[12].ti;P[40].ab='';P[51].py=2011;
+ const wos=P.slice(0,48).map(p=>mk({...p,src:['WoS']}));
+ const sco=P.slice(22).map((p,j)=>{const i=j+22;return mk({...p,src:['Scopus'],ti:i%5==0?p.ti.replace(':',' -'):p.ti,doi:i%4==0?'':p.doi,dt:p.dt=='Proceedings Paper'?'Conference Paper':p.dt,tc:p.tc+Math.floor(rnd()*6),ut:'',eid:'2-s2.0-85'+(100000000+i*7919)})});
+ return[{name:'savedrecs_wos_mau.txt',text:toWoS(wos)},{name:'scopus_mau.csv',text:toCSV(sco)}]}
+
+return{parse,dedup,screen,extract,canon,parseAlias,graph,layout,toWoS,toCSV,toRIS,demo,normT,hash,uniq}})();
+</script>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fmt=n=>Number(n||0).toLocaleString('vi-VN');
+const FIELDS=['Mục tiêu nghiên cứu','Lý thuyết nền','Bối cảnh và mẫu','Phương pháp','Biến độc lập','Biến phụ thuộc','Biến trung gian hoặc điều tiết','Kết quả chính','Hạn chế','Hướng nghiên cứu tiếp theo'];
+const VIEWS=['nhap','sang-loc','tong-quan','ban-do','toan-van','prisma'];
+const fresh=()=>({files:[],raw:[],opt:{y0:'',y1:'',xdt:[],xla:[],abs:true,query:'',black:'',th:88},ov:{},rels:[],alias:'',core:'',topN:30,useRule:true,ft:[],fields:FIELDS.join('\n'),aiN:40,demo:false,ai:{prov:window.claude?'claude-page':'gemini',model:{}}});
+let S=fresh(),D={recs:[],log:[],inc:[],exc:[]},G={nodes:[],edges:[]},REL=[],view='ban-do',sel=null,pg=0,flt={scr:'all',q:'',ev:''},mapSig='',mapPos=new Map,kwSig='';
+let SM=null,DL=null,aiCtl=null,ftCtl=null,busy=false;const FTX=new Map;let roMap=null,roKw=null;
+
+/* storage */
+const DB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open('xuong-tong-quan',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
+ async get(k){const db=await this.open();return new Promise((ok,no)=>{const x=db.transaction('kv').objectStore('kv').get(k);x.onsuccess=()=>ok(x.result);x.onerror=()=>no(x.error)})},
+ async set(k,v){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}};
+let tSave;function persist(){clearTimeout(tSave);tSave=setTimeout(async()=>{try{await DB.set('p',S);$('#saveState').textContent='Đã lưu trong trình duyệt lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}catch{$('#saveState').textContent='Trình duyệt không cho lưu: hãy xuất tệp dự án'}},500)}
+
+function toast(msg,undo){const d=document.createElement('div');d.innerHTML=`<span>${esc(msg)}</span>`;if(undo){const b=document.createElement('button');b.textContent='Hoàn tác';b.onclick=()=>{undo();d.remove()};d.append(b)}$('#toast').append(d);setTimeout(()=>d.remove(),undo?8000:3800)}
+function ask(title,body){return new Promise(ok=>{$('#mTitle').textContent=title;$('#mBody').textContent=body;$('#modal').classList.add('on');const done=v=>{$('#modal').classList.remove('on');$('#mOk').onclick=$('#mNo').onclick=null;ok(v)};$('#mOk').onclick=()=>done(true);$('#mNo').onclick=()=>done(false);$('#mOk').focus()})}
+
+async function save(name,data){
+ if(DL){try{await DL.save({filename:name,data});toast('Đã lưu '+name)}catch(e){if(e?.code!='declined')toast('Không lưu được tệp ('+(e?.code||'lỗi')+')')}return}
+ if(!window.claude){const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return}
+ if(typeof data=='string'){try{await navigator.clipboard.writeText(data);toast('Khung này không cho tải tệp; đã chép nội dung '+name+' vào bộ nhớ tạm')}catch{toast('Khung này không cho tải tệp')}}else toast('Khung này không cho tải tệp')}
+
+/* compute */
+function compute(){const d=C.dedup(S.raw,S.opt.th/100);const s=C.screen(d.recs,S.opt,S.ov);D={...d,...s};
+ const ids=new Set(D.inc.map(r=>r.id));const rule=S.useRule?C.extract(D.inc,{core:S.core}):[];
+ REL=[...rule,...S.rels.filter(r=>ids.has(r.rid)||String(r.rid).startsWith('ft'))];G=C.graph(REL,C.parseAlias(S.alias))}
+function update(keep){compute();rPipe();render();if(!keep)persist();$('#demoNote').hidden=!S.demo}
+function rPipe(){const st=[[S.raw.length,'bản ghi đã nhập',`${S.files.length} tệp nguồn`],[D.recs.length,'sau khi loại trùng',`bỏ ${fmt(S.raw.length-D.recs.length)} bản trùng`],[D.inc.length,'giữ lại sau sàng lọc',`loại ${fmt(D.exc.length)} bản ghi có lý do`],[G.edges.filter(e=>e.kind!='mod').length,'quan hệ giữa các biến',`${fmt(G.nodes.length)} khái niệm nghiên cứu`]];
+ $('#pipe').innerHTML=st.map(s=>`<div class="stage"><b>${fmt(s[0])}</b><span>${s[1]}</span><small>${s[2]}</small></div>`).join('')}
+function bars(list,max,cls=''){return `<div class="bars">${list.map(([k,v])=>`<div class="bar ${cls}"><span title="${esc(k)}">${esc(k)}</span><i><em style="width:${max?Math.max(2,v/max*100):0}%"></em></i><b>${fmt(v)}</b></div>`).join('')}</div>`}
+const tally=(arr,f)=>{const m=new Map;for(const r of arr)for(const k of [].concat(f(r))){const s=String(k||'').trim();if(!s)continue;const key=s.toLowerCase();const e=m.get(key)||{l:s,n:0};e.n++;m.set(key,e)}return[...m.values()].sort((a,b)=>b.n-a.n)};
+
+function render(){({'nhap':rImport,'sang-loc':rScreen,'tong-quan':rOver,'ban-do':rMap,'toan-van':rFull,'prisma':rPrisma})[view]()}
+function go(){const h=location.hash.slice(1);view=VIEWS.includes(h)?h:'ban-do';document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id=='v-'+view));document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v==view));render()}
+
+/* ---------- Nhập ---------- */
+function rImport(){const by=tally(D.log,l=>l.how.startsWith('Gần')?'Tiêu đề gần giống':l.how);
+ $('#v-nhap').innerHTML=`<div class="split">
+ <div class="card"><h2>Tệp dữ liệu thư mục</h2><p class="mute">Web of Science (.txt), Scopus (.csv), RIS (.ris) và BibTeX (.bib). Có thể thả nhiều tệp, nhiều nguồn cùng lúc.</p>
+  <label class="drop" id="drop"><input type="file" id="fin" multiple accept=".txt,.csv,.ris,.bib"><b>Kéo thả tệp vào đây</b><span>hoặc bấm để chọn tệp</span></label>
+  <div class="scroll"><table class="t"><thead><tr><th>Tệp</th><th>Nguồn</th><th class="r">Bản ghi</th><th></th></tr></thead><tbody>${S.files.map(f=>`<tr><td>${esc(f.name)}</td><td><span class="tag">${esc(f.fmt)}</span></td><td class="r num">${fmt(f.n)}</td><td class="r"><button class="link" data-act="rmf" data-id="${esc(f.id)}">Bỏ tệp</button></td></tr>`).join('')||'<tr><td colspan="4" class="mute">Chưa có tệp nào.</td></tr>'}</tbody></table></div>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" data-act="demo">Nạp dữ liệu mẫu</button><button class="btn ghost" data-act="new">Dự án mới</button><button class="btn ghost" data-act="exp-json">Lưu tệp dự án</button><label class="btn ghost" for="fproj" style="display:inline-flex;align-items:center">Mở tệp dự án</label><input type="file" id="fproj" accept=".json" hidden></div></div>
+ <div class="card"><h2>Loại bản ghi trùng</h2>
+  <div class="big"><b>${fmt(D.log.length)}</b><span>bản ghi trùng đã được gộp, còn ${fmt(D.recs.length)} bản ghi duy nhất</span></div>
+  ${by.length?bars(by.map(x=>[x.l,x.n]),D.log.length):''}
+  <label class="fld">Ngưỡng giống nhau của tiêu đề: <b id="thv">${S.opt.th}%</b><span>Bắt các bản ghi thiếu DOI hoặc tiêu đề khác dấu câu. 100% nghĩa là chỉ khớp chính xác.</span><input type="range" id="th" min="75" max="100" value="${S.opt.th}"></label>
+  <p class="mute small">Thứ tự ưu tiên: WoS, rồi Scopus, RIS, BibTeX. Bản ghi giữ lại được bổ sung tóm tắt dài hơn, từ khoá, DOI và số trích dẫn cao nhất từ bản trùng.</p>
+  <div class="scroll"><table class="t stack"><thead><tr><th>Bản ghi bị gộp</th><th>Nguồn</th><th>Nhận diện</th></tr></thead><tbody>${D.log.slice(0,60).map(l=>`<tr><td>${esc(l.ti)}</td><td>${esc(l.src)}</td><td>${esc(l.how)}</td></tr>`).join('')}</tbody></table></div>
+  ${D.log.length>60?`<p class="mute small">Hiển thị 60/${fmt(D.log.length)} dòng. Danh sách đầy đủ có trong tệp Excel.</p>`:''}</div></div>`;
+ const dz=$('#drop');['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,()=>dz.classList.remove('over')));
+ dz.addEventListener('drop',e=>{e.preventDefault();addFiles([...e.dataTransfer.files])})}
+async function addFiles(list){let n=0;for(const f of list){try{const t=await f.text();const{fmt:k,recs}=C.parse(f.name,t);const lab={wos:'WoS',csv:'Scopus',ris:'RIS',bib:'BibTeX'}[k];const fid='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  recs.forEach(r=>{r.src=[lab];r.fid=fid});if(!recs.length){toast(f.name+': không đọc được bản ghi nào');continue}
+  if(S.demo){S=fresh()}S.files.push({id:fid,name:f.name,fmt:lab,n:recs.length});S.raw.push(...recs);n+=recs.length}catch(e){toast(f.name+': lỗi đọc tệp')}}
+ if(n){toast(`Đã nạp ${fmt(n)} bản ghi`);mapSig='';update()}}
+function loadDemo(){S=fresh();S.demo=true;for(const f of C.demo()){const{fmt:k,recs}=C.parse(f.name,f.text);const lab=k=='wos'?'WoS':'Scopus';const fid='demo-'+lab;recs.forEach(r=>{r.src=[lab];r.fid=fid});S.files.push({id:fid,name:f.name,fmt:lab,n:recs.length});S.raw.push(...recs)}
+ S.opt={...S.opt,y0:'2014',xdt:['Proceedings Paper','Conference Paper'],xla:['Vietnamese'],query:'airline*, passenger*, aviation',black:'Global Journal of Applied Business Research'};
+ S.alias='airline loyalty = loyalty, customer loyalty\ncustomer satisfaction = satisfaction, passenger satisfaction';mapSig=''}
+
+/* ---------- Sàng lọc ---------- */
+function rScreen(){const o=S.opt;const cnt=f=>tally(D.recs,r=>f(r)||'Không rõ');
+ const dts=cnt(r=>r.dt),las=cnt(r=>r.la);const why=tally(D.exc,e=>e.why);
+ $('#v-sang-loc').innerHTML=`<div class="split">
+ <div class="card"><h2>Tiêu chí sàng lọc</h2><p class="mute">Mỗi bản ghi bị loại được ghi đúng một lý do đầu tiên nó vi phạm, dùng thẳng cho sơ đồ PRISMA.</p>
+  <div class="two"><label class="fld">Từ năm<input type="number" id="y0" value="${esc(o.y0)}" placeholder="vd. 2015"></label><label class="fld">Đến năm<input type="number" id="y1" value="${esc(o.y1)}" placeholder="vd. 2025"></label></div>
+  <div class="two"><div class="fld">Loại tài liệu giữ lại${dts.map(x=>`<label class="chk"><input type="checkbox" data-xdt="${esc(x.l)}" ${o.xdt.includes(x.l)?'':'checked'}>${esc(x.l)}<span class="num">${x.n}</span></label>`).join('')}</div>
+  <div class="fld">Ngôn ngữ giữ lại${las.map(x=>`<label class="chk"><input type="checkbox" data-xla="${esc(x.l)}" ${o.xla.includes(x.l)?'':'checked'}>${esc(x.l)}<span class="num">${x.n}</span></label>`).join('')}</div></div>
+  <label class="chk"><input type="checkbox" id="abs" ${o.abs?'checked':''}>Loại bản ghi không có tóm tắt</label>
+  <label class="fld">Truy vấn chủ đề<span>Mỗi dòng là một nhóm bắt buộc (AND); các từ trong dòng cách nhau dấu phẩy (OR); dấu * khớp mọi đuôi từ. Tìm trong tiêu đề, tóm tắt, từ khoá.</span><textarea id="query" placeholder="airline*, aviation&#10;satisfaction, loyalty">${esc(o.query)}</textarea></label>
+  <label class="fld">Tạp chí cần loại<span>Mỗi dòng một tên tạp chí hoặc ISSN, ví dụ danh sách nguồn bị Scopus ngừng index hay danh sách tạp chí đáng ngờ của đơn vị bạn.</span><textarea id="black">${esc(o.black)}</textarea></label>
+  <label class="btn ghost" for="fblack" style="display:inline-flex;align-items:center">Nhập danh sách từ .xlsx hoặc .csv</label><input type="file" id="fblack" accept=".xlsx,.xls,.csv,.txt" hidden></div>
+ <div class="stack-v"><div class="card"><h2>${fmt(D.exc.length)} bản ghi bị loại</h2><p class="mute">Còn ${fmt(D.inc.length)} trên ${fmt(D.recs.length)} bản ghi sau loại trùng.</p>${why.length?bars(why.map(x=>[x.l,x.n]),why[0].n,'e'):'<p class="mute">Chưa có bản ghi nào bị loại.</p>'}</div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Danh sách bản ghi</h3><div class="seg" role="group" aria-label="Lọc">${[['all','Tất cả'],['in','Giữ'],['out','Loại']].map(([k,l])=>`<button data-act="fscr" data-id="${k}" aria-pressed="${flt.scr==k}">${l}</button>`).join('')}</div></div>
+  <input type="search" id="qscr" placeholder="Tìm theo tiêu đề, tác giả, tạp chí" value="${esc(flt.q)}" style="margin:12px 0 4px"><div id="scrList"></div></div></div></div>`;
+ rScrList()}
+function rScrList(){const st=new Map(D.exc.map(e=>[e.r.id,e.why]));const q=C.normT(flt.q);
+ let L=D.recs.filter(r=>flt.scr=='all'||(flt.scr=='in')!==st.has(r.id));if(q)L=L.filter(r=>C.normT(r.ti+' '+r.so+' '+r.au.join(' ')).includes(q));
+ const per=20,pages=Math.max(1,Math.ceil(L.length/per));pg=Math.min(pg,pages-1);
+ $('#scrList').innerHTML=`<div class="scroll"><table class="t stack"><thead><tr><th>Bản ghi</th><th>Nguồn</th><th class="r">Trích dẫn</th><th>Trạng thái</th></tr></thead><tbody>${L.slice(pg*per,pg*per+per).map(r=>{const w=st.get(r.id),man=S.ov[r.id];
+  return `<tr><td><details><summary>${esc(r.ti)}</summary><p>${esc(r.ab||'Không có tóm tắt.')}</p></details><div class="mute small">${esc(r.au.slice(0,3).join('; '))}${r.au.length>3?' và cộng sự':''} · ${esc(r.so)} · ${esc(r.py||'')}</div></td><td>${r.src.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</td><td class="r num">${fmt(r.tc)}</td><td>${w?`<span class="pill out">Loại</span><div class="small mute">${esc(w)}</div>`:`<span class="pill in">Giữ</span>${man?'<div class="small mute">Giữ thủ công</div>':''}`}<div><button class="link" data-act="tog" data-id="${esc(r.id)}">${man?'Trả về tự động':w?'Giữ lại':'Loại bỏ'}</button></div></td></tr>`}).join('')||'<tr><td colspan="4" class="mute">Không có bản ghi phù hợp.</td></tr>'}</tbody></table></div>
+ <div class="pager"><span>${fmt(L.length)} bản ghi · trang ${pg+1}/${pages}</span><button class="btn ghost" data-act="pg" data-id="-1" ${pg==0?'disabled':''}>Trước</button><button class="btn ghost" data-act="pg" data-id="1" ${pg>=pages-1?'disabled':''}>Sau</button></div>`}
+
+/* ---------- Tổng quan ---------- */
+function rOver(){const R=D.inc;if(!R.length){$('#v-tong-quan').innerHTML='<div class="card"><h2>Chưa có dữ liệu</h2><p class="mute">Nạp tệp ở thẻ “Nhập và gộp”.</p></div>';return}
+ const yrs={};R.forEach(r=>{if(r.py)yrs[r.py]=(yrs[r.py]||0)+1});const ys=Object.keys(yrs).map(Number).sort((a,b)=>a-b);const y0=ys[0],y1=ys[ys.length-1];const ser=[];if(ys.length)for(let y=y0;y<=y1;y++)ser.push([y,yrs[y]||0]);
+ const mx=Math.max(1,...ser.map(s=>s[1]));const peak=ser.reduce((a,b)=>b[1]>a[1]?b:a,[0,0]);
+ const so=tally(R,r=>r.so),au=tally(R,r=>r.au.map(a=>a.replace(/[.,]+/g,' ').replace(/\s+/g,' ').trim())),kw=tally(R,r=>r.de.length?r.de:r.kw);
+ const tc=R.reduce((s,r)=>s+(r.tc||0),0);const cagr=y1>y0&&yrs[y0]?(Math.pow((yrs[y1]||0)/yrs[y0],1/(y1-y0))-1)*100:0;const doi=R.filter(r=>r.doi).length;
+ const top=[...R].sort((a,b)=>b.tc-a.tc).slice(0,8);
+ $('#v-tong-quan').innerHTML=`<h2>Năm ${esc(peak[0])} có nhiều công bố nhất với ${fmt(peak[1])} bài</h2><p class="mute">Thống kê trên ${fmt(R.length)} bản ghi giữ lại sau sàng lọc.</p>
+ <div class="kpis">${[[fmt(R.length),'tài liệu'],[fmt(so.length),'nguồn công bố'],[fmt(au.length),'tác giả'],[ys.length?`${y0}–${y1}`:'—','giai đoạn'],[(tc/R.length).toFixed(1).replace('.',','),'trích dẫn trung bình mỗi bài'],[(cagr>=0?'+':'')+cagr.toFixed(1).replace('.',',')+'%','tăng trưởng công bố mỗi năm']].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
+ <div class="split"><div class="card"><h3>Số công bố theo năm</h3><div class="cols">${ser.map(([y,n])=>`<div class="col ${y==peak[0]?'pk':''}" title="${y}: ${n} bài"><em data-n="${n}" style="height:${n/mx*100}%"></em><span>${String(y).slice(2)}</span></div>`).join('')}</div><p class="mute small">${fmt(doi)} bài (${Math.round(doi/R.length*100)}%) có DOI.</p></div>
+ <div class="card"><h3>Nguồn công bố hàng đầu</h3>${bars(so.slice(0,8).map(x=>[x.l,x.n]),so[0]?.n)}</div></div>
+ <div class="card" style="margin-top:20px"><h3>Mạng đồng xuất hiện từ khoá</h3><p class="mute small">Hai từ khoá nối với nhau khi cùng xuất hiện trong ít nhất 2 bài; màu là cụm chủ đề, kích thước là tần suất.</p><svg class="net" id="kwnet" role="img" aria-label="Mạng đồng xuất hiện từ khoá"></svg></div>
+ <div class="split" style="margin-top:20px"><div class="card"><h3>Tác giả nhiều bài nhất</h3>${bars(au.slice(0,8).map(x=>[x.l,x.n]),au[0]?.n)}</div><div class="card"><h3>Từ khoá phổ biến</h3>${bars(kw.slice(0,8).map(x=>[x.l,x.n]),kw[0]?.n,'a')}</div></div>
+ <div class="card" style="margin-top:20px"><h3>Bài được trích dẫn nhiều nhất</h3><div class="scroll"><table class="t stack"><thead><tr><th>Bài</th><th>Năm</th><th class="r">Trích dẫn</th></tr></thead><tbody>${top.map(r=>`<tr><td><b>${esc(r.ti)}</b><div class="mute small">${esc(r.au[0]||'')} · ${esc(r.so)}</div></td><td class="num">${esc(r.py)}</td><td class="r num">${fmt(r.tc)}</td></tr>`).join('')}</tbody></table></div></div>`;
+ kwSig='';roKw?.disconnect();roKw=new ResizeObserver(drawKw);roKw.observe($('#kwnet'))}
+const PAL=['#0F5C55','#C87A19','#7B432F','#4F6D8A','#6B7F2A','#9A4A6B'];
+function drawKw(){const svg=$('#kwnet');if(!svg)return;const w=svg.clientWidth||800,h=Math.max(360,Math.min(560,w*.6));const sig=w+'|'+D.inc.length;if(sig==kwSig)return;kwSig=sig;
+ const f=new Map;D.inc.forEach(r=>{const ks=C.uniq((r.de.length?r.de:r.kw).map(k=>k.toLowerCase().trim()).filter(Boolean));r._k=ks;ks.forEach(k=>f.set(k,(f.get(k)||0)+1))});
+ const ns=[...f].sort((a,b)=>b[1]-a[1]).slice(0,36).map(([k,n])=>({k,n,label:k}));const keep=new Set(ns.map(n=>n.k));const co=new Map;
+ D.inc.forEach(r=>{const ks=r._k.filter(k=>keep.has(k));for(let i=0;i<ks.length;i++)for(let j=i+1;j<ks.length;j++){const key=ks[i]<ks[j]?ks[i]+'\u0001'+ks[j]:ks[j]+'\u0001'+ks[i];co.set(key,(co.get(key)||0)+1)}});
+ const es=[...co].filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,140).map(([key,n])=>{const[a,b]=key.split('\u0001');return{from:a,to:b,n}});
+ {const lk=new Set(es.flatMap(e=>[e.from,e.to]));for(let i=ns.length-1;i>=0;i--)if(!lk.has(ns[i].k))ns.splice(i,1)}
+ if(!ns.length){svg.setAttribute('viewBox',`0 0 ${w} 120`);svg.style.height='120px';svg.innerHTML=`<text x="${w/2}" y="60" text-anchor="middle">Chưa đủ từ khoá cùng xuất hiện</text>`;return}
+ const lab=new Map(ns.map(n=>[n.k,n.k]));const nb=new Map(ns.map(n=>[n.k,[]]));es.forEach(e=>{nb.get(e.from).push([e.to,e.n]);nb.get(e.to).push([e.from,e.n])});
+ for(let it=0;it<8;it++)for(const n of ns){const sc=new Map;for(const[m,wt]of nb.get(n.k))sc.set(lab.get(m),(sc.get(lab.get(m))||0)+wt);let best=lab.get(n.k),bv=0;for(const[l,v]of sc)if(v>bv||(v==bv&&l<best)){bv=v;best=l}lab.set(n.k,best)}
+ const cl=[...new Set(ns.map(n=>lab.get(n.k)))];
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.style.height=h+'px';C.layout(ns,es,w,h);const P=new Map(ns.map(n=>[n.k,n]));const mx=ns[0]?.n||1,me=Math.max(1,...es.map(e=>e.n));
+ svg.innerHTML=es.map(e=>{const a=P.get(e.from),b=P.get(e.to);return `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="var(--line)" stroke-width="${(.6+2.4*e.n/me).toFixed(2)}" opacity=".8"/>`}).join('')+
+  ns.map(n=>{const r=5+13*Math.sqrt(n.n/mx);return `<g><circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${PAL[cl.indexOf(lab.get(n.k))%PAL.length]}" opacity=".9"><title>${esc(n.k)}: ${n.n} bài</title></circle><text x="${n.x.toFixed(1)}" y="${(n.y+r+13).toFixed(1)}" text-anchor="middle">${esc(n.k)}</text></g>`}).join('')}
+
+/* ---------- Bản đồ biến ---------- */
+function rMap(){const es=G.edges.filter(e=>e.kind!='mod');const topE=[...es].sort((a,b)=>b.n-a.n)[0];const lab=k=>G.nodes.find(n=>n.k==k)?.label||k;
+ const nRule=REL.filter(r=>r.by=='rule').length,nAI=REL.filter(r=>r.by=='ai').length,nFT=REL.filter(r=>r.by=='fulltext').length;
+ $('#v-ban-do').innerHTML=`<div class="maphead"><div><h1>${topE?`${esc(lab(topE.from))} → ${esc(lab(topE.to))} là quan hệ được kiểm định nhiều nhất, trong ${fmt(topE.n)} nghiên cứu`:'Chưa trích được quan hệ nào giữa các biến'}</h1>
+  <p class="mute" style="margin-bottom:0">${fmt(REL.length)} bằng chứng từ ${fmt(new Set(REL.map(r=>r.rid)).size)} bài: ${fmt(nRule)} theo quy tắc, ${fmt(nAI)} do AI đọc tóm tắt, ${fmt(nFT)} từ toàn văn. Bấm vào một biến hoặc mũi tên để xem câu bằng chứng.</p></div></div>
+ <div class="mapgrid"><div class="card graph"><svg class="net" id="vmap" role="img" aria-label="Bản đồ quan hệ giữa các biến nghiên cứu"></svg>
+  <div class="key"><span><i style="border-color:var(--pri2)"></i>tác động dương</span><span><i style="border-color:var(--err)"></i>tác động âm</span><span><i style="border-color:var(--mute);border-top-style:dashed"></i>không có ý nghĩa</span><span><i style="border-color:var(--line)"></i>chưa rõ chiều</span><span><i style="border-color:var(--accf);border-top-style:dotted"></i>biến điều tiết</span><span>độ dày theo số nghiên cứu</span></div></div>
+  <aside class="stack-v"><div class="card" id="vsel"></div>
+  <div class="card"><h3>Trích bằng AI</h3><p class="small mute">AI đọc tóm tắt và trả về quan hệ có chiều, biến trung gian, biến điều tiết, lý thuyết nền kèm câu trích.</p><p class="small">Đang dùng: <b>${esc(PROV[curProv()].name)}</b>${curProv()!="claude-page"?" · "+esc(curModel(curProv())):""} <button class="link" data-act="ai-set">Đổi nguồn AI</button></p>
+   <label class="fld">Số bài đọc<span>Theo thứ tự trích dẫn giảm dần, mỗi lượt 10 bài.</span><input type="number" id="aiN" min="10" max="500" step="10" value="${S.aiN}"></label>
+   <div class="row"><button class="btn acc" data-act="ai" id="bAI" ${busy?'disabled':''}>Trích bằng AI</button><button class="btn ghost" data-act="stop" ${busy?'':'hidden'}>Dừng</button></div>
+   <div class="prog" id="aiProg" hidden><em></em></div><p class="small mute" id="aiMsg">${aiReady()?'':'Chưa sẵn sàng: bấm nút để chọn nguồn AI hoặc nhập khoá.'}</p></div>
+  <div class="card"><h3>Tinh chỉnh</h3>
+   <label class="chk"><input type="checkbox" id="useRule" ${S.useRule?'checked':''}>Trích theo quy tắc ngôn ngữ (tức thì)</label>
+   <label class="fld">Số biến hiển thị: <b id="topNv">${S.topN}</b><input type="range" id="topN" min="8" max="60" value="${S.topN}"></label>
+   <label class="fld">Từ khoá chính<span>Chỉ đọc bài có chứa một trong các từ này, cách nhau dấu phẩy.</span><input type="text" id="core" value="${esc(S.core)}" placeholder="vd. loyalty, satisfaction"></label>
+   <label class="fld">Gộp từ đồng nghĩa<span>Mỗi dòng: tên chuẩn = từ đồng nghĩa 1, từ đồng nghĩa 2</span><textarea id="alias">${esc(S.alias)}</textarea></label></div></aside></div>
+ <div class="grid3" id="gaps"></div>
+ <div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h3 style="margin:0" id="evTitle">Bảng bằng chứng</h3><button class="btn ghost" data-act="exp-xlsx">Xuất Excel</button></div><input type="search" id="qev" placeholder="Tìm biến, câu bằng chứng, tên bài" value="${esc(flt.ev)}" style="margin:12px 0 4px"><div id="evList"></div></div>`;
+ rSel();rGaps();rEv();roMap?.disconnect();roMap=new ResizeObserver(()=>drawMap());roMap.observe($('#vmap'))}
+function mapData(){const ns=[...G.nodes].sort((a,b)=>b.n-a.n||a.k.localeCompare(b.k)).slice(0,S.topN);const keep=new Set(ns.map(n=>n.k));return{ns,es:G.edges.filter(e=>keep.has(e.from)&&keep.has(e.to))}}
+function edgeCol(e){if(e.kind=='mod')return 'var(--accf)';if(e.kind=='assoc')return 'var(--line)';if(e.pos>0&&e.pos>=e.neg&&e.pos>=e.ns)return 'var(--pri2)';if(e.neg>0&&e.neg>=e.ns)return 'var(--err)';if(e.ns>0)return 'var(--mute)';return 'var(--line)'}
+function drawMap(force){const svg=$('#vmap');if(!svg)return;const w=svg.clientWidth||800,h=Math.max(440,Math.min(660,w*.7));const{ns,es}=mapData();
+ if(!ns.length){svg.style.height='200px';svg.setAttribute('viewBox',`0 0 ${w} 200`);svg.innerHTML=`<text x="${w/2}" y="100" text-anchor="middle">Chưa có quan hệ: thử trích bằng Claude hoặc nạp thêm dữ liệu</text>`;return}
+ const sig=w+'|'+h+'|'+ns.map(n=>n.k).join(',')+'|'+es.map(e=>e.key).join(',');
+ if(sig!==mapSig||force){C.layout(ns,es,w,h);mapPos=new Map(ns.map(n=>[n.k,[n.x,n.y]]));mapSig=sig}else ns.forEach(n=>{const p=mapPos.get(n.k);n.x=p[0];n.y=p[1]});
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.style.height=h+'px';
+ const mx=ns[0].n||1,rad=n=>9+15*Math.sqrt(n.n/mx),P=new Map(ns.map(n=>[n.k,n])),me=Math.max(1,...es.map(e=>e.n));
+ const near=new Set;if(sel?.t=='node'){near.add(sel.k);es.forEach(e=>{if(e.from==sel.k)near.add(e.to);if(e.to==sel.k)near.add(e.from)})}
+ if(sel?.t=='edge'){const e=es.find(x=>x.key==sel.k);if(e){near.add(e.from);near.add(e.to)}}
+ const cols=['var(--pri2)','var(--err)','var(--mute)','var(--line)','var(--accf)'];
+ let o=`<defs>${cols.map((c,i)=>`<marker id="mk${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}</defs>`;
+ for(const e of es){const a=P.get(e.from),b=P.get(e.to);const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;const ux=dx/d,uy=dy/d;const bend=e.kind=='assoc'?0:Math.min(40,d*.14);
+  const sx=a.x+ux*rad(a),sy=a.y+uy*rad(a),ex=b.x-ux*(rad(b)+3),ey=b.y-uy*(rad(b)+3);const cx=(sx+ex)/2-uy*bend,cy=(sy+ey)/2+ux*bend;
+  const col=edgeCol(e),dash=e.kind=='mod'?'2 5':col=='var(--mute)'?'7 5':'';const dim=sel&&!(sel.t=='edge'?sel.k==e.key:near.has(e.from)&&near.has(e.to)&&(e.from==sel.k||e.to==sel.k||sel.t!='node'));
+  const dpath=`M${sx.toFixed(1)} ${sy.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+  o+=`<g class="ed${dim?' dim':''}" data-act="sel-e" data-id="${esc(e.key)}"><path d="${dpath}" fill="none" stroke="${col}" stroke-width="${(1.2+3.6*e.n/me).toFixed(2)}" ${dash?`stroke-dasharray="${dash}"`:''} ${e.kind=='assoc'?'':`marker-end="url(#mk${cols.indexOf(col)})"`}/><path d="${dpath}" fill="none" stroke="transparent" stroke-width="14"><title>${esc(P.get(e.from).label)} → ${esc(P.get(e.to).label)}: ${e.n} nghiên cứu</title></path></g>`}
+ for(const n of ns){const r=rad(n),dim=sel&&!near.has(n.k);const role=n.med>=n.mod&&n.med>0?'var(--accbg)':n.mod>0?'var(--accbg)':'var(--card)';
+  o+=`<g class="nd${dim?' dim':''}" data-act="sel-n" data-id="${esc(n.k)}"><circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${role}" stroke="var(--pri)" stroke-width="${sel?.k==n.k?3.5:2}"><title>${esc(n.label)}: ${n.n} bài</title></circle><text x="${n.x.toFixed(1)}" y="${(n.y+4).toFixed(1)}" text-anchor="middle" style="font-size:11px">${n.n}</text><text x="${n.x.toFixed(1)}" y="${(n.y+r+14).toFixed(1)}" text-anchor="middle">${esc(n.label)}</text></g>`}
+ svg.innerHTML=o}
+function rSel(){const box=$('#vsel');if(!box)return;const lab=k=>G.nodes.find(n=>n.k==k)?.label||k;
+ if(sel?.t=='node'){const n=G.nodes.find(x=>x.k==sel.k);if(!n){sel=null;return rSel()}const out=G.edges.filter(e=>e.from==n.k&&e.kind!='mod'),inn=G.edges.filter(e=>e.to==n.k&&e.kind!='mod');const th=[...n.th].sort((a,b)=>b[1]-a[1]).slice(0,4);
+  box.innerHTML=`<h3>${esc(n.label)}</h3><p class="mute small">Có mặt trong ${fmt(n.n)} bài${n.med?`, là biến trung gian ${n.med} lần`:''}${n.mod?`, là biến điều tiết ${n.mod} lần`:''}.</p>
+  ${inn.length?`<p class="small"><b>Chịu tác động từ:</b> ${inn.sort((a,b)=>b.n-a.n).map(e=>esc(lab(e.from))+` (${e.n})`).join(', ')}</p>`:''}${out.length?`<p class="small"><b>Tác động đến:</b> ${out.sort((a,b)=>b.n-a.n).map(e=>esc(lab(e.to))+` (${e.n})`).join(', ')}</p>`:''}
+  ${th.length?`<p class="small"><b>Lý thuyết nền:</b> ${th.map(t=>esc(t[0])).join(', ')}</p>`:''}<button class="link" data-act="unsel">Bỏ chọn</button>`}
+ else if(sel?.t=='edge'){const e=G.edges.find(x=>x.key==sel.k);if(!e){sel=null;return rSel()}
+  box.innerHTML=`<h3>${esc(lab(e.from))} ${e.kind=='assoc'?'↔':'→'} ${esc(lab(e.to))}</h3><p class="mute small">${e.kind=='mod'?'Vai trò điều tiết':'Quan hệ'} trong ${fmt(e.n)} nghiên cứu.</p>${e.kind!='mod'?bars([['Dương',e.pos],['Âm',e.neg],['Không ý nghĩa',e.ns],['Chưa rõ',e.unk]].filter(x=>x[1]),e.list.length):''}<button class="link" data-act="unsel">Bỏ chọn</button>`}
+ else box.innerHTML=`<h3>Chọn một biến</h3><p class="mute small">Vòng tròn là khái niệm nghiên cứu, số bên trong là số bài nhắc tới. Nền cam là biến trung gian hoặc điều tiết. Bấm để xem biến đó liên quan với những gì và các câu bằng chứng.</p>`}
+function rGaps(){const box=$('#gaps');if(!box)return;const lab=k=>G.nodes.find(n=>n.k==k)?.label||k;const es=G.edges.filter(e=>e.kind=='dir');
+ const mixed=es.filter(e=>e.pos>0&&(e.neg+e.ns)>0).sort((a,b)=>b.n-a.n).slice(0,5);
+ const top=[...G.nodes].sort((a,b)=>b.n-a.n).slice(0,14);const linked=new Set(G.edges.flatMap(e=>[e.from+'|'+e.to,e.to+'|'+e.from]));const pairs=[];
+ for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){const a=top[i],b=top[j];if(linked.has(a.k+'|'+b.k))continue;let c=0;for(const r of a.rids)if(b.rids.has(r))c++;pairs.push([a,b,c,a.n+b.n])}
+ pairs.sort((x,y)=>y[2]-x[2]||y[3]-x[3]);
+ const thin=es.filter(e=>e.n==1).sort((a,b)=>(G.nodes.find(n=>n.k==b.from)?.n||0)-(G.nodes.find(n=>n.k==a.from)?.n||0)).slice(0,5);
+ const roles=[...G.nodes].filter(n=>n.med||n.mod).sort((a,b)=>(b.med+b.mod)-(a.med+a.mod)).slice(0,5);
+ const li=a=>a.length?`<ul>${a.join('')}</ul>`:'<p class="mute small">Chưa thấy.</p>';
+ box.innerHTML=`<div class="card gap"><h3>Kết quả trái chiều</h3><p class="small mute">Cùng một quan hệ nhưng có bài thấy dương, có bài thấy âm hoặc không có ý nghĩa.</p>${li(mixed.map(e=>`<li><button class="link" style="padding:0;text-align:left" data-act="sel-e" data-id="${esc(e.key)}">${esc(lab(e.from))} → ${esc(lab(e.to))}</button> <span class="mute small">${e.pos} dương, ${e.neg} âm, ${e.ns} không ý nghĩa</span></li>`))}</div>
+ <div class="card gap"><h3>Cặp biến chưa được nối</h3><p class="small mute">Hai biến phổ biến chưa có bài nào kiểm định trực tiếp với nhau: ứng viên cho khoảng trống nghiên cứu.</p>${li(pairs.slice(0,5).map(([a,b,c])=>`<li>${esc(a.label)} và ${esc(b.label)} <span class="mute small">${c?`cùng xuất hiện trong ${c} bài`:`${a.n} và ${b.n} bài`}</span></li>`))}</div>
+ <div class="card gap"><h3>Mới có một nghiên cứu</h3><p class="small mute">Quan hệ cần kiểm định lặp lại.</p>${li(thin.map(e=>`<li><button class="link" style="padding:0;text-align:left" data-act="sel-e" data-id="${esc(e.key)}">${esc(lab(e.from))} → ${esc(lab(e.to))}</button></li>`))}</div>
+ <div class="card gap"><h3>Trung gian và điều tiết</h3><p class="small mute">Biến hay được dùng làm cơ chế hoặc điều kiện.</p>${li(roles.map(n=>`<li>${esc(n.label)} <span class="mute small">${n.med?n.med+' lần trung gian':''}${n.med&&n.mod?', ':''}${n.mod?n.mod+' lần điều tiết':''}</span></li>`))}</div>`}
+function evRows(){const al=C.parseAlias(S.alias);let L=REL;if(sel?.t=='node')L=L.filter(r=>[r.x,r.y,r.me,r.mo].some(v=>v&&C.canon(v,al)==sel.k));if(sel?.t=='edge'){const e=G.edges.find(x=>x.key==sel.k);L=e?e.list:[]}return L}
+function srcOf(rid){if(String(rid).startsWith('ft')){const f=S.ft.find(x=>'ft:'+x.id==rid);return{ti:f?.out?.title||f?.name||'Toàn văn',py:f?.out?.year||''}}const r=D.recs.find(x=>x.id==rid);return{ti:r?.ti||'',py:r?.py||''}}
+const SIGN={'+':'Dương','-':'Âm','ns':'Không ý nghĩa','?':'Chưa rõ'},TYP={direct:'Trực tiếp',mediation:'Trung gian',moderation:'Điều tiết',assoc:'Tương quan'},BY={rule:'Quy tắc',ai:'AI đọc tóm tắt',fulltext:'Toàn văn'};
+function rEv(){const box=$('#evList');if(!box)return;const q=C.normT(flt.ev);let L=evRows();const lab=k=>G.nodes.find(n=>n.k==k)?.label||k;
+ $('#evTitle').textContent=sel?(sel.t=='node'?'Bằng chứng cho “'+lab(sel.k)+'”':'Bằng chứng cho quan hệ đã chọn'):'Bảng bằng chứng';
+ const rows=L.map(r=>({r,s:srcOf(r.rid)}));const F=q?rows.filter(({r,s})=>C.normT([r.x,r.y,r.me,r.mo,r.ev,s.ti].join(' ')).includes(q)):rows;
+ box.innerHTML=`<div class="scroll"><table class="t stack ev"><thead><tr><th>Quan hệ</th><th>Kết quả</th><th>Loại</th><th>Bài</th><th>Câu bằng chứng</th><th>Cách trích</th></tr></thead><tbody>${F.slice(0,150).map(({r,s})=>`<tr><td><b>${esc(r.x)}</b> → <b>${esc(r.y)}</b>${r.me?`<div class="small mute">qua ${esc(r.me)}</div>`:''}${r.mo?`<div class="small mute">điều tiết bởi ${esc(r.mo)}</div>`:''}</td><td>${SIGN[r.s]||'Chưa rõ'}</td><td>${TYP[r.t]||esc(r.t)}</td><td class="small">${esc(s.ti)}${s.py?` (${esc(s.py)})`:''}</td><td>${esc(r.ev)}</td><td><span class="tag">${BY[r.by]||esc(r.by)}</span></td></tr>`).join('')||'<tr><td colspan="6" class="mute">Không có bằng chứng phù hợp.</td></tr>'}</tbody></table></div>${F.length>150?`<p class="mute small">Hiển thị 150/${fmt(F.length)} dòng; xuất Excel để xem đủ.</p>`:''}`}
+
+/* ---------- AI providers (keys live only in memory) ---------- */
+const PROV={
+ 'claude-page':{name:'Claude trong trang',tag:'Miễn phí với tài khoản Claude',desc:'Dùng tài khoản Claude của chính người xem, không cần khoá. Chỉ chạy khi trang được mở trên claude.ai.',max:200000},
+ gemini:{name:'Google Gemini',tag:'Khuyên dùng · miễn phí',free:1,desc:'Khoá lấy miễn phí ở Google AI Studio, không cần thẻ. Ngữ cảnh rất dài nên hợp đọc toàn văn. Ở gói miễn phí, Google có thể dùng dữ liệu gửi lên để cải thiện sản phẩm.',url:'https://aistudio.google.com/apikey',model:'gemini-flash-latest',max:300000},
+ openrouter:{name:'OpenRouter',tag:'Có mô hình miễn phí',free:1,desc:'Một khoá dùng được nhiều mô hình. Chọn "openrouter/free" hoặc mô hình có đuôi ":free" để không mất phí. Danh sách mô hình miễn phí thay đổi thường xuyên và một số nhà cung cấp ghi lại dữ liệu.',url:'https://openrouter.ai/keys',model:'openrouter/free',max:100000},
+ groq:{name:'Groq',tag:'Có gói miễn phí',free:1,desc:'Trả lời rất nhanh. Gói miễn phí giới hạn số token mỗi phút, nên hợp đọc tóm tắt hơn là toàn văn dài (trang chỉ gửi khoảng 24.000 ký tự đầu của mỗi bài).',url:'https://console.groq.com/keys',model:'llama-3.3-70b-versatile',max:24000},
+ openai:{name:'OpenAI',tag:'Trả phí',desc:'Tính phí theo token vào tài khoản OpenAI của bạn.',url:'https://platform.openai.com/api-keys',model:'gpt-5-mini',max:300000},
+ anthropic:{name:'Anthropic Claude API',tag:'Trả phí',desc:'Tính phí theo token vào tài khoản Claude Console của bạn. Mô hình rẻ hơn: claude-haiku-5-5 hoặc claude-sonnet-5-5.',url:'https://platform.claude.com/settings/keys',model:'claude-opus-5-5',max:400000}};
+const KEYS=new Map();
+const curProv=()=>PROV[S.ai?.prov]?S.ai.prov:'gemini';
+const curModel=p=>String(S.ai?.model?.[p]||PROV[p].model||'').trim();
+const aiReady=()=>{const p=curProv();return p=='claude-page'?!!SM:KEYS.has(p)};
+function aiPill(){const b=$('#aiPill');if(!b)return;const p=curProv();b.textContent='Nguồn AI: '+PROV[p].name+(p=='claude-page'?(SM?'':' (không khả dụng ở đây)'):KEYS.has(p)?' · '+curModel(p):' · chưa nhập khoá')}
+function parseJSON(t){t=String(t||'').trim();try{return JSON.parse(t)}catch{}const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f){try{return JSON.parse(f[1])}catch{}}const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch{}}return null}
+const sleep=(ms,sig)=>new Promise((ok,no)=>{const id=setTimeout(ok,ms);sig?.addEventListener('abort',()=>{clearTimeout(id);no({code:'cancelled'})},{once:true})});
+async function callProv(p,model,key,prompt,signal){let url,body;const h={'content-type':'application/json'};
+ if(p=='gemini'){url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model.replace(/^models\//,''))}:generateContent`;h['x-goog-api-key']=key;body={contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}}}
+ else if(p=='anthropic'){url='https://api.anthropic.com/v1/messages';Object.assign(h,{'x-api-key':key,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'});body={model,max_tokens:16000,messages:[{role:'user',content:prompt}]};
+  if(/^claude-(opus-5-5|opus-5|sonnet-5-5|fable-5-[12])$/.test(model)){h['anthropic-beta']='server-side-fallback-2026-07-01';body.fallbacks='default'}}
+ else{url={openai:'https://api.openai.com/v1/chat/completions',groq:'https://api.groq.com/openai/v1/chat/completions',openrouter:'https://openrouter.ai/api/v1/chat/completions'}[p];h.authorization='Bearer '+key;body={model,messages:[{role:'user',content:prompt}]};if(p=='openrouter')h['X-Title']='NCS VAA k1';else body.response_format={type:'json_object'}}
+ const r=await fetch(url,{method:'POST',headers:h,body:JSON.stringify(body),signal});const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch{}
+ if(!r.ok){const m=j?.error?.message||(typeof j?.error=='string'?j.error:'')||txt.slice(0,200);throw{status:r.status,message:m||('HTTP '+r.status),retry:+r.headers.get('retry-after')||0}}
+ if(p=='gemini'){const c=j?.candidates?.[0];const out=(c?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');if(!out)throw{status:0,message:'Gemini không trả lời ('+(c?.finishReason||j?.promptFeedback?.blockReason||'trống')+')'};return out}
+ if(p=='anthropic'){if(j?.stop_reason=='refusal')throw{status:0,message:'Claude từ chối yêu cầu này'};return(j?.content||[]).filter(b=>b.type=='text').map(b=>b.text).join('')}
+ return j?.choices?.[0]?.message?.content||''}
+async function llm(prompt,signal){const p=curProv();
+ if(p=='claude-page'){if(!SM)throw{code:'no_ai'};return SM.json(prompt,{signal,modelTier:'default'})}
+ const key=KEYS.get(p);if(!key)throw{code:'no_key'};const model=curModel(p);
+ for(let a=0;;a++){try{const v=parseJSON(await callProv(p,model,key,prompt,signal));if(v==null)throw{code:'invalid_json'};if(PROV[p].free)await sleep(2500,signal);return v}
+  catch(e){if(e?.name=='AbortError'||e?.code=='cancelled'||signal?.aborted)throw{code:'cancelled'};
+   if(e?.status==429&&a<2){toast(`${PROV[p].name} báo vượt giới hạn, đợi ${e.retry||20} giây rồi thử lại…`);await sleep((e.retry||20)*1000,signal);continue}
+   if(e instanceof TypeError)throw{code:'network'};if(e?.code)throw e;throw{code:e?.status==401||e?.status==403?'auth':e?.status==429?'rate_limited':'provider',message:e?.message}}}}
+function aiErr(e){const c=e?.code,p=PROV[curProv()].name;return({no_ai:'Claude trong trang chỉ chạy trên claude.ai. Hãy chọn nguồn AI khác.',no_key:'Chưa nhập khoá API.',auth:`${p} từ chối khoá API (sai khoá hoặc khoá không có quyền).`,network:window.claude?'Khung claude.ai chặn gọi API bên ngoài. Dùng “Claude trong trang”, hoặc mở bản tự lưu trữ của trang để dùng khoá API.':`Không kết nối được tới ${p}. Kiểm tra mạng hoặc tên mô hình.`,rate_limited:`${p} báo vượt giới hạn sử dụng, thử lại sau.`,invalid_json:'AI trả về sai định dạng, bấm chạy lại để tiếp tục.',prompt_too_large:'Nội dung quá dài cho mô hình này.',not_granted:'Bạn chưa cho phép trang dùng Claude.'})[c]||((e?.message?`${p}: ${CLIP(e.message,180)}`:'Lỗi khi gọi AI')+(c&&!e?.message?` (${c})`:''))}
+const SAMPLE_OFF=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'];
+function openAI(){rAIModal();$('#aiModal').classList.add('on');setTimeout(()=>($('#aiKey')||$('#aiProv button[aria-checked=true]'))?.focus(),30)}
+function rAIModal(){const p=curProv();
+ $('#aiProv').innerHTML=Object.entries(PROV).filter(([k])=>k!='claude-page'||window.claude).map(([k,v])=>`<button role="radio" aria-checked="${k==p}" data-act="ai-prov" data-id="${k}"><b>${esc(v.name)}</b><small class="${v.free||k=='claude-page'?'':'paid'}">${esc(v.tag)}</small></button>`).join('');
+ const v=PROV[p];
+ $('#aiForm').innerHTML=`<p>${esc(v.desc)}</p>${p=='claude-page'?`<p class="${SM?'mute':'note'}">${SM?'Đang sẵn sàng. Lần đầu dùng, Claude sẽ hỏi bạn cho phép.':'Không khả dụng ở đây: trang không được mở trên claude.ai.'}</p>`:`
+  ${window.claude?'<p class="note">Bạn đang mở trang trên claude.ai, nơi trình duyệt chặn gọi API bên ngoài. Khoá API chỉ dùng được ở bản tự lưu trữ của trang (GitHub Pages, Netlify, máy chủ của trường…).</p>':''}
+  <label class="fld">Khoá API ${esc(v.name)}<span>Lấy khoá tại <a href="${v.url}" target="_blank" rel="noopener">${esc(v.url.replace('https://',''))}</a>. Khoá chỉ nằm trong bộ nhớ tab này.</span>
+   <div class="row" style="flex-wrap:nowrap"><input type="password" id="aiKey" autocomplete="off" spellcheck="false" data-lpignore="true" placeholder="${KEYS.has(p)?'Đã nhập khoá cho phiên này':'Dán khoá vào đây'}"><button class="btn ghost" data-act="ai-eye" type="button">Hiện</button></div></label>
+  <label class="fld">Mô hình<span>Có thể gõ tên khác. Bấm “Lấy danh sách” để xem các mô hình khoá của bạn dùng được.</span><input type="text" id="aiModel" list="aiModels" value="${esc(curModel(p))}" autocomplete="off"><datalist id="aiModels"></datalist></label>
+  <div class="row"><button class="btn" data-act="ai-save">Dùng khoá này</button><button class="btn ghost" data-act="ai-test">Kiểm tra kết nối</button><button class="btn ghost" data-act="ai-list">Lấy danh sách mô hình</button>${KEYS.has(p)?'<button class="btn ghost" data-act="ai-clear">Xoá khoá khỏi bộ nhớ</button>':''}</div>`}
+  <p class="small mute" id="aiState" role="status"></p>`}
+function takeKey(){const p=curProv();const k=$('#aiKey')?.value.trim();if(k){KEYS.set(p,k);$('#aiKey').value=''}const m=$('#aiModel')?.value.trim();if(m){S.ai.model={...S.ai.model,[p]:m};persist()}aiPill();return KEYS.has(p)}
+async function listModels(){const p=curProv(),key=KEYS.get(p);const st=$('#aiState');st.textContent='Đang lấy danh sách…';
+ try{let url,h={};if(p=='gemini'){url='https://generativelanguage.googleapis.com/v1beta/models?pageSize=200';h['x-goog-api-key']=key}else if(p=='anthropic'){url='https://api.anthropic.com/v1/models?limit=100';Object.assign(h,{'x-api-key':key,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true'})}else{url={openai:'https://api.openai.com/v1/models',groq:'https://api.groq.com/openai/v1/models',openrouter:'https://openrouter.ai/api/v1/models'}[p];h.authorization='Bearer '+key}
+  const r=await fetch(url,{headers:h});const j=await r.json();if(!r.ok)throw{status:r.status,message:j?.error?.message};
+  let ids=p=='gemini'?(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,'')):(j.data||[]).map(m=>m.id);if(p=='openrouter')ids.sort((a,b)=>(b.endsWith(':free')||b=='openrouter/free')-(a.endsWith(':free')||a=='openrouter/free'));
+  $('#aiModels').innerHTML=ids.slice(0,300).map(i=>`<option value="${esc(i)}">`).join('');st.textContent=`Có ${ids.length} mô hình. Bấm vào ô “Mô hình” để chọn.`}
+ catch(e){st.textContent=aiErr(e instanceof TypeError?{code:'network'}:{code:e?.status==401||e?.status==403?'auth':'provider',message:e?.message})}}
+
+/* AI on abstracts */
+const CLIP=(s,n=80)=>String(s??'').replace(/\s+/g,' ').trim().slice(0,n);
+function aiRel(x,rid,by){const from=CLIP(x.from).toLowerCase(),to=CLIP(x.to).toLowerCase();if(!from||!to||from==to)return[];const s=['+','-','ns','?'].includes(x.sign)?x.sign:'?';const ev=CLIP(x.evidence,320),th=CLIP(x.theory,80);const t=['direct','mediation','moderation','association'].includes(x.type)?x.type:'direct';
+ if(t=='mediation'&&x.mediator){const m=CLIP(x.mediator).toLowerCase();return[{x:from,y:m,t:'mediation',s,me:m,rid,ev,by,th},{x:m,y:to,t:'mediation',s,me:m,rid,ev,by,th}]}
+ return[{x:from,y:to,t:t=='association'?'assoc':t=='moderation'&&x.moderator?'moderation':'direct',s,mo:t=='moderation'?CLIP(x.moderator).toLowerCase():undefined,rid,ev,by,th}]}
+const RULES=`Rules: name constructs as short English noun phrases in lowercase and use the same name for the same construct across papers (for example "customer satisfaction", not "satisfaction of passengers"). sign is "+" or "-" for a reported significant effect, "ns" when the paper reports no significant effect, "?" when the result direction is not stated. For mediation give from=X, to=Y, mediator=M. For moderation give from=X, to=Y, moderator=W. evidence is a verbatim fragment of at most 25 words. theory is the named underpinning theory or "". Do not invent relations the text does not support.`;
+async function runAI(){if(!aiReady()){openAI();return}if(busy)return;
+ const recs=[...D.inc].filter(r=>r.ab).sort((a,b)=>b.tc-a.tc).slice(0,Math.max(10,+S.aiN||40));if(!recs.length){toast('Không có bài nào có tóm tắt');return}
+ busy=true;aiCtl=new AbortController();rMap();const prog=$('#aiProg'),msg=$('#aiMsg');prog.hidden=false;let done=0,added=0;
+ try{for(let i=0;i<recs.length;i+=10){const b=recs.slice(i,i+10);const ids=new Set(b.map(r=>r.id));
+   if($('#aiMsg'))$('#aiMsg').textContent=`${PROV[curProv()].name} đang đọc bài ${i+1}–${i+b.length} / ${recs.length}…`;
+   const prompt=`You are helping with a systematic literature review. From each paper's title and abstract, extract the relationships between research constructs that the paper hypothesises or tests.\nReturn only JSON in this shape: {"relations":[{"id":"paper id","from":"","to":"","type":"direct|mediation|moderation|association","sign":"+|-|ns|?","mediator":"","moderator":"","theory":"","evidence":""}]}\n${RULES}\n\nPapers:\n`+b.map(r=>`[${r.id}] ${r.ti}\nAbstract: ${r.ab.slice(0,3000)}`).join('\n\n');
+   const j=await llm(prompt,aiCtl.signal);
+   const rels=(Array.isArray(j?.relations)?j.relations:[]).filter(x=>ids.has(String(x?.id))).flatMap(x=>aiRel(x,String(x.id),'ai'));
+   S.rels=S.rels.filter(r=>!(r.by=='ai'&&ids.has(r.rid))).concat(rels);added+=rels.length;done+=b.length;
+   if($('#aiProg'))$('#aiProg').firstElementChild.style.width=(done/recs.length*100)+'%';compute();rPipe();if(view=='ban-do'){drawMap();rGaps();rEv();rSel()}persist()}
+  toast(`AI đã đọc ${done} bài, thêm ${added} quan hệ`)}
+ catch(e){const c=e?.code;if(c=='cancelled')toast(`Đã dừng sau ${done} bài`);else{if(SAMPLE_OFF.includes(c)&&curProv()=='claude-page'){SM=null;aiPill()}toast(aiErr(e)+(done?` Đã xong ${done} bài; bấm lại để đọc tiếp.`:''))}}
+ busy=false;aiCtl=null;update()}
+
+/* ---------- Toàn văn ---------- */
+let pdfP=null;
+function loadPdf(){const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+ return pdfP||(pdfP=(async()=>{const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await add(base+'pdf.min.js');await add(base+'pdf.worker.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';return window.pdfjsLib})())}
+async function pdfText(file){const lib=await loadPdf();const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;let t='';
+ for(let p=1;p<=doc.numPages;p++){const c=await(await doc.getPage(p)).getTextContent();t+=`\n[p.${p}] `+c.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join('')}return t}
+async function addFT(files){for(const f of files){const id=C.hash(f.name+f.size+Date.now());const it={id,name:f.name,st:'đang đọc tệp',chars:0,out:null,err:''};S.ft.push(it);rFull();
+  try{const t=/\.pdf$/i.test(f.name)?await pdfText(f):await f.text();if(t.replace(/\s|\[p\.\d+\]/g,'').length<200)throw new Error('Không lấy được chữ (có thể là bản quét)');FTX.set(id,t);it.chars=t.length;it.st='chờ'}catch(e){it.st='lỗi';it.err=e?.message||'Không đọc được tệp'}rFull()}persist()}
+function ftPrompt(t){const fl=S.fields.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ return `Extract a structured review sheet from the research paper below. Write field values in Vietnamese, concise (at most 60 words each); keep construct names in English. Write "Không nêu" when the paper does not state it.\nFields:\n${fl.map((x,i)=>`${i+1}. ${x}`).join('\n')}\nReturn only JSON in this shape: {"title":"","authors":"","year":"","fields":{"<field name exactly as listed>":""},"quotes":{"<field name>":"short verbatim quote with its page marker such as p.4"},"relations":[{"from":"","to":"","type":"direct|mediation|moderation|association","sign":"+|-|ns|?","mediator":"","moderator":"","theory":"","evidence":""}]}\n${RULES}\n\nPaper text (page markers look like [p.3]):\n${t.slice(0,PROV[curProv()].max)}`}
+async function runFT(){if(!aiReady()){openAI();return}if(busy)return;const todo=S.ft.filter(x=>(x.st=='chờ'||x.st=='lỗi')&&FTX.has(x.id));if(!todo.length){toast('Không có tệp nào đang chờ. Tệp mở lại sau khi tải lại trang cần được nạp lại.');return}
+ busy=true;ftCtl=new AbortController();
+ for(const it of todo){it.st='đang phân tích';it.err='';rFull();
+  try{const j=await llm(ftPrompt(FTX.get(it.id)),ftCtl.signal);
+   it.out={title:CLIP(j?.title,300),authors:CLIP(j?.authors,300),year:CLIP(j?.year,10),fields:{},quotes:{}};for(const k of Object.keys(j?.fields||{}))it.out.fields[CLIP(k,80)]=CLIP(j.fields[k],1200);for(const k of Object.keys(j?.quotes||{}))it.out.quotes[CLIP(k,80)]=CLIP(j.quotes[k],400);
+   const rid='ft:'+it.id;S.rels=S.rels.filter(r=>r.rid!==rid).concat((Array.isArray(j?.relations)?j.relations:[]).flatMap(x=>aiRel(x,rid,'fulltext')));it.st='xong'}
+  catch(e){const c=e?.code;if(c=='cancelled'){it.st='chờ';break}it.st='lỗi';it.err=aiErr(e);
+   if(SAMPLE_OFF.includes(c)&&curProv()=='claude-page'){SM=null;aiPill();break}if(['rate_limited','auth','network','no_key','no_ai'].includes(c))break}
+  compute();rPipe();rFull();persist()}
+ busy=false;ftCtl=null;update()}
+function rFull(){if(view!='toan-van')return;const fl=S.fields.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const done=S.ft.filter(x=>x.out);
+ const pill=s=>`<span class="pill ${s=='xong'?'in':s=='lỗi'?'out':'wait'}">${esc(s)}</span>`;
+ $('#v-toan-van').innerHTML=`<div class="split"><div class="card"><h2>Phiếu trích xuất toàn văn</h2><p class="mute">Thả bài báo PDF hoặc .txt. Chữ được tách ngay trong trình duyệt, sau đó AI điền phiếu theo các trường bên dưới, kèm câu trích có số trang và các quan hệ biến (tự đưa vào bản đồ).</p>
+  <label class="drop" id="drop2"><input type="file" id="fft" multiple accept=".pdf,.txt,.md"><b>Kéo thả bài báo vào đây</b><span>PDF có lớp chữ hoặc .txt; nhiều tệp một lúc</span></label>
+  <p class="small">Đang dùng: <b>${esc(PROV[curProv()].name)}</b>${curProv()!='claude-page'?' · '+esc(curModel(curProv())):''} <button class="link" data-act="ai-set">Đổi nguồn AI</button>${aiReady()?'':' · <span class="pill wait">chưa sẵn sàng</span>'}</p>
+  <div class="scroll"><table class="t"><thead><tr><th>Tệp</th><th>Trạng thái</th><th></th></tr></thead><tbody>${S.ft.map(x=>`<tr><td>${esc(x.name)}<div class="small mute">${x.chars?fmt(x.chars)+' ký tự':''}${x.err?' · '+esc(x.err):''}${!FTX.has(x.id)&&x.st!='xong'?' · cần nạp lại tệp':''}</div></td><td>${pill(x.st)}</td><td class="r"><button class="link" data-act="rmft" data-id="${esc(x.id)}">Bỏ</button></td></tr>`).join('')||'<tr><td colspan="3" class="mute">Chưa có bài nào.</td></tr>'}</tbody></table></div>
+  <div class="row" style="margin-top:12px"><button class="btn acc" data-act="ft" ${busy?'disabled':''}>Điền phiếu bằng AI</button><button class="btn ghost" data-act="stop" ${busy?'':'hidden'}>Dừng</button></div></div>
+ <div class="card"><h3>Các trường của phiếu</h3><p class="small mute">Mỗi dòng một trường. Sửa theo khung nghiên cứu của bạn, ví dụ thêm “Thang đo” hay “Quốc gia”.</p><textarea id="fields" style="min-height:260px">${esc(S.fields)}</textarea></div></div>
+ <div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${fmt(done.length)} phiếu đã điền</h3><button class="btn ghost" data-act="exp-xlsx">Xuất Excel</button></div><p class="small mute">Bấm vào ô để sửa trực tiếp; di chuột lên ô để xem câu trích gốc.</p>
+  <div class="scroll"><table class="t"><thead><tr><th>Bài</th>${fl.map(f=>`<th>${esc(f)}</th>`).join('')}</tr></thead><tbody>${done.map(x=>`<tr><td style="min-width:200px"><b>${esc(x.out.title||x.name)}</b><div class="small mute">${esc(x.out.authors)} ${esc(x.out.year)}</div></td>${fl.map(f=>`<td class="small" style="min-width:180px" title="${esc(x.out.quotes?.[f]||'')}"><div class="ftcell" contenteditable="true" data-ft="${esc(x.id)}" data-f="${esc(f)}">${esc(x.out.fields?.[f]??'')}</div></td>`).join('')}</tr>`).join('')||`<tr><td colspan="${fl.length+1}" class="mute">Phiếu sẽ hiện ở đây sau khi AI đọc xong.</td></tr>`}</tbody></table></div></div>`;
+ const dz=$('#drop2');['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,()=>dz.classList.remove('over')));dz.addEventListener('drop',e=>{e.preventDefault();addFT([...e.dataTransfer.files])})}
+
+/* ---------- PRISMA & xuất ---------- */
+function prismaData(){const bySrc=tally(S.raw,r=>r.src[0]);const why=tally(D.exc,e=>e.why);const ft=S.ft.filter(x=>x.st=='xong').length;return{bySrc,why,ft,id:S.raw.length,dup:S.raw.length-D.recs.length,scr:D.recs.length,exc:D.exc.length,inc:D.inc.length}}
+function rPrisma(){const p=prismaData();
+ $('#v-prisma').innerHTML=`<div class="split"><div class="card"><h2>Sơ đồ PRISMA 2020</h2><p class="mute">Tự cập nhật theo các bước gộp, loại trùng và sàng lọc ở trên.</p>
+ <div class="prisma"><div class="ph">Nhận diện</div><div class="pb">Bản ghi từ cơ sở dữ liệu<br><b>n = ${fmt(p.id)}</b><ul>${p.bySrc.map(s=>`<li>${esc(s.l)}: ${fmt(s.n)}</li>`).join('')}</ul></div><div class="arr" aria-hidden="true">→</div><div class="pb x">Loại trước sàng lọc: bản ghi trùng<br><b>n = ${fmt(p.dup)}</b></div>
+ <div class="ph">Sàng lọc</div><div class="pb">Bản ghi được sàng lọc<br><b>n = ${fmt(p.scr)}</b></div><div class="arr" aria-hidden="true">→</div><div class="pb x">Bản ghi bị loại<br><b>n = ${fmt(p.exc)}</b><ul>${p.why.map(w=>`<li>${esc(w.l)}: ${fmt(w.n)}</li>`).join('')}</ul></div>
+ ${p.ft?`<div class="ph">Đánh giá</div><div class="pb">Bài toàn văn được trích phiếu<br><b>n = ${fmt(p.ft)}</b></div><div class="blank"></div>`:''}
+ <div class="ph">Đưa vào</div><div class="pb f">Nghiên cứu đưa vào tổng quan<br><b>n = ${fmt(p.inc)}</b></div><div class="blank"></div></div>
+ <div class="row" style="margin-top:14px"><button class="btn ghost" data-act="copy-prisma">Chép mô tả PRISMA</button></div></div>
+ <div class="card"><h2>Xuất dữ liệu</h2><p class="mute">Các tệp chỉ gồm ${fmt(D.inc.length)} bản ghi giữ lại, trừ tệp Excel tổng hợp.</p><div class="exp">
+  <button data-act="exp-wos"><b>Web of Science .txt</b>Mở thẳng trong VOSviewer, Bibliometrix, CiteSpace</button>
+  <button data-act="exp-csv"><b>Scopus .csv</b>Định dạng cột của Scopus, dùng cho VOSviewer hoặc Excel</button>
+  <button data-act="exp-ris"><b>RIS</b>Nhập vào Zotero, EndNote, Mendeley</button>
+  <button data-act="exp-xlsx"><b>Excel tổng hợp</b>Bản ghi giữ, bị loại kèm lý do, bản trùng, quan hệ biến, phiếu toàn văn, PRISMA</button>
+  <button data-act="exp-json"><b>Tệp dự án .json</b>Sao lưu toàn bộ để mở lại trên máy khác</button></div></div></div>`}
+function prismaText(){const p=prismaData();return `Tìm kiếm trên ${p.bySrc.map(s=>`${s.l} (n = ${s.n})`).join(' và ')} thu được ${p.id} bản ghi. Sau khi loại ${p.dup} bản ghi trùng, ${p.scr} bản ghi được sàng lọc; ${p.exc} bản ghi bị loại (${p.why.map(w=>`${w.l.toLowerCase()}: ${w.n}`).join('; ')}). ${p.ft?`${p.ft} bài toàn văn được trích phiếu. `:''}Còn lại ${p.inc} nghiên cứu được đưa vào tổng quan.`}
+function relRows(){return REL.map(r=>{const s=srcOf(r.rid);return{'Biến nguồn':r.x,'Biến đích':r.y,'Trung gian':r.me||'','Điều tiết':r.mo||'','Loại':TYP[r.t]||r.t,'Kết quả':SIGN[r.s]||'','Lý thuyết':r.th||'','Bài':s.ti,'Năm':s.py,'Bằng chứng':r.ev,'Cách trích':BY[r.by]||r.by}})}
+const recRow=r=>({'Tiêu đề':r.ti,'Tác giả':r.au.join('; '),'Năm':r.py||'','Nguồn công bố':r.so,'DOI':r.doi,'Trích dẫn':r.tc||0,'Loại tài liệu':r.dt,'Ngôn ngữ':r.la,'Từ khoá tác giả':r.de.join('; '),'Tóm tắt':r.ab,'Cơ sở dữ liệu':r.src.join(', ')});
+async function expXlsx(){if(!window.XLSX){toast('Thư viện Excel đang tải, thử lại sau vài giây');return}const X=window.XLSX,wb=X.utils.book_new();const add=(n,rows)=>X.utils.book_append_sheet(wb,X.utils.json_to_sheet(rows.length?rows:[{'':'Không có dữ liệu'}]),n);
+ add('Giữ lại',D.inc.map(recRow));add('Bị loại',D.exc.map(e=>({'Lý do':e.why,...recRow(e.r)})));add('Bản trùng',D.log.map(l=>({'Tiêu đề bị gộp':l.ti,'Nguồn':l.src,'Nhận diện':l.how})));add('Quan hệ biến',relRows());
+ const fl=S.fields.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);add('Phiếu toàn văn',S.ft.filter(x=>x.out).map(x=>{const o={'Tệp':x.name,'Tiêu đề':x.out.title,'Tác giả':x.out.authors,'Năm':x.out.year};fl.forEach(f=>{o[f]=x.out.fields?.[f]??'';o[f+' (trích)']=x.out.quotes?.[f]??''});return o}));
+ const p=prismaData();add('PRISMA',[{'Bước':'Bản ghi nhận diện','n':p.id},...p.bySrc.map(s=>({'Bước':'  '+s.l,'n':s.n})),{'Bước':'Bản ghi trùng bị loại','n':p.dup},{'Bước':'Bản ghi được sàng lọc','n':p.scr},{'Bước':'Bản ghi bị loại','n':p.exc},...p.why.map(w=>({'Bước':'  '+w.l,'n':w.n})),{'Bước':'Đưa vào tổng quan','n':p.inc}]);
+ const buf=X.write(wb,{type:'array',bookType:'xlsx'});await save('tong-quan-tai-lieu.xlsx',new Blob([buf]))}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,id=t.dataset.id;
+ if(a=='rmf'){const bak=structuredClone(S);S.raw=S.raw.filter(r=>r.fid!=id);S.files=S.files.filter(f=>f.id!=id);update();toast('Đã bỏ tệp',()=>{S=bak;update()})}
+ else if(a=='demo'){loadDemo();update();toast('Đã nạp dữ liệu mẫu')}
+ else if(a=='new'){if(await ask('Bắt đầu dự án mới?','Toàn bộ tệp, tiêu chí và kết quả hiện tại sẽ bị xoá khỏi trình duyệt. Bạn có thể lưu tệp dự án trước.')){const bak=S;S=fresh();sel=null;update();toast('Đã tạo dự án mới',()=>{S=bak;update()})}}
+ else if(a=='fscr'){flt.scr=id;pg=0;rScreen()}
+ else if(a=='pg'){pg+=+id;rScrList()}
+ else if(a=='tog'){if(S.ov[id])delete S.ov[id];else S.ov[id]=D.exc.some(x=>x.r.id==id)?'in':'out';compute();rPipe();persist();rScreen()}
+ else if(a=='sel-n'||a=='sel-e'){const k={t:a=='sel-n'?'node':'edge',k:id};sel=sel&&sel.t==k.t&&sel.k==k.k?null:k;if(view!='ban-do'){location.hash='ban-do'}drawMap();rSel();rEv()}
+ else if(a=='unsel'){sel=null;drawMap();rSel();rEv()}
+ else if(a=='ai')runAI();
+ else if(a=='ai-set')openAI();
+ else if(a=='ai-close'){$('#aiModal').classList.remove('on');render()}
+ else if(a=='ai-prov'){takeKey();S.ai={...S.ai,prov:id};persist();aiPill();rAIModal()}
+ else if(a=='ai-eye'){const k=$('#aiKey');k.type=k.type=='password'?'text':'password';t.textContent=k.type=='password'?'Hiện':'Ẩn'}
+ else if(a=='ai-save'){if(takeKey()){$('#aiModal').classList.remove('on');toast('Đã nhận khoá cho phiên này (không lưu)');render()}else $('#aiState').textContent='Hãy dán khoá API trước.'}
+ else if(a=='ai-clear'){KEYS.delete(curProv());aiPill();rAIModal();toast('Đã xoá khoá khỏi bộ nhớ')}
+ else if(a=='ai-list'){if(takeKey())listModels();else $('#aiState').textContent='Hãy dán khoá API trước.'}
+ else if(a=='ai-test'){if(!takeKey()){$('#aiState').textContent='Hãy dán khoá API trước.';return}$('#aiState').textContent='Đang kiểm tra…';try{const v=await llm('Reply with only this JSON: {"ok":true}');$('#aiState').textContent=v?.ok?'Kết nối tốt, mô hình trả lời đúng định dạng.':'Có kết nối nhưng mô hình trả lời lạ: '+CLIP(JSON.stringify(v),120)}catch(e){$('#aiState').textContent=aiErr(e)}}
+ else if(a=='ft')runFT();
+ else if(a=='stop'){aiCtl?.abort();ftCtl?.abort()}
+ else if(a=='rmft'){S.ft=S.ft.filter(x=>x.id!=id);FTX.delete(id);S.rels=S.rels.filter(r=>r.rid!='ft:'+id);update()}
+ else if(a=='exp-wos')save('wos-giu-lai.txt',C.toWoS(D.inc));
+ else if(a=='exp-csv')save('scopus-giu-lai.csv',C.toCSV(D.inc));
+ else if(a=='exp-ris')save('ris-giu-lai.txt',C.toRIS(D.inc));
+ else if(a=='exp-xlsx')expXlsx();
+ else if(a=='exp-json'){const{raw,...rest}=S;save('du-an-tong-quan.json',JSON.stringify({app:'xuong-tong-quan',v:1,...rest,raw}))}
+ else if(a=='copy-prisma'){try{await navigator.clipboard.writeText(prismaText());toast('Đã chép mô tả PRISMA')}catch{toast(prismaText())}}});
+document.addEventListener('change',async e=>{const t=e.target,id=t.id;
+ if(id=='fin'){await addFiles([...t.files]);t.value=''}
+ else if(id=='fft'){addFT([...t.files]);t.value=''}
+ else if(id=='fproj'){const f=t.files[0];t.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.raw))throw 0;const bak=S;S={...fresh(),...j};delete S.app;delete S.v;mapSig='';sel=null;update();toast('Đã mở dự án '+f.name,()=>{S=bak;update()})}catch{toast('Tệp dự án không hợp lệ')}}
+ else if(id=='fblack'){const f=t.files[0];t.value='';if(!f)return;let names=[];
+  try{if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX){toast('Thư viện Excel đang tải, thử lại sau vài giây');return}const wb=window.XLSX.read(await f.arrayBuffer());const rows=window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});const h=(rows[0]||[]).map(x=>String(x||'').toLowerCase());let ci=h.findIndex(x=>/source title|title|tên|journal/.test(x));if(ci<0)ci=0;const ii=h.findIndex(x=>/issn/.test(x));names=rows.slice(1).flatMap(r=>[r[ci],ii>=0?r[ii]:'']).map(x=>String(x??'').trim()).filter(Boolean)}
+   else names=(await f.text()).split(/\r?\n/).map(l=>l.split(/[,;\t]/)[0].replace(/^"|"$/g,'').trim()).filter(Boolean)}catch{toast('Không đọc được tệp danh sách');return}
+  S.opt.black=C.uniq([...S.opt.black.split(/\r?\n/).filter(Boolean),...names]).join('\n');update();toast(`Đã thêm ${fmt(names.length)} mục vào danh sách loại`)}
+ else if(t.dataset.xdt!=null||t.dataset.xla!=null){const k=t.dataset.xdt!=null?'xdt':'xla',v=t.dataset[k];S.opt[k]=S.opt[k].filter(x=>x!=v);if(!t.checked)S.opt[k].push(v);update()}
+ else if(['y0','y1','query','black'].includes(id)){S.opt[id]=t.value;update()}
+ else if(id=='abs'){S.opt.abs=t.checked;update()}
+ else if(id=='th'){S.opt.th=+t.value;update()}
+ else if(id=='useRule'){S.useRule=t.checked;update()}
+ else if(id=='core'||id=='alias'){S[id]=t.value;update()}
+ else if(id=='aiN'){S.aiN=Math.max(10,Math.min(500,+t.value||40));persist()}
+ else if(id=='fields'){S.fields=t.value;persist();rFull()}});
+document.addEventListener('input',e=>{const t=e.target,id=t.id;
+ if(id=='qscr'){flt.q=t.value;pg=0;rScrList()}
+ else if(id=='qev'){flt.ev=t.value;rEv()}
+ else if(id=='th')$('#thv').textContent=t.value+'%';
+ else if(id=='topN'){S.topN=+t.value;$('#topNv').textContent=t.value;drawMap();persist()}});
+document.addEventListener('focusout',e=>{const c=e.target.closest?.('.ftcell');if(!c)return;const it=S.ft.find(x=>x.id==c.dataset.ft);if(it?.out){it.out.fields[c.dataset.f]=c.textContent.trim();persist()}});
+addEventListener('hashchange',go);
+addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#aiModal').classList.contains('on')){$('#aiModal').classList.remove('on');render()}});
+
+/* boot */
+(async()=>{let saved=null;try{saved=await DB.get('p')}catch{}
+ if(saved&&Array.isArray(saved.raw)&&(saved.raw.length||saved.ft?.length)){S={...fresh(),...saved,opt:{...fresh().opt,...saved.opt},ai:{...fresh().ai,...saved.ai}};if(S.ai.prov=='claude-page'&&!window.claude)S.ai.prov='gemini';S.ft.forEach(x=>{if(x.st!='xong'&&x.st!='lỗi')x.st='chờ'})}else loadDemo();
+ compute();rPipe();$('#demoNote').hidden=!S.demo;go();aiPill();
+ if(window.claude?.use){
+  window.claude.use('downloads').then(x=>{DL=x??null}).catch(()=>{});
+  window.claude.use('sample').then(x=>{SM=x??null;aiPill();if(SM&&!busy){const m=$('#aiMsg');if(m&&view=='ban-do')m.textContent='';if(view=='toan-van')rFull()}}).catch(()=>{})}})();
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" async></script>
+</body>
+</html>
