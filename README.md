@@ -1,6 +1,6 @@
 # NCS VAA k1 · Xưởng tổng quan tài liệu
 
-**Truy cập:** https://n2trang.github.io/ncs-vaa-k1/
+**Truy cập:** https://phd-vaa-cohort-1.github.io/
 
 Công cụ trên web giúp nghiên cứu sinh chuẩn bị dữ liệu cho một tổng quan tài liệu có hệ thống. Bạn đi từ các tệp xuất từ cơ sở dữ liệu thư mục tới bản đồ biến nghiên cứu và sơ đồ PRISMA 2020. Mọi xử lý dữ liệu đều chạy ngay trong trình duyệt, không cần cài đặt hay đăng nhập.
 
