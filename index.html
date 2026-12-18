@@ -742,7 +742,7 @@ function rEv(){const box=$('#evList');if(!box)return;const q=C.normT(flt.ev);let
 /* ---------- AI providers (keys live only in memory) ---------- */
 const PROV={
  'claude-page':{name:'Claude trong trang',tag:'Miễn phí với tài khoản Claude',desc:'Dùng tài khoản Claude của chính người xem, không cần khoá. Chỉ chạy khi trang được mở trên claude.ai.',max:200000},
- gemini:{name:'Google Gemini',tag:'Khuyên dùng · miễn phí',free:1,desc:'Khoá lấy miễn phí ở Google AI Studio, không cần thẻ. Ngữ cảnh rất dài nên hợp đọc toàn văn. Ở gói miễn phí, Google có thể dùng dữ liệu gửi lên để cải thiện sản phẩm.',url:'https://aistudio.google.com/apikey',model:'gemini-flash-latest',max:300000},
+ gemini:{name:'Google Gemini',tag:'Khuyên dùng · miễn phí',free:1,desc:'Khoá lấy miễn phí ở Google AI Studio, không cần thẻ. Ngữ cảnh rất dài nên hợp đọc toàn văn. Trang tự giãn nhịp gửi, tự thử lại khi Gemini bận và tự chuyển sang mô hình Flash/Flash-Lite dự phòng (mỗi mô hình có hạn mức riêng). Gói miễn phí giới hạn số lượt mỗi ngày; muốn không bao giờ hết lượt, bật thanh toán trong AI Studio (Tier 1, trả theo dùng, rất rẻ). Ở gói miễn phí, Google có thể dùng dữ liệu gửi lên để cải thiện sản phẩm.',url:'https://aistudio.google.com/apikey',model:'gemini-flash-latest',max:300000},
  openrouter:{name:'OpenRouter',tag:'Có mô hình miễn phí',free:1,desc:'Một khoá dùng được nhiều mô hình. Chọn "openrouter/free" hoặc mô hình có đuôi ":free" để không mất phí. Danh sách mô hình miễn phí thay đổi thường xuyên và một số nhà cung cấp ghi lại dữ liệu.',url:'https://openrouter.ai/keys',model:'openrouter/free',max:100000},
  groq:{name:'Groq',tag:'Có gói miễn phí',free:1,desc:'Trả lời rất nhanh. Gói miễn phí giới hạn số token mỗi phút, nên hợp đọc tóm tắt hơn là toàn văn dài (trang chỉ gửi khoảng 24.000 ký tự đầu của mỗi bài).',url:'https://console.groq.com/keys',model:'llama-3.3-70b-versatile',max:24000},
  deepseek:{name:'DeepSeek',tag:'Trả phí · rất rẻ',desc:'Nạp tiền trước ở platform.deepseek.com, giá chỉ bằng một phần nhỏ so với OpenAI hay Claude; ngữ cảnh 1 triệu token nên đọc được toàn văn dài. deepseek-flash rẻ và nhanh, deepseek-v4-pro mạnh hơn. Máy chủ đặt tại Trung Quốc: đừng gửi bản thảo chưa công bố hoặc dữ liệu nhạy cảm.',url:'https://platform.deepseek.com/api_keys',model:'deepseek-flash',max:300000},
@@ -753,7 +753,7 @@ const curProv=()=>PROV[S.ai?.prov]?S.ai.prov:'gemini';
 const curModel=p=>String(S.ai?.model?.[p]||PROV[p].model||'').trim();
 let HANDOFF=false,PASTE=null,PASTED=false,CURK='',LASTP='';
 const aiReady=()=>{if(HANDOFF)return true;const p=curProv();return p=='claude-page'?!!SM:KEYS.has(p)};
-function aiPill(){const b=$('#aiPill');if(!b)return;const p=curProv();b.textContent='Nguồn AI: '+PROV[p].name+(p=='claude-page'?(SM?'':' (không khả dụng ở đây)'):KEYS.has(p)?' · '+curModel(p):' · chưa nhập khoá')}
+function aiPill(){const b=$('#aiPill');if(!b)return;const p=curProv();b.textContent='Nguồn AI: '+PROV[p].name+(p=='claude-page'?(SM?'':' (không khả dụng ở đây)'):KEYS.has(p)?' · '+curModel(p)+(p=='gemini'&&LASTM?' (đang dùng dự phòng '+LASTM+')':''):' · chưa nhập khoá')}
 function parseJSON(t){t=String(t||'').trim();try{return JSON.parse(t)}catch{}const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f){try{return JSON.parse(f[1])}catch{}}const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch{}}return null}
 const sleep=(ms,sig)=>new Promise((ok,no)=>{const id=setTimeout(ok,ms);sig?.addEventListener('abort',()=>{clearTimeout(id);no({code:'cancelled'})},{once:true})});
 async function callProv(p,model,key,prompt,signal){let url,body;const h={'content-type':'application/json'};
@@ -762,17 +762,55 @@ async function callProv(p,model,key,prompt,signal){let url,body;const h={'conten
   if(/^claude-(opus-5-5|opus-5|sonnet-5-5|fable-5-[12])$/.test(model)){h['anthropic-beta']='server-side-fallback-2026-07-01';body.fallbacks='default'}}
  else{url={openai:'https://api.openai.com/v1/chat/completions',groq:'https://api.groq.com/openai/v1/chat/completions',deepseek:'https://api.deepseek.com/chat/completions',openrouter:'https://openrouter.ai/api/v1/chat/completions'}[p];h.authorization='Bearer '+key;body={model,messages:[{role:'user',content:prompt}]};if(p=='openrouter')h['X-Title']='NCS VAA k1';else if(p!='deepseek')body.response_format={type:'json_object'}}
  const r=await fetch(url,{method:'POST',headers:h,body:JSON.stringify(body),signal});const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch{}
- if(!r.ok){const m=j?.error?.message||(typeof j?.error=='string'?j.error:'')||txt.slice(0,200);throw{status:r.status,message:m||('HTTP '+r.status),retry:+r.headers.get('retry-after')||0}}
+ if(!r.ok){const m=j?.error?.message||(typeof j?.error=='string'?j.error:'')||txt.slice(0,200);throw{status:r.status,message:m||('HTTP '+r.status),retry:+r.headers.get('retry-after')||0,details:j?.error?.details}}
  if(p=='gemini'){const c=j?.candidates?.[0];const out=(c?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');if(!out)throw{status:0,message:'Gemini không trả lời ('+(c?.finishReason||j?.promptFeedback?.blockReason||'trống')+')'};return out}
  if(p=='anthropic'){if(j?.stop_reason=='refusal')throw{status:0,message:'Claude từ chối yêu cầu này'};return(j?.content||[]).filter(b=>b.type=='text').map(b=>b.text).join('')}
  return j?.choices?.[0]?.message?.content||''}
+/* ---------- resilient AI calls: pacing, smart retries, Gemini model fallback, timeouts, JSON repair ---------- */
+const GEM_SEED=['gemini-flash-latest','gemini-flash-lite-latest','gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.5-flash','gemini-2.5-flash-lite'];
+let GEM_LIST=null,GEM_KEY='',LASTM='';const DEAD=new Map(),PACE={};
+const gemOk=m=>/^gemini-(\d+(\.\d+)?-)?flash(-lite)?(-latest)?$/.test(m);
+function gemChain(first){let c=[...new Set([first,...GEM_SEED])];if(GEM_LIST){c=c.filter((m,i)=>i==0||GEM_LIST.includes(m));c.push(...GEM_LIST.filter(m=>gemOk(m)&&!c.includes(m)).sort((a,b)=>b.localeCompare(a,'en',{numeric:true})))}
+ const live=c.filter(m=>!(DEAD.get(m)>Date.now()));return live.length?live:[first]}
+async function gemModels(key){if(GEM_LIST&&GEM_KEY==key)return;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':key}});const j=await r.json();if(r.ok){GEM_LIST=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,''));GEM_KEY=key}}catch{}}
+const nextReset=()=>{const d=new Date();d.setUTCHours(8,5,0,0);if(d<=new Date())d.setUTCDate(d.getUTCDate()+1);return +d};
+async function pace(p,signal){const base=p=='gemini'?4000:PROV[p].free?2500:0;const pc=PACE[p]||(PACE[p]={gap:base,base,last:0});const w=pc.last+pc.gap-Date.now();if(w>0)await sleep(w,signal);pc.last=Date.now()}
+function errKind(e){if(e instanceof TypeError)return 'network';if(e?.timeout)return 'timeout';const st=+e?.status||0,m=String(e?.message||'');
+ const det=Array.isArray(e?.details)?e.details:[];const qf=JSON.stringify(det.filter(d=>/QuotaFailure/.test(d?.['@type']||'')));
+ if(st==401||st==403||/api.?key (not valid|invalid|expired)|API_KEY_INVALID|permission denied/i.test(m+qf))return 'auth';
+ if(st==429){const ri=det.find(d=>/RetryInfo/.test(d?.['@type']||''));if(ri?.retryDelay)e.retryDelay=parseFloat(ri.retryDelay);return /PerDay|per day|daily/i.test(qf+m)?'day':'minute'}
+ if(st==404||st==400&&/(model|models\/).*(not found|not supported|is not available|does not exist)/i.test(m))return 'badmodel';
+ if([500,502,503,504,529].includes(st)||/overloaded|unavailable|high demand|try again later|internal error/i.test(m))return 'overload';
+ if(st==0)return 'empty';return 'bad'}
+const KLAB={minute:'đang giới hạn số lượt mỗi phút',overload:'đang quá tải',network:'không kết nối được',timeout:'trả lời quá lâu',empty:'trả lời trống'};
+function waitOnline(signal,ms){return new Promise((ok,no)=>{if(navigator.onLine)return ok();const t=setTimeout(done,ms);function done(){clearTimeout(t);removeEventListener('online',done);ok()}addEventListener('online',done);signal?.addEventListener('abort',()=>{clearTimeout(t);removeEventListener('online',done);no({code:'cancelled'})},{once:true})})}
+async function callTO(p,model,key,prompt,signal,ms){const ac=new AbortController();let to=false;const t=setTimeout(()=>{to=true;ac.abort()},ms);const fw=()=>ac.abort();signal?.addEventListener('abort',fw,{once:true});
+ try{return await callProv(p,model,key,prompt,ac.signal)}catch(e){if(to&&!signal?.aborted)throw{timeout:true,message:'quá thời gian chờ'};throw e}finally{clearTimeout(t);signal?.removeEventListener('abort',fw)}}
 async function llm(prompt,signal){LASTP=prompt;if(HANDOFF){if(PASTE==null||PASTED)throw{code:'cancelled'};PASTED=true;let v=parseJSON(PASTE);if(v==null&&PI[CURK]?.ask)v={text:PASTE};if(v==null)throw{code:'invalid_json'};return v}const p=curProv();
  if(p=='claude-page'){if(!SM)throw{code:'no_ai'};return SM.json(prompt,{signal,modelTier:'default'})}
- const key=KEYS.get(p);if(!key)throw{code:'no_key'};const model=curModel(p);
- for(let a=0;;a++){try{const v=parseJSON(await callProv(p,model,key,prompt,signal));if(v==null)throw{code:'invalid_json'};if(PROV[p].free)await sleep(2500,signal);return v}
-  catch(e){if(e?.name=='AbortError'||e?.code=='cancelled'||signal?.aborted)throw{code:'cancelled'};
-   if(e?.status==429&&a<2){toast(`${PROV[p].name} báo vượt giới hạn, đợi ${e.retry||20} giây rồi thử lại…`);await sleep((e.retry||20)*1000,signal);continue}
-   if(e instanceof TypeError)throw{code:'network'};if(e?.code)throw e;throw{code:e?.status==401||e?.status==403?'auth':e?.status==429?'rate_limited':'provider',message:e?.message,status:e?.status}}}}
+ const key=KEYS.get(p);if(!key)throw{code:'no_key'};const first=curModel(p),G=p=='gemini';
+ const chain=G?gemChain(first):[first];let mi=0,tries=0,fix=false,listed=false,last=null,lk='';const N=PROV[p].name;
+ for(let guard=0;guard<60;guard++){const model=chain[mi];
+  if(!model){if(G&&!listed){listed=true;await gemModels(key);const more=gemChain(first).filter(m=>!chain.includes(m));if(more.length){chain.push(...more);toast(`Thử thêm ${more.length} mô hình Gemini khác…`);continue}}break}
+  await pace(p,signal);let kind,e0;
+  try{const txt=await callTO(p,model,key,fix?prompt+'\n\nQUAN TRỌNG: chỉ trả về MỘT đối tượng JSON hợp lệ đúng định dạng trên, không thêm chữ, không dùng ```.':prompt,signal,G?240000:180000);
+   const v=parseJSON(txt);if(v!=null){const pc=PACE[p];if(pc&&pc.gap>pc.base)pc.gap=Math.max(pc.base,Math.round(pc.gap*.8));if(G){LASTM=model==first?'':model;aiPill()}return v}
+   kind='json';e0={code:'invalid_json',message:'trả lời không đúng JSON'}}
+  catch(e){if(signal?.aborted||e?.code=='cancelled'||e?.name=='AbortError')throw{code:'cancelled'};e0=e;kind=errKind(e)}
+  last=e0;lk=kind;
+  if(kind=='auth')throw{code:'auth',status:e0.status,message:e0.message};
+  if(kind=='bad')throw{code:'provider',status:e0.status,message:e0.message};
+  if(kind=='json'){if(!fix){fix=true;toast(`${model} trả lời sai định dạng, nhắc lại…`);continue}fix=false;tries=0;mi++;if(chain[mi])toast(`Chuyển sang ${chain[mi]}…`);continue}
+  if(kind=='day'){DEAD.set(model,nextReset());tries=0;mi++;toast(`${model} đã hết lượt miễn phí hôm nay${chain[mi]?`, chuyển sang ${chain[mi]} (hạn mức riêng)`:''}…`);continue}
+  if(kind=='badmodel'){tries=0;mi++;continue}
+  tries++;const max=kind=='minute'?3:kind=='network'?4:kind=='timeout'?1:mi==0?2:1;
+  if(tries<=max){if(kind=='network'&&!navigator.onLine){toast('Mất mạng. Trang chờ có mạng lại rồi gửi tiếp…');await waitOnline(signal,180000);continue}
+   let d=kind=='minute'?Math.min(65,(e0.retryDelay||e0.retry||15))*1000+800:Math.min(30000,2000*2**(tries-1))+Math.random()*1200;
+   if(kind=='minute'){const pc=PACE[p];if(pc)pc.gap=Math.min(20000,Math.max(pc.gap*2,6000))}
+   toast(`${G?model:N} ${KLAB[kind]}, thử lại sau ${Math.round(d/1000)} giây (lần ${tries}/${max})…`);await sleep(d,signal);continue}
+  tries=0;mi++;if(chain[mi])toast(`${model} vẫn ${KLAB[kind]||'lỗi'}, chuyển sang mô hình dự phòng ${chain[mi]}…`)}
+ if(lk=='network')throw{code:'network'};
+ throw{code:lk=='day'||lk=='minute'?'rate_limited':'provider',status:last?.status||(lk=='day'||lk=='minute'?429:503),message:(G?'Đã thử mọi mô hình Gemini dự phòng. ':'')+(last?.message||KLAB[lk]||'')}}
 function aiErr(e){if(HANDOFF&&e?.code=='invalid_json')return 'Câu trả lời dán vào không có khối JSON hợp lệ. Hãy chép nguyên câu trả lời (từ dấu { đến dấu }) rồi thử lại.';if(!HANDOFF&&isBusyErr(e)&&CURK)setTimeout(()=>openHandoff(CURK,'busy'),60);const c=e?.code,p=PROV[curProv()].name;return({no_ai:'Claude trong trang chỉ chạy trên claude.ai. Hãy chọn nguồn AI khác.',no_key:'Chưa nhập khoá API.',auth:`${p} từ chối khoá API (sai khoá hoặc khoá không có quyền).`,network:window.claude?'Khung claude.ai chặn gọi API bên ngoài. Dùng “Claude trong trang”, hoặc mở bản tự lưu trữ của trang để dùng khoá API.':`Không kết nối được tới ${p}. Kiểm tra mạng hoặc tên mô hình.`,rate_limited:`${p} báo vượt giới hạn sử dụng, thử lại sau.`,invalid_json:'AI trả về sai định dạng, bấm chạy lại để tiếp tục.',prompt_too_large:'Nội dung quá dài cho mô hình này.',not_granted:'Bạn chưa cho phép trang dùng Claude.'})[c]||((e?.message?`${p}: ${CLIP(e.message,180)}`:'Lỗi khi gọi AI')+(c&&!e?.message?` (${c})`:''))}
 const SAMPLE_OFF=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'];
 function openAI(){rAIModal();$('#aiModal').classList.add('on');setTimeout(()=>($('#aiKey')||$('#aiProv button[aria-checked=true]'))?.focus(),30)}
