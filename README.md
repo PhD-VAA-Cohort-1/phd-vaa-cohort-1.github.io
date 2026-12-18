@@ -10,9 +10,12 @@ Công cụ trên web giúp nghiên cứu sinh chuẩn bị dữ liệu cho một
 |---|---|
 | **Nhập và gộp** | Đọc tệp Web of Science (.txt), Scopus (.csv), RIS và BibTeX. Loại bản ghi trùng theo DOI, theo tiêu đề và theo tiêu đề gần giống (ngưỡng tự chỉnh). Bản ghi giữ lại được bổ sung thông tin còn thiếu từ bản trùng. |
 | **Sàng lọc** | Lọc theo năm, loại tài liệu, ngôn ngữ, bài bị rút, truy vấn chủ đề (AND/OR/\*) và danh sách tạp chí cần loại (nhập được từ .xlsx). Mỗi bản ghi bị loại có ghi lý do. Có thể giữ hoặc loại thủ công. |
-| **Tổng quan** | Số công bố theo năm, nguồn công bố, tác giả, từ khoá, mạng đồng xuất hiện từ khoá, các bài được trích dẫn nhiều nhất. |
+| **Trắc lượng (Biblioshiny)** | Nguồn dữ liệu, chuỗi tìm kiếm và tiêu chí lựa chọn; số công bố theo năm, nguồn, tác giả, bài trích dẫn nhiều; mạng đồng xuất hiện từ khoá (phân cụm Louvain); xu hướng chủ đề (Trend Topics), bản đồ chủ đề (Thematic Map) và tiến hoá chủ đề (Thematic Evolution) tính theo cách của Biblioshiny; bản nháp phần tổng quan trắc lượng xuất được ra Word; hướng dẫn chạy Biblioshiny với tệp đã sàng lọc. |
 | **Bản đồ biến** | Trích quan hệ giữa các biến (chiều tác động, biến trung gian, biến điều tiết, lý thuyết nền) bằng quy tắc ngôn ngữ hoặc AI. Hiển thị thành mạng tương tác, kèm câu bằng chứng và gợi ý khoảng trống nghiên cứu. |
 | **Toàn văn AI** | Tách chữ từ PDF ngay trong trình duyệt. AI điền phiếu trích xuất theo các trường bạn định nghĩa, kèm câu trích có số trang. |
+| **Lược khảo bài báo** | AI đọc toàn văn một bài báo thực nghiệm và phân tích lý thuyết được sử dụng (tác giả đề xuất, công trình nền tảng, khái niệm, luận điểm, quá trình phát triển) và cách vận dụng lý thuyết để xây dựng từng giả thuyết, mô hình và vai trò của từng lý thuyết. Mỗi ý có trích dẫn nguyên văn được đối chiếu với PDF; sơ đồ mô hình vẽ từ các giả thuyết; xuất Word. |
+| **Bài tập 1: Đề cương** | Vấn đề, đối tượng, bối cảnh và câu hỏi nghiên cứu; mô hình khái niệm có vai trò biến, cấp độ phân tích và lý thuyết nền, sơ đồ tự vẽ theo cấp độ; đề cương tổng quan 6 phần dựng từ dữ liệu hoặc viết bằng AI; xuất cả 3 sản phẩm ra một tệp Word. |
+| **Bài tập 2: Ma trận** | Chọn 6–8 bài có phản biện 2022–2026; ma trận tổng quan 10 cột (điền từ phiếu toàn văn hoặc AI); định nghĩa khái niệm kèm trích dẫn nguyên văn; danh mục tài liệu tham khảo APA 7; phát hiện chính, vấn đề cần làm rõ và dàn ý slide để trình bày. |
 | **PRISMA và xuất** | Sơ đồ PRISMA 2020 tự cập nhật. Xuất WoS .txt (dùng cho VOSviewer, Bibliometrix), Scopus .csv, RIS (Zotero, EndNote), Excel tổng hợp và tệp dự án .json. |
 
 ## AI: dùng Google Gemini miễn phí
