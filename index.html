@@ -113,6 +113,9 @@ svg.net .dim{opacity:.13}
 .key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);padding:6px 10px 4px}
 .key i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
 .prog{height:8px;background:var(--hi);border-radius:4px;overflow:hidden;margin:10px 0 4px}.prog em{display:block;height:100%;width:0;background:var(--accf);transition:width .3s}
+.srcs{display:flex;flex-direction:column;gap:3px;font-size:13px;background:#fff;border:1px solid var(--hi);border-radius:10px;padding:8px 14px;margin:0 0 12px}.srcs a{font-weight:600}
+.pcard{margin:0 0 18px}.pbox{border-top:1px solid var(--hi);padding:8px 0}.pbox summary{cursor:pointer;padding:4px 0}.ptxt{width:100%;min-height:180px;font:13px/1.5 ui-monospace,Consolas,monospace}
+.topr{flex-wrap:wrap}.upg{display:inline-flex;gap:6px;flex-wrap:wrap}.aibtn.up{background:rgba(255,255,255,.24)}
 .guide{display:flex;gap:20px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;background:var(--pritint);border:1px solid var(--hi);border-left:5px solid var(--pri2);border-radius:12px;padding:14px 18px;margin:0 0 18px}.guide h2{margin:0 0 6px;font-size:18px}.guide ol{margin:0;padding-left:20px}.guide li{margin:2px 0}.gact{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:220px}
 .bsr{border-top:1px solid var(--hi);padding-top:12px;margin-top:12px}.mev{font-size:12px;line-height:1.4;margin-top:4px;color:var(--mute)}.mev .pill{font-size:10px;padding:1px 6px}
 .note{font-size:14px;background:var(--accbg);color:var(--ink);border-radius:8px;padding:10px 12px;margin:10px 0}
@@ -179,7 +182,7 @@ code{font:13.5px var(--fm);background:var(--low);padding:1px 5px;border-radius:4
         <span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="4" cy="5" r="2.6" fill="#fff"/><circle cx="16" cy="5" r="2.6" fill="#fff"/><circle cx="10" cy="15" r="3.2" fill="#fff"/><path d="M4 5L10 15M16 5L10 15M4 5H16" stroke="#fff" stroke-width="1.6"/></svg></span>
         <div><h1>NCS VAA k1</h1><p>Xưởng tổng quan tài liệu: trắc lượng kiểu Biblioshiny, lược khảo lý thuyết, mô hình nghiên cứu, ma trận tài liệu và PRISMA</p></div>
       </div>
-      <div class="topr"><button class="aibtn" data-act="exp-xlsx" title="Tất cả kết quả trong một tệp Excel">Xuất Excel</button><button class="aibtn" data-act="exp-pptx" title="Bài trình bày tổng hợp cả bốn phần">Xuất PowerPoint</button><button class="aibtn" data-act="ai-set" id="aiPill">Nguồn AI: chưa chọn</button><span class="save" id="saveState">Dữ liệu chỉ nằm trong trình duyệt này</span></div>
+      <div class="topr"><span class="upg"><button class="aibtn up" data-act="pick" data-id="fin2" title="Web of Science, Scopus, bibliometrix (RStudio), Dimensions, Lens, OpenAlex, PubMed, RIS, BibTeX">Tải dữ liệu thư mục</button><button class="aibtn up" data-act="pick" data-id="fbs" title="Bảng xuất từ Biblioshiny hoặc RStudio, tệp map/network của VOSviewer, mạng Pajek .net">Tải kết quả Biblioshiny / VOSviewer</button><button class="aibtn up" data-act="pick" data-id="fpaper" title="PDF bài báo để AI đọc toàn văn">Tải bài báo PDF</button></span><button class="aibtn" data-act="exp-xlsx" title="Tất cả kết quả trong một tệp Excel">Xuất Excel</button><button class="aibtn" data-act="exp-pptx" title="Bài trình bày tổng hợp cả bốn phần">Xuất PowerPoint</button><button class="aibtn" data-act="ai-set" id="aiPill">Nguồn AI: chưa chọn</button><span class="save" id="saveState">Dữ liệu chỉ nằm trong trình duyệt này</span></div>
     </div>
     <div class="pipe" id="pipe"></div>
     <nav class="tabs" aria-label="Các bước">
@@ -198,7 +201,7 @@ code{font:13.5px var(--fm);background:var(--low);padding:1px 5px;border-radius:4
 <div class="keybar"><div class="wrap"><b>Khoá API không bao giờ được lưu.</b> Khoá bạn nhập chỉ nằm trong bộ nhớ của tab này và chỉ được gửi thẳng tới nhà cung cấp bạn chọn; tải lại hoặc đóng trang là khoá mất. <a href="#dieu-kien">Xem điều kiện sử dụng</a></div></div>
 <main class="wrap">
   <div id="guide"></div>
-  <input type="file" id="fin2" multiple hidden accept=".txt,.csv,.tsv,.ris,.bib,.nbib,.ciw,.xlsx,.xls,.json,.rdata,.rda,.rds"><input type="file" id="fbs" multiple hidden accept=".xlsx,.xls,.csv,.tsv,.txt,.json">
+  <input type="file" id="fin2" multiple hidden accept=".txt,.csv,.tsv,.ris,.bib,.nbib,.ciw,.xlsx,.xls,.json,.rdata,.rda,.rds"><input type="file" id="fbs" multiple hidden accept=".xlsx,.xls,.csv,.tsv,.txt,.json,.net"><input type="file" id="fpaper" multiple hidden accept=".pdf,.txt,.md">
   <section class="v" id="v-nhap"></section>
   <section class="v" id="v-sang-loc"></section>
   <section class="v" id="v-tong-quan"></section>
@@ -254,6 +257,7 @@ function headMap(h){const m={};let tags=0;h.forEach((x,i)=>{const raw=String(x??
 const splitL=v=>String(v??'').split(/\s*[;|]\s*/).map(x=>x.trim()).filter(Boolean);
 const yearOf=v=>{const m=String(v??'').match(/(19|20)\d{2}/);return m?+m[0]:0};
 function tableKind(h){const H=h.map(hn);const has=(...a)=>a.every(x=>H.some(y=>y==x||y.startsWith(x)));
+ if(H.includes('label')&&H.includes('cluster')&&H.some(x=>/^weight</.test(x)))return['vos','VOSviewer (tệp bản đồ)'];
  if(has('item')&&H.some(x=>/year_?med|median/.test(x)))return['trend','Trend Topics'];
  if(H.some(x=>/centrality/.test(x))&&H.some(x=>/density/.test(x)))return['thematic','Thematic Map (cụm)'];
  if(has('year')&&H.some(x=>/articles|documents|freq|n\.?$/.test(x))&&H.length<=4)return['annual','Annual Scientific Production'];
@@ -275,7 +279,12 @@ function fromRows(rows,name){rows=(rows||[]).map(r=>(r||[]).map(x=>x==null?'':St
   return{kind:'recs',label:db,recs}}
  const[kind,label]=tableKind(head);return{kind:'table',tk:kind,label:label+(name?` · ${name}`:''),head,rows:body.slice(0,2000)}}
 function invAbs(ix){if(!ix||typeof ix!='object')return'';const w=[];for(const[k,ps]of Object.entries(ix))for(const p of ps)w[p]=k;return w.filter(Boolean).join(' ')}
+function pajek(t){const V=new Map,E=[];let mode='';for(const raw of t.split(/\r?\n/)){const l=raw.trim();if(!l)continue;if(/^\*vertices/i.test(l)){mode='v';continue}if(/^\*(edges|arcs)/i.test(l)){mode='e';continue}if(/^\*/.test(l)){mode='';continue}
+  if(mode=='v'){const m=l.match(/^(\d+)\s+"([^"]*)"|^(\d+)\s+(\S+)/);if(m)V.set(m[1]||m[3],{l:m[2]??m[4],d:0,s:0})}else if(mode=='e'){const p=l.split(/\s+/);if(p.length>=2){const w=parseFloat(p[2])||1;E.push(p);for(const k of [p[0],p[1]]){const v=V.get(k);if(v){v.d++;v.s+=w}}}}}
+ return{kind:'table',tk:'pajek',label:`Mạng lưới Pajek (${V.size} nút, ${E.length} liên kết)`,head:['id','label','weight<degree>','weight<strength>'],rows:[...V].sort((a,b)=>b[1].s-a[1].s).map(([id,v])=>[id,v.l,String(v.d),String(+v.s.toFixed(3))])}}
 function fromJSON(t,name){const d=JSON.parse(t);if(d&&d.app=='xuong-tong-quan'&&Array.isArray(d.raw))return{kind:'project',data:d};
+ if(d&&d.network&&Array.isArray(d.network.items)){const its=d.network.items;const wk=[...new Set(its.flatMap(i=>Object.keys(i.weights||{})))],sk=[...new Set(its.flatMap(i=>Object.keys(i.scores||{})))];
+  return{kind:'table',tk:'vos',label:`VOSviewer (JSON, ${(d.network.links||[]).length} liên kết)`,head:['id','label','x','y','cluster',...wk.map(k=>`weight<${k}>`),...sk.map(k=>`score<${k}>`)],rows:its.map(i=>[i.id,i.label,i.x,i.y,i.cluster,...wk.map(k=>i.weights?.[k]),...sk.map(k=>i.scores?.[k])].map(x=>x==null?'':String(x)))}}
  const arr=Array.isArray(d)?d:d?.results||d?.data||d?.records||d?.items||d?.works||d?.M||(d&&typeof d=='object'&&Object.values(d).every(Array.isArray)?Object.keys(d).length&&(()=>{const ks=Object.keys(d),n=d[ks[0]].length;return Array.from({length:n},(_,i)=>Object.fromEntries(ks.map(k=>[k,d[k][i]])))})():null);
  if(!Array.isArray(arr)||!arr.length)return null;
  if(arr[0]&&(arr[0].authorships||arr[0].publication_year!=null||arr[0].abstract_inverted_index)){
@@ -295,6 +304,9 @@ const FLAB={wos:'WoS',ris:'RIS',bib:'BibTeX',pubmed:'PubMed'};
 function parse(name,t){t=String(t).replace(/^\uFEFF/,'');const f=detect(name,t);
  if(f=='json'){let j;try{j=fromJSON(t,name)}catch{j=null}if(!j)return{fmt:'JSON',recs:[]};if(j.kind=='project')return{fmt:'project',project:j.data,recs:[]};if(j.kind=='table')return{fmt:j.label,table:j,recs:[]};return{fmt:j.label,recs:j.recs}}
  if(f!='csv')return{fmt:FLAB[f],recs:f=='wos'?parseWoS(t):f=='ris'?parseRIS(t):f=='bib'?parseBib(t):parsePubmed(t)};
+ const L6=t.split(/\r?\n/).filter(l=>l.trim());
+ if(L6.length&&L6.slice(0,6).every(l=>/^\s*\d+[\t ,;]+\d+([\t ,;]+[\d.]+)?\s*$/.test(l)))return{fmt:'VOSviewer network',table:{kind:'table',tk:'vosnet',label:'VOSviewer (tệp mạng lưới)',head:['source','target','strength'],rows:L6.slice(0,50000).map(l=>l.trim().split(/[\t ,;]+/))},recs:[]};
+ if(/^\*vertices/im.test(t.slice(0,400)))return{fmt:'Pajek',table:pajek(t),recs:[]};
  const x=fromRows(parseDelim(t),'');if(!x)return{fmt:'CSV',recs:[]};if(x.kind=='table')return{fmt:x.label,table:x,recs:[]};
  if(x.label=='Scopus'&&/,/.test(t.split(/\r?\n/)[0])){const r=parseCSVRecs(t);if(r.length)return{fmt:'Scopus',recs:r}}return{fmt:x.label,recs:x.recs}}
 
@@ -541,10 +553,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=n=>Number(n||0).toLocaleString('vi-VN');
 const FIELDS=['Mục tiêu nghiên cứu','Câu hỏi hoặc giả thuyết nghiên cứu','Lý thuyết nền','Bối cảnh và mẫu','Phương pháp','Biến độc lập','Biến phụ thuộc','Biến trung gian','Biến điều tiết','Biến kiểm soát','Kết quả chính','Đóng góp','Hạn chế do tác giả nêu','Hướng nghiên cứu tiếp theo'];
 const VIEWS=['nhap','sang-loc','tong-quan','ban-do','toan-van','luoc-khao','de-cuong','ma-tran','prisma'];
-const fresh=()=>({files:[],raw:[],opt:{y0:'',y1:'',xdt:[],xla:[],abs:true,query:'',black:'',th:88},ov:{},rels:[],alias:'',core:'',topN:30,useRule:true,ft:[],fields:FIELDS.join('\n'),aiN:40,demo:false,ai:{prov:window.claude?'claude-page':'gemini',model:{}},
+const fresh=()=>({files:[],raw:[],opt:{y0:'',y1:'',xdt:[],xla:[],abs:true,query:'',black:'',th:88},ov:{},rels:[],alias:'',core:'',topN:30,useRule:true,ft:[],fields:FIELDS.join('\n'),aiN:200,demo:false,ai:{prov:window.claude?'claude-page':'gemini',model:{}},
  search:{db:'',q:'',date:'',field:'',note:''},cuts:'',bibTxt:'',lk:{name:'',st:'',out:null},
  dc:{ti:'',prob:'',obj:'',ctx:'',aim:'',rq:'',cons:[],hyp:[],logic:'',out:{}},
- bsr:[],hideGuide:[],mt:{ids:[],y0:2022,y1:2026,peer:true,q:'',cells:{},ev:{},defs:[],find:'',issues:'',slides:[],sent:false}});
+ bsr:[],hideGuide:[],prompts:{},ans:{},mt:{ids:[],y0:2022,y1:2026,peer:true,q:'',cells:{},ev:{},defs:[],find:'',issues:'',slides:[],sent:false}});
 let S=fresh(),D={recs:[],log:[],inc:[],exc:[]},G={nodes:[],edges:[]},REL=[],view='nhap',sel=null,pg=0,flt={scr:'all',q:'',ev:''},mapSig='',mapPos=new Map,kwSig='';
 let SM=null,DL=null,aiCtl=null,ftCtl=null,busy=false;const FTX=new Map;let roMap=null,roKw=null;
 
@@ -586,7 +598,7 @@ function rImport(){const by=tally(D.log,l=>l.how.startsWith('Gần')?'Tiêu đ�
  <div class="card"><h2>Tệp dữ liệu thư mục</h2><p class="mute">Nhận gần như mọi tệp xuất thư mục: Web of Science (.txt thường hoặc tab), Scopus (.csv), Biblioshiny và RStudio/bibliometrix (.xlsx, .csv, .json), Dimensions, Lens, OpenAlex (.json/.csv), PubMed (.nbib/.txt), RIS (Zotero, EndNote, Mendeley) và BibTeX. Thả nhiều tệp, nhiều nguồn cùng lúc; trang tự nhận định dạng.</p>
   <label class="drop" id="drop"><input type="file" id="fin" multiple accept=".txt,.csv,.tsv,.ris,.bib,.nbib,.ciw,.xlsx,.xls,.json,.rdata,.rda,.rds"><b>Kéo thả tệp vào đây</b><span>hoặc bấm để chọn tệp</span></label>
   <div class="scroll"><table class="t"><thead><tr><th>Tệp</th><th>Nguồn</th><th class="r">Bản ghi</th><th></th></tr></thead><tbody>${S.files.map(f=>`<tr><td>${esc(f.name)}</td><td><span class="tag">${esc(f.fmt)}</span></td><td class="r num">${fmt(f.n)}</td><td class="r"><button class="link" data-act="rmf" data-id="${esc(f.id)}">Bỏ tệp</button></td></tr>`).join('')||'<tr><td colspan="4" class="mute">Chưa có tệp nào.</td></tr>'}</tbody></table></div>
-  <div class="row" style="margin-top:14px"><button class="btn ghost" data-act="demo">Nạp dữ liệu mẫu</button><button class="btn ghost" data-act="new">Dự án mới</button><button class="btn ghost" data-act="exp-json">Lưu tệp dự án</button><label class="btn ghost" for="fproj" style="display:inline-flex;align-items:center">Mở tệp dự án</label><input type="file" id="fproj" accept=".json" hidden><button class="btn ghost" data-act="pick" data-id="fbs">Tải bảng kết quả Biblioshiny</button></div></div>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" data-act="demo">Nạp dữ liệu mẫu</button><button class="btn ghost" data-act="new">Dự án mới</button><button class="btn ghost" data-act="exp-json">Lưu tệp dự án</button><label class="btn ghost" for="fproj" style="display:inline-flex;align-items:center">Mở tệp dự án</label><input type="file" id="fproj" accept=".json" hidden><button class="btn ghost" data-act="pick" data-id="fbs">Tải kết quả Biblioshiny / VOSviewer</button></div></div>
  <div class="card"><h2>Loại bản ghi trùng</h2>
   <div class="big"><b>${fmt(D.log.length)}</b><span>bản ghi trùng đã được gộp, còn ${fmt(D.recs.length)} bản ghi duy nhất</span></div>
   ${by.length?bars(by.map(x=>[x.l,x.n]),D.log.length):''}
@@ -783,7 +795,7 @@ async function runAI(){if(!aiReady()){openAI();return}if(busy)return;
  busy=true;aiCtl=new AbortController();rMap();const prog=$('#aiProg'),msg=$('#aiMsg');prog.hidden=false;let done=0,added=0;
  try{for(let i=0;i<recs.length;i+=10){const b=recs.slice(i,i+10);const ids=new Set(b.map(r=>r.id));
    if($('#aiMsg'))$('#aiMsg').textContent=`${PROV[curProv()].name} đang đọc bài ${i+1}–${i+b.length} / ${recs.length}…`;
-   const prompt=`You are helping with a systematic literature review. From each paper's title and abstract, extract the relationships between research constructs that the paper hypothesises or tests.\nReturn only JSON in this shape: {"relations":[{"id":"paper id","from":"","to":"","type":"direct|mediation|moderation|association","sign":"+|-|ns|?","mediator":"","moderator":"","theory":"","evidence":""}]}\n${RULES}\n\nPapers:\n`+b.map(r=>`[${r.id}] ${r.ti}\nAbstract: ${r.ab.slice(0,3000)}`).join('\n\n');
+   const prompt=fullPrompt('map','Papers:\n'+b.map(r=>`[${r.id}] ${r.ti}\nAbstract: ${r.ab.slice(0,3000)}`).join('\n\n'));
    const j=await llm(prompt,aiCtl.signal);
    const rels=(Array.isArray(j?.relations)?j.relations:[]).filter(x=>ids.has(String(x?.id))).flatMap(x=>aiRel(x,String(x.id),'ai'));
    S.rels=S.rels.filter(r=>!(r.by=='ai'&&ids.has(r.rid))).concat(rels);added+=rels.length;done+=b.length;
@@ -820,21 +832,7 @@ function normField(v){if(v==null)return{st:'kn',text:'',ev:[]};if(typeof v=='str
  return{st,text:CLIP(v.content,1500),ev}}
 function getF(it,fi){const f=fieldsList()[fi];const o=it.out;o.fields=o.fields||{};let v=o.fields[f];
  if(v==null||typeof v=='string'){v=normField(v);const q=o.quotes?.[f];if(q&&!v.ev.length)v.ev.push({quote:q,loc:'',m:'',pg:0});o.fields[f]=v}return v}
-function ftPrompt(t){const fl=fieldsList();
- return `You are filling a structured data-extraction sheet for a systematic literature review from the full text of one research paper.
-For EVERY field listed below return an object with:
-- "status": "present" if the paper states it; "not_reported" if the paper is silent about it; "not_applicable" if the field does not apply to this kind of study (for example control variables in a qualitative interview study).
-- "content": a concise answer in Vietnamese, at most 60 words; keep construct and theory names in English. Use "" when status is not "present".
-- "evidence": when status is "present", 1 to 3 items {"quote":"...","location":"..."}; otherwise [].
-  The quote MUST be copied VERBATIM from the paper text below, in the paper's original language: the exact words in the same order, no paraphrase, no translation, no words added, no corrected spelling. Use one or two consecutive sentences, at most 60 words. If you skip words inside a quote, mark the gap with "...".
-  "location" is the page number from the nearest [p.N] marker before the quote plus the section heading, for example "Page 12, Section 7 Conclusions".
-Fields (use these names exactly as the JSON keys):
-${fl.map((x,i)=>`${i+1}. ${x}`).join('\n')}
-Return only JSON in this shape: {"title":"","authors":"","year":"","fields":{"<field name>":{"status":"present","content":"","evidence":[{"quote":"","location":""}]}},"relations":[{"from":"","to":"","type":"direct|mediation|moderation|association","sign":"+|-|ns|?","mediator":"","moderator":"","theory":"","evidence":""}]}
-${RULES}
-
-Paper text (page markers look like [p.3]):
-${t.slice(0,PROV[curProv()].max)}`}
+function ftPrompt(t){return fullPrompt('ft',ftData(t))}
 async function runFT(){if(!aiReady()){openAI();return}if(busy)return;const todo=S.ft.filter(x=>(x.st=='chờ'||x.st=='lỗi')&&FTX.has(x.id));if(!todo.length){ftAuto=true;$('#fft')?.click();return}
  busy=true;ftCtl=new AbortController();
  for(const it of todo){it.st='đang phân tích';it.err='';rFull();
@@ -920,6 +918,8 @@ async function expXlsx(){if(!window.XLSX){toast('Thư viện Excel đang tải, 
  if((S.dc.cons||[]).length)add('BT1 - mô hình',[...S.dc.cons.map(c=>({'Loại':'Khái niệm','Tên / mã':c.n,'Vai trò':ROLE[c.role]||'','Cấp độ':c.lvl,'Lý thuyết':c.th,'Nội dung':c.def})),...(S.dc.hyp||[]).map(h=>({'Loại':'Giả thuyết','Tên / mã':h.id,'Vai trò':`${h.from}${h.med?' → '+h.med:''} → ${h.to}${h.mod?' | điều tiết: '+h.mod:''} (${h.sign})`,'Cấp độ':'','Lý thuyết':h.th,'Nội dung':h.logic}))]);
  const R2=mtRecs();if(R2.length)add('BT2 - ma trận',R2.map(r=>{const o={'Bài':C.cite(r).slice(1,-1),'Tiêu đề':r.ti,'Tạp chí':r.so,'Năm':r.py};MCOLS.forEach(([k,l])=>o[l]=S.mt.cells[r.id]?.[k]||'');return o}));
  const EVR=R2.flatMap(r=>MCOLS.filter(([k])=>S.mt.ev?.[r.id]?.[k]).map(([k,l])=>{const e=S.mt.ev[r.id][k];return{'Bài':C.cite(r).slice(1,-1),'Cột ma trận':l,'Nội dung ô':S.mt.cells[r.id]?.[k]||'','Trích nguyên văn':e.quote,'Vị trí':e.loc,'Đối chiếu':MB[e.m||''][1]}}));if(EVR.length)add('BT2 - bằng chứng',EVR);
+ (S.bsr||[]).forEach((t,i)=>{const seen={};const K=t.head.map((h,j)=>{h=String(h||'cột '+(j+1));seen[h]=(seen[h]||0)+1;return seen[h]>1?h+' '+seen[h]:h});add(('KQ'+(i+1)+' '+t.label.split(' · ')[0]).replace(/[\[\]:*?\/\\]/g,' ').slice(0,31),[{[K[0]||'Diễn giải']:'Diễn giải: '+bsrText(t)},...t.rows.map(r=>Object.fromEntries(K.map((k,j)=>[k,r[j]??''])))])});
+ add('Prompt và trả lời AI',Object.keys(PI).map(k=>({'Thẻ':PI[k].v,'Việc':PI[k].lab,'Lời dặn (prompt)':pins(k),'Đã sửa':S.prompts?.[k]?'Có':'','Câu trả lời':S.ans?.[k]?.text||''})));
  if((S.mt.defs||[]).length)add('BT2 - định nghĩa',S.mt.defs.map(d=>({'Khái niệm':d.c,'Định nghĩa':d.d,'Nguồn':d.src,'Trang':d.pg,'Trích dẫn nguyên văn':d.quote,'Đối chiếu':d.quote?MB[d.m||''][1]:''})));
  const refs=apaList();if(refs.length)add('BT2 - APA 7',refs.map(r=>({'Tài liệu tham khảo (APA 7)':C.apa(r,{sent:S.mt.sent}),'Trích dẫn trong bài':C.cite(r)})));
  const buf=X.write(wb,{type:'array',bookType:'xlsx'});await save('tong-quan-tai-lieu.xlsx',new Blob([buf]))}
@@ -1047,11 +1047,16 @@ function bsrText(t){const{f}=bsCols(t),R=t.rows;const lab=t.label.split(' · ')[
   return `${lab} (Biblioshiny): `+['motor','basic','niche','emerging'].map(k=>{const a=S2.filter(x=>q(x)==k).map(x=>x[0]);return a.length?`${QL[k][0].toLowerCase()}: ${a.slice(0,3).join('; ')}`:''}).filter(Boolean).join('. ')+'.'}
  if(t.tk=='thematicWords'){const ci=f(/cluster/),wi=Math.max(0,f(/words|label|item/));const g=new Map;R.forEach(r=>{const c=r[ci];if(!g.has(c))g.set(c,[]);g.get(c).push(r[wi])});return `${lab} (Biblioshiny): ${g.size} cụm; ${[...g].slice(0,4).map(([c,w])=>`cụm ${c}: ${w.slice(0,3).join(', ')}`).join('; ')}.`}
  if(t.tk=='cited'){const ni=Math.max(1,f(/total citations|tc|citations/));return `${lab} (Biblioshiny): ${R.slice(0,3).map(r=>`${r[0]} (${r[ni]} trích dẫn)`).join('; ')}.`}
+ if(t.tk=='vos'||t.tk=='pajek'){const{it,wl,hasY}=vosInfo(t);if(!it.length)return'';const g=new Map;it.forEach(x=>{const c=x.c||'–';if(!g.has(c))g.set(c,[]);g.get(c).push(x)});const top=a=>[...a].sort((x,y)=>y.w-x.w).slice(0,3).map(x=>x.l).join(', ');
+  const cl=[...g].filter(([c])=>c!='–').sort((a,b)=>b[1].length-a[1].length);let o=`${lab}: ${it.length} mục${cl.length?`, ${cl.length} cụm`:''}${wl?` (xếp theo ${wl})`:''}. `+(cl.length?cl.slice(0,5).map(([c,a])=>`cụm ${c} (${a.length} mục): ${top(a)}`).join('; '):`nổi bật nhất: ${top(it)}`)+'.';
+  if(hasY){const Y=it.filter(x=>x.y).sort((a,b)=>b.y-a.y);if(Y.length)o+=` Mới nhất theo năm xuất bản trung bình: ${Y.slice(0,3).map(x=>`${x.l} (${x.y.toFixed(1)})`).join(', ')}; lâu đời nhất: ${Y.slice(-2).reverse().map(x=>`${x.l} (${x.y.toFixed(1)})`).join(', ')}.`}return o}
+ if(t.tk=='vosnet'){const L=t.rows.map(r=>[r[0],r[1],num(r[2])||1]).sort((a,b)=>b[2]-a[2]);const nd=new Set(L.flatMap(x=>[x[0],x[1]]));return `${lab}: ${L.length} liên kết giữa ${nd.size} mục; mạnh nhất: ${L.slice(0,3).map(x=>`${vosLabel(x[0])} – ${vosLabel(x[1])} (${x[2]})`).join('; ')}.`}
  return `${lab}: ${R.length} dòng, các cột ${t.head.slice(0,6).join(', ')}.`}
-function rBsr(){const L=S.bsr||[];return `<div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between;align-items:end"><div><h2>Bảng kết quả từ Biblioshiny hoặc RStudio</h2><p class="mute" style="margin:0">Nếu bạn đã chạy Biblioshiny, tải các bảng đã xuất (Excel, CSV) như Annual Scientific Production, Most Relevant Sources, Trend Topics, Thematic Map. Trang đọc từng bảng, viết câu diễn giải và đưa vào bản nháp, Excel, PowerPoint.</p></div><button class="btn" data-act="pick" data-id="fbs">Tải bảng kết quả</button></div>
+function rBsr(){const L=S.bsr||[];return `<div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between;align-items:end"><div><h2>Kết quả từ Biblioshiny, RStudio hoặc VOSviewer</h2><p class="mute" style="margin:0">Tải các bảng đã xuất từ Biblioshiny hoặc bibliometrix trong RStudio (Excel, CSV) như Annual Scientific Production, Most Relevant Sources, Trend Topics, Thematic Map; tệp bản đồ (map) và mạng lưới (network) của VOSviewer (.txt, .json); mạng Pajek (.net). Trang đọc từng bảng, viết câu diễn giải và đưa vào bản nháp, Excel, PowerPoint.</p></div><button class="btn" data-act="pick" data-id="fbs">Tải bảng kết quả</button></div>
  ${L.length?L.map((t,i)=>{const{f}=bsCols(t);let viz='';
   if(t.tk=='annual'){const yi=f(/year/),ni=f(/articles|documents|freq|^n/);const S2=t.rows.map(r=>[num(r[yi]),num(r[ni])]).filter(x=>x[0]&&x[1]!=null).sort((a,b)=>a[0]-b[0]);const mx=Math.max(1,...S2.map(x=>x[1]));viz=`<div class="cols">${S2.map(([y,n])=>`<div class="col" title="${y}: ${n}"><em data-n="${n}" style="height:${n/mx*100}%"></em><span>${String(y).slice(2)}</span></div>`).join('')}</div>`}
   else if(['sources','authors','affil','country','words'].includes(t.tk)){const ni=Math.max(1,f(/articles|occurrences|freq|tc|documents/));const S2=t.rows.slice(0,10).map(r=>[r[0],num(r[ni])||0]);viz=bars(S2,Math.max(1,...S2.map(x=>x[1])))}
+  else if(t.tk=='vos'||t.tk=='pajek'){const{it}=vosInfo(t);const S2=[...it].sort((a,b)=>b.w-a.w).slice(0,12).map(x=>[x.l+(x.c?` · cụm ${x.c}`:''),x.w]);viz=bars(S2,Math.max(1,...S2.map(x=>x[1])))}
   else viz=`<div class="scroll"><table class="t"><thead><tr>${t.head.slice(0,7).map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.slice(0,12).map(r=>`<tr>${r.slice(0,7).map(c=>`<td class="small">${esc(tr(c,80))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   return `<div class="bsr"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(t.label)}</h3><button class="link" data-act="arr-del" data-id="bsr.${i}">Bỏ bảng</button></div><p class="note small">${esc(bsrText(t))}</p>${viz}<p class="small mute">Tệp ${esc(t.name)} · ${t.rows.length} dòng</p></div>`}).join(''):'<p class="mute">Chưa có bảng nào. Không bắt buộc: các phân tích ở trên đã tính sẵn từ dữ liệu bạn tải lên.</p>'}</div>`}
 
@@ -1059,7 +1064,7 @@ function rBsr(){const L=S.bsr||[];return `<div class="card" style="margin-top:20
 function guideHTML(v){const G={
  nhap:['Bước 1. Tải dữ liệu thư mục',['Tải tệp xuất từ Web of Science, Scopus, Biblioshiny hoặc RStudio (bibliometrix), Dimensions, Lens, OpenAlex, PubMed, Zotero hoặc EndNote. Tải nhiều tệp một lúc được.','Trang tự nhận định dạng, gộp các nguồn và loại bản ghi trùng.','Sang thẻ “Sàng lọc” để đặt tiêu chí chọn tài liệu.'],[['pick','fin2','Tải tệp dữ liệu lên',1],['demo','','Thử với dữ liệu mẫu']],'Nhận .txt, .csv, .tsv, .xlsx, .xls, .json, .ris, .bib, .nbib. Tệp .RData của R: trang chỉ cách chuyển sang Excel.','Mỗi bản ghi giữ nguồn (cơ sở dữ liệu, tệp); bản trùng được liệt kê kèm cách nhận diện.'],
  'sang-loc':['Bước 2. Sàng lọc tài liệu',['Đặt khoảng năm, loại tài liệu và ngôn ngữ cần giữ.','Gõ truy vấn chủ đề; thêm danh sách tạp chí cần loại nếu có.','Xem danh sách, giữ hoặc loại thủ công từng bài.'],[['pick','fblack','Tải danh sách tạp chí cần loại']],'','Mỗi bài bị loại ghi đúng một lý do; các số này đi thẳng vào sơ đồ PRISMA.'],
- 'tong-quan':['Tổng quan bằng phân tích trắc lượng (Biblioshiny)',['Điền cơ sở dữ liệu, ngày truy xuất và chuỗi tìm kiếm ở mục đầu tiên.','Đọc lần lượt: xu hướng công bố, cụm chủ đề, thay đổi chủ đề theo thời gian.','Đã chạy Biblioshiny? Tải các bảng kết quả để trang diễn giải giúp.','Sửa bản nháp ở cuối trang rồi xuất Word hoặc PowerPoint.'],[['pick','fin2','Tải tệp dữ liệu'],['pick','fbs','Tải bảng kết quả Biblioshiny']],'','Mỗi cụm chủ đề, mỗi giai đoạn và mỗi chủ đề mới nổi đều kèm các bài tiêu biểu (trích dẫn APA) để bạn kiểm tra.'],
+ 'tong-quan':['Tổng quan bằng phân tích trắc lượng (Biblioshiny)',['Điền cơ sở dữ liệu, ngày truy xuất và chuỗi tìm kiếm ở mục đầu tiên.','Đọc lần lượt: xu hướng công bố, cụm chủ đề, thay đổi chủ đề theo thời gian.','Đã chạy Biblioshiny, RStudio hoặc VOSviewer? Tải các bảng, tệp kết quả để trang diễn giải và đối chiếu.','Sửa bản nháp ở cuối trang rồi xuất Word hoặc PowerPoint.'],[['pick','fin2','Tải tệp dữ liệu'],['pick','fbs','Tải kết quả Biblioshiny / VOSviewer']],'','Mỗi cụm chủ đề, mỗi giai đoạn và mỗi chủ đề mới nổi đều kèm các bài tiêu biểu (trích dẫn APA) để bạn kiểm tra.'],
  'ban-do':['Bản đồ quan hệ giữa các biến',['Quan hệ được trích ngay từ tóm tắt theo quy tắc ngôn ngữ.','Bấm “Trích bằng AI” để đọc kỹ hơn (cần chọn nguồn AI).','Bấm vào một biến hoặc mũi tên để xem các câu bằng chứng.'],[['ai','','Trích bằng AI']],'','Mỗi mũi tên có câu nguyên văn từ tóm tắt hoặc toàn văn của bài, ghi rõ bài nào.'],
  'toan-van':['Đọc toàn văn bài báo',['Bấm nút tải PDF (nhiều tệp được).','AI điền phiếu: mỗi trường có nội dung, trang và trích dẫn nguyên văn.','Mở phiếu để kiểm tra, sửa và xác nhận.'],[['pick','fft','Tải bài báo PDF']],'','Mỗi trích dẫn được so với PDF gốc: khớp nguyên văn, khớp một phần hoặc không tìm thấy.'],
  'luoc-khao':['Lược khảo một bài báo thực nghiệm',['Bấm nút, chọn PDF bài báo; AI đọc và phân tích ngay.','Kiểm tra mục 1 (lý thuyết) và mục 2 (giả thuyết, mô hình).','Xuất Word hoặc đưa vào PowerPoint.'],[['lk-run','',LKX.t?'Phân tích bằng AI':'Tải bài báo lên và phân tích',1]],'','Mỗi lý thuyết và mỗi giả thuyết có trích dẫn nguyên văn kèm trang, đã đối chiếu với PDF.'],
@@ -1068,8 +1073,8 @@ function guideHTML(v){const G={
  prisma:['Sơ đồ PRISMA và xuất kết quả',['Sơ đồ tự cập nhật theo các bước trước.','Xuất Excel (đủ mọi bảng) hoặc PowerPoint (bài trình bày đủ 4 phần).'],[['exp-xlsx','','Xuất Excel',1],['exp-pptx','','Xuất PowerPoint',1]],'','Số liệu mỗi ô PRISMA lấy từ nhật ký gộp và sàng lọc, có trong Excel.']}[v];if(!G)return'';
  const hid=(S.hideGuide||[]).includes(v);if(hid)return `<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="link" data-act="guide" data-id="${v}">Hiện hướng dẫn</button></div>`;
  return `<div class="guide"><div><h2>${G[0]}</h2><ol>${G[1].map(s=>`<li>${s}</li>`).join('')}</ol>${G[3]?`<p class="small mute" style="margin:4px 0 0">${G[3]}</p>`:''}<p class="small" style="margin:6px 0 0"><b>Bằng chứng:</b> ${G[4]}</p></div>
- <div class="gact">${G[2].map(([a,id,l,p])=>`<button class="btn ${p?'acc':'ghost'}" data-act="${a}" ${id?`data-id="${id}"`:''}>${l}</button>`).join('')}<button class="link" data-act="guide" data-id="${v}">Ẩn hướng dẫn</button></div></div>`}
-function rGuide(){const g=$('#guide');if(g)g.innerHTML=guideHTML(view)}
+ <div class="gact">${G[2].map(([a,id,l,p])=>a=='pick'&&id=='fin2'&&S.files.length&&v!='nhap'?`<a class="btn ghost" href="#nhap" style="text-align:center">Tải dữ liệu mới ở thẻ Nhập và gộp</a>`:`<button class="btn ${p?'acc':'ghost'}" data-act="${a}" ${id?`data-id="${id}"`:''}>${l}</button>`).join('')}<button class="link" data-act="guide" data-id="${v}">Ẩn hướng dẫn</button></div></div>`}
+function rGuide(){const g=$('#guide');if(g)g.innerHTML=srcStrip(view)+guideHTML(view)+promptsHTML(view)}
 
 /* ---------- file intake for every format ---------- */
 async function readXlsx(f){for(let i=0;i<50&&!window.XLSX;i++)await new Promise(r=>setTimeout(r,200));if(!window.XLSX)throw new Error('xlsx');const wb=window.XLSX.read(await f.arrayBuffer());
@@ -1082,7 +1087,7 @@ async function addFiles(list){let n=0,tb=0;for(const f of list){try{
     S.files.push({id:fid,name:f.name,fmt:x.label,n:x.recs.length});S.raw.push(...x.recs);n+=x.recs.length;got=true}
    else if(x.kind=='table'){S.bsr=S.bsr||[];S.bsr.push({name:f.name,label:x.label,tk:x.tk,head:x.head,rows:x.rows});tb++;got=true}}
   if(!got)toast(f.name+': không nhận ra bản ghi hay bảng kết quả nào')}catch(e){toast(f.name+(e?.message=='xlsx'?': thư viện Excel chưa tải xong, thử lại sau vài giây':': lỗi đọc tệp'))}}
- if(n)toast(`Đã nạp ${fmt(n)} bản ghi`);if(tb)toast(`Đã nhận ${tb} bảng kết quả Biblioshiny, xem ở thẻ Trắc lượng`);if(n||tb){mapSig='';bibSig='';update()}}
+ if(n)toast(`Đã nạp ${fmt(n)} bản ghi`);if(tb)toast(`Đã nhận ${tb} kết quả Biblioshiny/VOSviewer, xem ở thẻ Trắc lượng`);if(n||tb){mapSig='';bibSig='';update()}}
 
 /* ---------- bibliometric draft: finding → evidence → meaning ---------- */
 function papersWith(k,R=D.inc){k=k.toLowerCase();return R.filter(r=>kset(r).has(k)).map(r=>r.id)}
@@ -1105,7 +1110,7 @@ function bibDraft(){const R=D.inc,B=bibData();if(!R.length)return'';CITED=new Se
  `Phát hiện. Mạng đồng xuất hiện từ khoá tác giả (${B.net.nodes.length} từ khoá phổ biến, phân cụm Louvain, theo cách làm của bibliometrix; Aria & Cuccurullo, 2017) tách thành ${B.cl.length} cụm chủ đề, xếp vào bốn góc của bản đồ chủ đề theo độ trung tâm và độ phát triển (Callon et al., 1991; Cobo et al., 2011).`,
  `Bằng chứng (từ khoá chính của cụm, kèm các bài tiêu biểu chứa từ khoá đó):`,
  ...['motor','basic','niche','emerging'].map(q=>{const a=cl(q);return `- ${QL[q][0]} (${QL[q][1]}): ${a.length?a.map(c=>`{${c.words.slice(0,4).join(', ')}} ${cites(clusterPapers(c),2)}`.trim()).join('; '):'không có'}.`}),
- ...bsrBy('thematic','thematicWords'),
+ ...bsrBy('thematic','thematicWords','vos','pajek','vosnet'),
  `Ý nghĩa. ${mot.length?`Trục chính của lĩnh vực là ${mot.map(c=>'“'+c.words[0]+'”').join(', ')}: đây là nơi đề tài phải định vị và trích dẫn đầy đủ. `:''}${bas.length?`Các chủ đề nền tảng (${bas.map(c=>'“'+c.words[0]+'”').join(', ')}) cung cấp khái niệm chung, còn nhiều dư địa phát triển. `:''}${emg.length?`Nhóm ${emg.map(c=>'“'+c.words[0]+'”').join(', ')} có độ trung tâm thấp: cần đối chiếu với xu hướng thời gian ở mục 5 để biết đó là hướng mới nổi (cơ hội đóng góp) hay đang suy giảm. `:''}${nic.length?`Chủ đề chuyên biệt (${nic.map(c=>'“'+c.words[0]+'”').join(', ')}) phát triển sâu nhưng ít kết nối, có thể là nguồn ý tưởng liên ngành.`:''}`.trim(),``,
  `5. Sự thay đổi chủ đề theo thời gian`,
  P.length>1?`Phát hiện. Dữ liệu được chia thành ${P.length} giai đoạn: ${P.map(p=>`${p.lab} (${p.n} bài)`).join(', ')}. ${P.map(p=>`Giai đoạn ${p.lab} xoay quanh ${p.cl.slice(0,3).map(c=>'“'+c.words.slice(0,2).join(', ')+'”').join(', ')||'ít từ khoá'}`).join('; ')}.`:'Phát hiện. Chưa đủ dữ liệu để chia giai đoạn.',
@@ -1116,6 +1121,137 @@ function bibDraft(){const R=D.inc,B=bibData();if(!R.length)return'';CITED=new Se
  `6. Nhận định của người viết`,`[Diễn giải ý nghĩa các kết quả trên đối với đề tài của bạn: chủ đề nào đã bão hoà, chủ đề nào đang nổi, khoảng trống nào mô hình luận án sẽ lấp. Mỗi nhận định nên dẫn lại ít nhất một bằng chứng ở mục 3–5.]`,``,
  `Tài liệu dẫn trong phần này`,...[...[...CITED].map(recOf).filter(Boolean).map(r=>C.apa(r)),...MREF].sort((x,y)=>x.localeCompare(y))].filter(x=>x!=null).join('\n')}finally{CITED=null}}
 const uniqR=a=>[...new Map(a.filter(Boolean).map(r=>[r.id,r])).values()].sort((a,b)=>(a.au[0]||a.ti).localeCompare(b.au[0]||b.ti));
+/* ---------- raw-data context sent with every analysis prompt ---------- */
+function ctxCorpus(lim){const R=[...D.inc].sort((a,b)=>b.tc-a.tc);if(!R.length)return'';let out=[],len=0;
+ for(const r of R){const l=`[${r.id}] ${citeOf(r.id)}. ${r.ti}. ${r.so}. Keywords: ${(r.de.length?r.de:r.kw).slice(0,8).join('; ')}. Times cited: ${r.tc}.${r.ab?' Abstract: '+r.ab.slice(0,600):''}`;if(len+l.length>lim)break;out.push(l);len+=l.length}
+ return `ALL INCLUDED BIBLIOGRAPHIC RECORDS (${out.length} of ${R.length} after deduplication and screening${out.length<R.length?'; most-cited first, cut to fit the model':''}). Cite them as (Author, year) exactly as written here:\n`+out.join('\n')}
+function ctxStats(){const R=D.inc;if(!R.length)return'';const B=bibData();const yrs={};R.forEach(r=>{if(r.py)yrs[r.py]=(yrs[r.py]||0)+1});
+ const es=G.edges.filter(e=>e.kind=='dir').sort((a,b)=>b.n-a.n).slice(0,15),lab=k=>G.nodes.find(n=>n.k==k)?.label||k;
+ return ['DATASET SUMMARY (computed from the raw data in the browser):',prismaText(),`Publications per year: ${Object.keys(yrs).sort().map(y=>y+': '+yrs[y]).join('; ')}`,
+  `Top sources: ${tally(R,r=>r.so).slice(0,6).map(x=>`${x.l} (${x.n})`).join('; ')}`,`Most cited: ${[...R].sort((a,b)=>b.tc-a.tc).slice(0,6).map(r=>`${citeOf(r.id)} ${r.ti} (${r.tc} citations)`).join('; ')}`,
+  `Thematic map clusters (keyword co-occurrence, Callon centrality/density): ${B.cl.map(c=>`[${QL[c.q][1]}] ${c.words.slice(0,6).join(', ')} ${cites(clusterPapers(c),3)}`).join(' | ')}`,
+  B.tt.length?`Trend topics (keyword: median year): ${B.tt.map(t=>`${t.k}: ${t.med}`).join('; ')}`:'',
+  B.ev.periods.length>1?`Thematic evolution: ${B.ev.periods.map(p=>`${p.lab} (${p.n} papers): ${p.cl.slice(0,3).map(c=>c.words.slice(0,3).join(', ')).join(' / ')}`).join(' → ')}`:'',
+  es.length?`Construct relationships found in abstracts (from → to: n studies; +/-/ns): ${es.map(e=>`${lab(e.from)} → ${lab(e.to)}: ${e.n}; ${e.pos}/${e.neg}/${e.ns} ${cites([...e.rids],3)}`).join(' | ')}`:''].filter(Boolean).join('\n')}
+function ctxBsr(){const L=S.bsr||[];return L.length?`RESULT TABLES UPLOADED FROM BIBLIOSHINY / RSTUDIO / VOSVIEWER (${L.length}):\n`+L.map(t=>`## ${t.label} (file ${t.name})\nSummary: ${bsrText(t)}\n${[t.head,...t.rows.slice(0,40)].map(r=>r.slice(0,9).join(' | ')).join('\n')}`).join('\n\n'):''}
+function ctxFT(lim){const L=S.ft.filter(x=>x.out);if(!L.length)return'';return (`FULL-TEXT EXTRACTION SHEETS OF UPLOADED PAPERS (${L.length}):\n`+L.map(x=>`## ${x.out.title||x.name} (${x.out.authors||''}, ${x.out.year||''})\n`+Object.entries(x.out.fields||{}).filter(([,v])=>v&&v.text).map(([k,v])=>`${k}: ${v.text}`).join('\n')).join('\n\n')).slice(0,lim)}
+function ctxAll(budget){const b=budget||Math.floor(PROV[curProv()].max*.7);const parts=[ctxStats(),ctxBsr(),ctxFT(Math.floor(b*.25))].filter(Boolean);const used=parts.join('\n\n').length;return [...parts,ctxCorpus(Math.max(3000,b-used))].filter(Boolean).join('\n\n')}
+function ctxDesc(){return [D.inc.length?`${fmt(D.inc.length)} bản ghi sau sàng lọc (tiêu đề, tóm tắt, từ khoá, trích dẫn) và các số liệu trắc lượng`:'',(S.bsr||[]).length?`${S.bsr.length} bảng Biblioshiny/VOSviewer`:'',S.ft.filter(x=>x.out).length?`${S.ft.filter(x=>x.out).length} phiếu toàn văn`:''].filter(Boolean).join(', ')||'chưa có dữ liệu'}
+
+/* ---------- editable prompt library: instruction (editable) + fixed output format + data (attached automatically) ---------- */
+const ASKF='Use ONLY the attached data. Cite records as (Author, year) exactly as written in the data and give the numbers you rely on; never invent studies, numbers or quotes. Write in Vietnamese, keep construct and theory names in English. Return only JSON: {"text":"<your answer; use \\n for new lines>"}';
+const PI={
+ map:{v:'ban-do',lab:'Trích quan hệ giữa các biến từ tóm tắt',run:'Trích bằng AI',t:`You are helping with a systematic literature review. From each paper's title and abstract, extract the relationships between research constructs that the paper hypothesises or tests.
+Name constructs as short English noun phrases in lowercase and use the same name for the same construct across papers (for example "customer satisfaction", not "satisfaction of passengers"). Do not invent relations the text does not support.`,
+  fmt:`Return only JSON in this shape: {"relations":[{"id":"paper id","from":"","to":"","type":"direct|mediation|moderation|association","sign":"+|-|ns|?","mediator":"","moderator":"","theory":"","evidence":""}]}\n${RULES}`,
+  desc:()=>`tóm tắt của ${Math.min(D.inc.filter(r=>r.ab).length,+S.aiN||40)} bài có tóm tắt, gửi theo lô 10 bài`,data:()=>'Papers:\n'+[...D.inc].filter(r=>r.ab).sort((a,b)=>b.tc-a.tc).slice(0,10).map(r=>`[${r.id}] ${r.ti}\nAbstract: ${r.ab.slice(0,3000)}`).join('\n\n')+'\n[… các lô tiếp theo]'},
+ ft:{v:'toan-van',lab:'Điền phiếu trích xuất từ toàn văn',run:'Phân tích các bài đang chờ',t:`You are filling a structured data-extraction sheet for a systematic literature review from the full text of one research paper.
+For EVERY field listed below return an object with:
+- "status": "present" if the paper states it; "not_reported" if the paper is silent about it; "not_applicable" if the field does not apply to this kind of study (for example control variables in a qualitative interview study).
+- "content": a concise answer in Vietnamese, at most 60 words; keep construct and theory names in English. Use "" when status is not "present".
+- "evidence": when status is "present", 1 to 3 items {"quote":"...","location":"..."}; otherwise [].
+  The quote MUST be copied VERBATIM from the paper text below, in the paper's original language: the exact words in the same order, no paraphrase, no translation, no words added, no corrected spelling. Use one or two consecutive sentences, at most 60 words. If you skip words inside a quote, mark the gap with "...".
+  "location" is the page number from the nearest [p.N] marker before the quote plus the section heading, for example "Page 12, Section 7 Conclusions".`,
+  fmt:`Return only JSON in this shape: {"title":"","authors":"","year":"","fields":{"<field name>":{"status":"present","content":"","evidence":[{"quote":"","location":""}]}},"relations":[{"from":"","to":"","type":"direct|mediation|moderation|association","sign":"+|-|ns|?","mediator":"","moderator":"","theory":"","evidence":""}]}\n${RULES}`,
+  desc:()=>`danh sách trường của phiếu và toàn văn từng bài (${S.ft.length} tệp đã tải)`,data:()=>{const it=S.ft.find(x=>FTX.has(x.id));return ftData(it?FTX.get(it.id):'[toàn văn bài báo]')}},
+ lk:{v:'luoc-khao',lab:'Lược khảo lý thuyết và giả thuyết của một bài',run:'Phân tích bằng AI',t:`You are helping a PhD student write a critical review of ONE empirical research paper. Read the full text below and analyse two things:
+(1) THE THEORIES USED. For each theory the paper relies on: its origin (who proposed it and the foundational work, with year), its core concepts and propositions, and how it developed through key later works; and what role it plays in THIS paper's argument.
+(2) HOW THE THEORIES ARE APPLIED TO BUILD THE HYPOTHESES AND THE MODEL. For each hypothesis: the relationship between variables, which theory (or theories) justifies it, and the author's reasoning from the theory's propositions to that relationship. Then say how the hypotheses form the research model.
+Rules:
+- Write core_concepts, core_propositions, development.contribution, role_in_paper, argument, result_detail and model fields in Vietnamese; keep theory and construct names in English.
+- origin_source is "paper" only when the paper itself names the originator or foundational work; otherwise fill the origin from your background knowledge and set "background_knowledge". Never invent a reference you are unsure of; leave it "" instead.
+- statement is the hypothesis as worded in the paper. from/to/mediator/moderator are short construct names in English, the same spelling in every hypothesis. For a moderation hypothesis, from and to are the relationship being moderated.
+- argument explains, step by step, how the author moves from the theory's propositions to this specific relationship (2 to 4 sentences).
+- Every "quote" MUST be copied VERBATIM from the paper text: same words, same order, no paraphrase or translation, at most 60 words; mark skipped words with "...". "location" is the page from the nearest [p.N] marker plus the section heading, e.g. "Page 5, Section 2.2 Hypotheses development". Give 1 to 2 quotes per theory and per hypothesis.
+- In "development", you may also mention studies from the attached bibliographic data that use the same theory, cited as (Author, year) exactly as written there.`,
+  fmt:`Return only JSON in this shape:
+{"title":"","authors":"","year":"","journal":"",
+"theories":[{"name":"","role":"main|supporting|complementary","origin_author":"","origin_work":"","origin_year":"","origin_source":"paper|background_knowledge","core_concepts":"","core_propositions":"","development":[{"work":"Author (year)","contribution":""}],"role_in_paper":"","evidence":[{"quote":"","location":""}]}],
+"hypotheses":[{"id":"H1","statement":"","from":"","to":"","mediator":"","moderator":"","sign":"+|-|?","theories":[""],"argument":"","result":"supported|partially|not_supported|not_tested","result_detail":"","evidence":[{"quote":"","location":""}]}],
+"model":{"description":"","level_of_analysis":"","method":""}}`,
+  desc:()=>`toàn văn bài đang chọn${LKX.t?' ('+LKX.name+')':''} và danh sách bài trong dữ liệu thư mục`,data:()=>lkData(LKX.t||'[toàn văn bài báo]')},
+ dc:{v:'de-cuong',lab:'Viết vấn đề, logic lý thuyết và đề cương 6 phần',run:'Viết bằng AI',t:`You are helping a Vietnamese PhD student in management write Exercise 1 of a literature-review course: a research problem, a preliminary conceptual model grounded in theory, and a 1–2 page literature-review OUTLINE with six fixed parts.
+Write everything in Vietnamese (keep construct and theory names in English). Use ONLY the facts given below and the attached raw data; where something is missing write "[cần bổ sung: ...]" instead of inventing it. Never invent citations, numbers or study counts. Support each claim in the outline with (Author, year) citations from the attached data.
+- problem: a one-page (about 350–450 words) description of the problem, research object, context and the research questions, as flowing paragraphs followed by the numbered questions.
+- logic: explanation of the level(s) of analysis and the theoretical logic of each hypothesis (about 200 words).
+- p1..p6: the outline parts below, each as headings and bullet lines ("- ") stating the planned content; keep each part 80–160 words.
+Part 1 scope, purpose, structure. Part 2 dependent variable: definition, examples, research methods, measurement, synthesis of results. Part 3 independent variables organised by level, definition and measurement. Part 4 IV–DV relationships: compare analysis methods, consistent and contradictory results. Part 5 theoretical and practical implications, gaps, replicability. Part 6 implications for the dissertation's research design.`,
+  fmt:'Return only JSON: {"problem":"","logic":"","p1":"","p2":"","p3":"","p4":"","p5":"","p6":""}',desc:()=>'đề tài, khái niệm, giả thuyết bạn đã nhập, khung đề cương tự tạo và toàn bộ dữ liệu: '+ctxDesc(),data:()=>dcData()},
+ mt:{v:'ma-tran',lab:'Điền ma trận tổng quan',run:'Điền bằng AI',t:`You are filling a literature review matrix for a Vietnamese PhD student. For each paper, using ONLY the text given for it (full text when uploaded, otherwise title and abstract), fill these columns in Vietnamese (keep construct and theory names in English), at most 35 words each, "" when the text does not say:
+muc = objective or research question; th = underpinning theory; bc = context and sample; pp = method; iv = independent variables; dv = dependent variables; mm = mediators or moderators; kq = main findings with direction; hc = limitations or gaps stated or evident; lh = how this paper relates to the student's topic "{DE_TAI}" with constructs {KHAI_NIEM}.
+For every non-empty column except lh, also give in "ev" the exact sentence or phrase copied word for word from that paper's text that supports it (no paraphrase, no translation).`,
+  fmt:'Return only JSON: {"rows":[{"id":"","muc":"","th":"","bc":"","pp":"","iv":"","dv":"","mm":"","kq":"","hc":"","lh":"","ev":{"muc":"","th":"","bc":"","pp":"","iv":"","dv":"","mm":"","kq":"","hc":""}}]}',desc:()=>`văn bản của ${mtRecs().length} bài đã chọn (toàn văn nếu đã tải PDF, nếu không thì tóm tắt)`,data:()=>mtData(mtRecs())},
+ def:{v:'ma-tran',lab:'Tìm định nghĩa khái niệm trong các bài',run:'Tìm bằng AI',t:`For each concept below, find how the given papers DEFINE it. Use only the texts provided.
+- definition: the paper's definition restated in Vietnamese (keep English terms in brackets), at most 50 words.
+- quote: the defining sentence copied VERBATIM from that paper's text (same words, same order, at most 60 words). location: page from the nearest [p.N] marker, e.g. "Page 3". If no paper defines a concept, omit it; do not invent.`,
+  fmt:'Return only JSON: {"defs":[{"concept":"","paper_id":"","definition":"","quote":"","location":""}]}',desc:()=>`danh sách khái niệm và văn bản của ${mtRecs().length} bài đã chọn`,data:()=>defData()},
+ slides:{v:'ma-tran',lab:'Dàn ý bài trình bày trên lớp',run:'Soạn bằng AI',t:`Prepare a 7–9 slide class presentation outline in Vietnamese for a PhD literature-review exercise. Emphasise the findings of the review and the issues that still need clarification. Use only the material below and the attached raw data; cite studies as (Author, year); do not invent studies or numbers.
+3–5 bullets per slide, each at most 20 words; note = what to say, at most 40 words.`,
+  fmt:'Return only JSON: {"slides":[{"title":"","bullets":["",""],"note":""}]}',desc:()=>'ma trận, định nghĩa, phát hiện và toàn bộ dữ liệu: '+ctxDesc(),data:()=>slidesData()},
+ bib:{v:'tong-quan',lab:'Viết lại bản nháp trắc lượng cho mạch lạc',run:'Viết lại bằng AI',t:`Rewrite the following draft of the bibliometric review section of a PhD literature review into clear, formal academic Vietnamese. Keep the six numbered headings on their own lines. Keep the labels "Phát hiện.", "Bằng chứng.", "Ý nghĩa." at the start of their paragraphs. Keep EVERY number, year, name, journal, keyword and every parenthetical citation such as (Nguyen & Tran, 2023) exactly as given, and keep the reference list at the end unchanged. You may strengthen the "Bằng chứng" and "Ý nghĩa" paragraphs with facts from the attached raw data and result tables, citing records as (Author, year) exactly as written there. Do not add anything that is not in the draft or the attached data, and keep any text in square brackets unchanged.`,
+  fmt:'Return only JSON: {"text":""}',desc:()=>'bản nháp hiện tại và toàn bộ dữ liệu: '+ctxDesc(),data:()=>`DRAFT:\n${$('#bibTxt')?.value||S.bibTxt||bibDraft()}\n\n${ctxAll(Math.floor(PROV[curProv()].max*.5))}`},
+ ask_nhap:{v:'nhap',lab:'Đánh giá bộ dữ liệu vừa tải',ask:1,t:`Đánh giá bộ dữ liệu thư mục đính kèm như một chuyên gia tổng quan tài liệu: (1) độ bao phủ theo năm, nguồn công bố, loại tài liệu và ngôn ngữ; (2) dấu hiệu thiếu sót hoặc lệch (ví dụ thiếu tóm tắt, thiếu từ khoá, quá nhiều bài hội thảo); (3) gợi ý bổ sung hoặc thu hẹp chuỗi tìm kiếm. Mỗi nhận định nêu con số và ví dụ (Tác giả, năm) lấy từ dữ liệu.`},
+ 'ask_sang-loc':{v:'sang-loc',lab:'Gợi ý tiêu chí sàng lọc',ask:1,t:`Dựa trên dữ liệu đính kèm, đề xuất bộ tiêu chí đưa vào và loại trừ rõ ràng cho tổng quan (năm, loại tài liệu, ngôn ngữ, phạm vi chủ đề, bối cảnh), giải thích lý do từng tiêu chí. Sau đó liệt kê tối đa 10 bản ghi có vẻ lạc đề kèm mã [id] và lý do.`},
+ 'ask_tong-quan':{v:'tong-quan',lab:'Diễn giải kết quả trắc lượng từ toàn bộ dữ liệu',ask:1,t:`Viết phần diễn giải kết quả phân tích trắc lượng (khoảng 700–900 từ) theo đúng các ý: (1) xu hướng công bố; (2) các cụm chủ đề nổi bật; (3) sự thay đổi chủ đề theo thời gian; (4) đối chiếu với các bảng Biblioshiny / VOSviewer đính kèm (nếu có), nêu chỗ khớp và chỗ khác. Mỗi đoạn theo trình tự Phát hiện → Bằng chứng (con số cụ thể và trích dẫn (Tác giả, năm) của bài trong dữ liệu) → Ý nghĩa đối với hướng nghiên cứu.`},
+ 'ask_ban-do':{v:'ban-do',lab:'Chỉ ra khoảng trống nghiên cứu',ask:1,t:`Từ các quan hệ giữa biến và toàn bộ dữ liệu đính kèm, chỉ ra 3–5 khoảng trống nghiên cứu đáng làm luận án. Với mỗi khoảng trống: mô tả, bằng chứng (số nghiên cứu, kết quả trái chiều hoặc chưa được kiểm định, trích dẫn (Tác giả, năm)), và câu hỏi nghiên cứu gợi ý.`},
+ 'ask_toan-van':{v:'toan-van',lab:'So sánh các bài đã đọc toàn văn',ask:1,t:`So sánh các bài báo đã đọc toàn văn trong dữ liệu đính kèm: lý thuyết nền, bối cảnh và mẫu, phương pháp, kết quả chính. Chỉ ra điểm giống, điểm khác và kết quả mâu thuẫn, mỗi ý dẫn (Tác giả, năm) và nội dung phiếu làm bằng chứng.`},
+ 'ask_de-cuong':{v:'de-cuong',lab:'Phản biện mô hình nghiên cứu',ask:1,t:`Đóng vai người phản biện luận án. Dựa trên đề tài, mô hình và toàn bộ dữ liệu đính kèm, đánh giá: giả thuyết nào có cơ sở thực nghiệm mạnh, giả thuyết nào yếu hoặc chưa được kiểm định, biến nào nên thêm hoặc bỏ, và cấp độ phân tích có nhất quán không. Mỗi nhận xét nêu bằng chứng (số nghiên cứu, trích dẫn (Tác giả, năm)).`},
+ prisma_ask:{v:'prisma',lab:'Viết đoạn phương pháp tìm kiếm và lựa chọn',ask:1,t:`Viết đoạn "Phương pháp tìm kiếm và lựa chọn tài liệu" (khoảng 250–350 từ) theo chuẩn PRISMA 2020: cơ sở dữ liệu, chuỗi tìm kiếm, ngày truy xuất, tiêu chí đưa vào và loại trừ, số bản ghi ở từng bước. Dùng đúng các con số đính kèm, không làm tròn.`}};
+Object.values(PI).forEach(p=>{if(p.ask){p.fmt=ASKF;p.run='Hỏi AI';p.desc=p.desc||(()=>'toàn bộ dữ liệu: '+ctxDesc());p.data=p.data||(()=>(S.dc?.ti?`Student's topic: ${S.dc.ti}\nModel: ${(S.dc.hyp||[]).map(h=>`${h.id} ${h.from}->${h.to} (${h.sign})`).join('; ')}\nSearch: ${searchPara()}\n\n`:`Search: ${searchPara()}\n\n`)+ctxAll())}});
+const pins=k=>{const e=S.prompts?.[k];return e&&e.trim()?e:PI[k].t};
+const fillPH=s=>s.replace(/\{DE_TAI\}/g,S.dc.ti||'(not given)').replace(/\{KHAI_NIEM\}/g,dcCons().map(c=>c.n).join(', ')||'(not given)');
+function fullPrompt(k,data){return fillPH(pins(k))+'\n'+PI[k].fmt+(data?'\n\n'+data:'')}
+function ftData(t){const fl=fieldsList();return `Fields (use these names exactly as the JSON keys):\n${fl.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\nPaper text (page markers look like [p.3]):\n${t.slice(0,PROV[curProv()].max)}`}
+function lkData(t){const mx=PROV[curProv()].max;const body=t.slice(0,Math.floor(mx*.85));return `Paper text (page markers look like [p.3]):\n${body}\n\n${ctxCorpus(Math.max(2000,Math.min(40000,mx-body.length-20000)))}`}
+function dcData(){const d=S.dc,auto=dcAuto();return `Topic: ${d.ti||'[chưa đặt tên]'}
+Problem notes: ${d.prob||''}
+Research object: ${d.obj||''}
+Context and scope: ${d.ctx||''}
+Objectives: ${d.aim||''}
+Research questions: ${lines(d.rq).join(' | ')}
+Constructs: ${dcCons().map(c=>`${c.n} [${ROLE[c.role]||c.role}, level: ${c.lvl||'?'}, theory: ${c.th||'?'}${c.def?', definition: '+c.def:''}]`).join('; ')}
+Hypotheses: ${(d.hyp||[]).map(h=>`${h.id}: ${h.from}${h.med?' -> '+h.med:''} -> ${h.to}${h.mod?' (moderated by '+h.mod+')':''} sign ${h.sign}, theory ${h.th||'?'}${h.logic?', logic: '+h.logic:''}`).join('; ')}
+Evidence already compiled from the bibliographic data (use these facts as given):
+${OUTL.map(([k,t])=>t+'\n'+auto[k]).join('\n')}
+
+${ctxAll(Math.floor(PROV[curProv()].max*.5))}`}
+function mtData(R){const per=Math.floor(PROV[curProv()].max*.8/Math.max(1,R.length));return R.map(r=>`[${r.id}] ${r.ti} (${r.py})\n${mtSrcText(r).slice(0,per)}`).join('\n\n')}
+function defData(){const R=mtRecs();const need=(S.mt.defs||[]).filter(x=>x.c&&!x.d).map(x=>x.c);const cs=need.length?need:dcCons().map(c=>c.n);const per=Math.floor(PROV[curProv()].max*.9/Math.max(1,R.length));
+ return `Concepts: ${cs.join('; ')}\n\n`+R.map(r=>`=== Paper [${r.id}] ${r.ti} (${r.py}) ===\n${mtSrcText(r).slice(0,per)}`).join('\n\n')}
+function slidesData(){const R=mtRecs(),cells=S.mt.cells||{},f=mtFind();return `Topic: ${S.dc.ti||'(not given)'}
+Model: ${(S.dc.hyp||[]).map(h=>`${h.id} ${h.from}->${h.to}`).join('; ')}
+Review matrix:
+${R.map(r=>`${C.cite(r)} ${r.ti}: `+MCOLS.map(([k,l])=>cells[r.id]?.[k]?`${l}: ${cells[r.id][k]}`:'').filter(Boolean).join(' | ')).join('\n')}
+Concept definitions: ${(S.mt.defs||[]).filter(d=>d.d).map(d=>`${d.c}: ${d.d} ${d.src}`).join(' | ')}
+Findings: ${S.mt.find||f.find}
+Open issues: ${S.mt.issues||f.issues}
+
+${ctxAll(Math.floor(PROV[curProv()].max*.4))}`}
+async function askAI(k){if(!aiReady()){openAI();return}if(busy)return;busy=true;xCtl=new AbortController();S.ans=S.ans||{};S.ans[k]={...(S.ans[k]||{}),st:'AI đang đọc dữ liệu…'};render();
+ try{const j=await llm(fullPrompt(k,PI[k].data()),xCtl.signal);S.ans[k]={text:String(j?.text??(typeof j=='string'?j:'')).replace(/\\n/g,'\n'),st:''};persist()}catch(e){S.ans[k]={...S.ans[k],st:e?.code=='cancelled'?'Đã dừng':aiErr(e)}}
+ busy=false;xCtl=null;render()}
+const RUNK=()=>({map:runAI,ft:runFT,lk:runLk,dc:runDcAI,mt:mtAI,def:defAI,slides:slidesAI,bib:bibAI});
+function promptsHTML(v){const ks=Object.keys(PI).filter(k=>PI[k].v==v);if(!ks.length)return'';const rd=aiReady();
+ return `<div class="card pcard"><div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">Prompt AI có sẵn cho thẻ này</h3><span class="small">${rd?`<span class="pill in">Đã kết nối ${esc(PROV[curProv()].name)}</span>`:`<button class="link" data-act="ai-set">Kết nối khoá API</button> để chạy · chưa có khoá vẫn chép prompt dán vào Gemini, ChatGPT được`}</span></div>
+ <p class="small mute" style="margin:4px 0 8px">Sửa lời dặn trong ô rồi bấm nút chạy (hoặc Ctrl+Enter). Dữ liệu của bạn (${esc(ctxDesc())}) được gửi kèm tự động; phần định dạng trả về giữ cố định để trang đọc được kết quả. ${ks.some(k=>/\{DE_TAI\}/.test(PI[k].t))?'Chỗ {DE_TAI}, {KHAI_NIEM} được thay bằng đề tài và khái niệm ở Bài tập 1.':''}</p>
+ ${ks.map(k=>{const P=PI[k],ed=!!(S.prompts?.[k]||'').trim(),a=S.ans?.[k];const o=OPEN.get('pk-'+k)??(rd&&(ks.length==1||!!a));
+  return `<details class="pbox" data-o="pk-${k}" ${o?'open':''}><summary><b>${P.lab}</b>${ed?' <span class="tag">đã sửa</span>':''}</summary>
+  <textarea class="ptxt" data-pk="${k}" spellcheck="false" aria-label="Prompt: ${esc(P.lab)}">${esc(pins(k))}</textarea>
+  <p class="small mute" style="margin:6px 0">Gửi kèm tự động: ${esc(P.desc())}.</p>
+  <div class="row"><button class="btn acc" data-act="pk-run" data-id="${k}" ${busy?'disabled':''}>${P.run||'Chạy'}</button><button class="btn ghost" data-act="pk-copy" data-id="${k}">Chép prompt đầy đủ (kèm dữ liệu)</button>${ed?`<button class="link" data-act="pk-reset" data-id="${k}">Khôi phục mặc định</button>`:''}${busy?'<button class="btn ghost" data-act="stop">Dừng</button>':''}</div>
+  ${P.ask&&a?`${a.st?`<p class="small" role="status">${esc(a.st)}</p>`:''}${a.text?`<pre class="draft">${esc(a.text)}</pre><div class="row"><button class="btn ghost" data-act="pk-ans-copy" data-id="${k}">Chép câu trả lời</button></div>`:''}`:''}</details>`}).join('')}</div>`}
+
+/* ---------- where the data came from: link back to the tab that holds it ---------- */
+function srcStrip(v){const it=[];const tabs={nhap:'Nhập và gộp','tong-quan':'Trắc lượng','toan-van':'Toàn văn AI'};
+ if(v!='nhap')it.push(S.files.length?`<span><b>Dữ liệu thư mục:</b> ${fmt(S.raw.length)} bản ghi từ ${S.files.length} tệp (${esc(S.files.slice(0,2).map(f=>f.name).join(', '))}${S.files.length>2?'…':''}), dùng ${fmt(D.inc.length)} bài sau sàng lọc${S.demo?' · <i>dữ liệu mẫu</i>':''}. <a href="#nhap">Tải dữ liệu mới ở thẻ ${tabs.nhap}</a></span>`:`<span><b>Chưa có dữ liệu thư mục.</b> <a href="#nhap">Tải ở thẻ ${tabs.nhap}</a></span>`);
+ if(v!='tong-quan'&&(S.bsr||[]).length)it.push(`<span><b>Kết quả Biblioshiny/VOSviewer:</b> ${S.bsr.length} bảng. <a href="#tong-quan">Xem hoặc tải thêm ở thẻ ${tabs['tong-quan']}</a></span>`);
+ if(v!='toan-van'&&S.ft.length)it.push(`<span><b>Bài báo đã tải:</b> ${S.ft.length} tệp, ${S.ft.filter(x=>x.out).length} đã phân tích. <a href="#toan-van">Xem hoặc tải thêm ở thẻ ${tabs['toan-van']}</a></span>`);
+ return it.length?`<div class="srcs" role="note">${it.join('')}</div>`:''}
+
+/* ---------- VOSviewer / Pajek result helpers ---------- */
+function vosInfo(t){const{f}=bsCols(t);const li=f(/^label$/),ci=f(/^cluster$/),wi=[/weight<occurrences>/,/weight<documents>/,/weight<citations>/,/weight<total link strength>/,/weight<links>/,/^weight|^degree|^strength/].map(f).find(i=>i>=0)??-1,yi=f(/avg\.? ?pub\.? ?year/);
+ const wl=wi>=0?String(t.head[wi]).replace(/^weight<|>$/gi,''):'';const it=t.rows.map(r=>({id:r[0],l:r[li>=0?li:1],c:ci>=0?r[ci]:'',w:wi>=0?num(r[wi])||0:0,y:yi>=0?num(r[yi]):null})).filter(x=>x.l);return{it,wl,hasY:yi>=0}}
+function vosLabel(id){for(const t of (S.bsr||[]).filter(t=>t.tk=='vos'||t.tk=='pajek')){const r=t.rows.find(r=>String(r[0])==String(id));if(r){const{it}=vosInfo({...t,rows:[r]});if(it[0])return it[0].l}}return '#'+id}
 
 function rBib(){const box=$('#bib');if(!box)return;const B=bibData(),s=S.search||{};
  box.innerHTML=`<div class="card" style="margin-top:20px"><h2>Nguồn dữ liệu, tìm kiếm và lựa chọn tài liệu</h2><p class="mute">Đề bài yêu cầu trình bày nguồn dữ liệu, cách tìm kiếm và lựa chọn trước khi diễn giải kết quả. Tiêu chí lựa chọn lấy thẳng từ thẻ Sàng lọc.</p>
@@ -1161,23 +1297,7 @@ let bibW=0;function drawBib(force){const a=$('#ttsvg');if(!a)return;const w=a.cl
 /* ---------- Lược khảo một bài báo thực nghiệm ---------- */
 const THR={'chinh':'Lý thuyết chính','bo-tro':'Lý thuyết bổ trợ','bo-sung':'Lý thuyết bổ sung / thay thế'};
 const RES={'':'Chưa rõ','supported':'Được ủng hộ','partially':'Ủng hộ một phần','not_supported':'Không được ủng hộ','not_tested':'Chưa kiểm định'};
-function lkPrompt(t){return `You are helping a PhD student write a critical review of ONE empirical research paper. Read the full text below and analyse two things:
-(1) THE THEORIES USED. For each theory the paper relies on: its origin (who proposed it and the foundational work, with year), its core concepts and propositions, and how it developed through key later works; and what role it plays in THIS paper's argument.
-(2) HOW THE THEORIES ARE APPLIED TO BUILD THE HYPOTHESES AND THE MODEL. For each hypothesis: the relationship between variables, which theory (or theories) justifies it, and the author's reasoning from the theory's propositions to that relationship. Then say how the hypotheses form the research model.
-Return only JSON in this shape:
-{"title":"","authors":"","year":"","journal":"",
-"theories":[{"name":"","role":"main|supporting|complementary","origin_author":"","origin_work":"","origin_year":"","origin_source":"paper|background_knowledge","core_concepts":"","core_propositions":"","development":[{"work":"Author (year)","contribution":""}],"role_in_paper":"","evidence":[{"quote":"","location":""}]}],
-"hypotheses":[{"id":"H1","statement":"","from":"","to":"","mediator":"","moderator":"","sign":"+|-|?","theories":[""],"argument":"","result":"supported|partially|not_supported|not_tested","result_detail":"","evidence":[{"quote":"","location":""}]}],
-"model":{"description":"","level_of_analysis":"","method":""}}
-Rules:
-- Write core_concepts, core_propositions, development.contribution, role_in_paper, argument, result_detail and model fields in Vietnamese; keep theory and construct names in English.
-- origin_source is "paper" only when the paper itself names the originator or foundational work; otherwise fill the origin from your background knowledge and set "background_knowledge". Never invent a reference you are unsure of; leave it "" instead.
-- statement is the hypothesis as worded in the paper. from/to/mediator/moderator are short construct names in English, the same spelling in every hypothesis. For a moderation hypothesis, from and to are the relationship being moderated.
-- argument explains, step by step, how the author moves from the theory's propositions to this specific relationship (2 to 4 sentences).
-- Every "quote" MUST be copied VERBATIM from the paper text: same words, same order, no paraphrase or translation, at most 60 words; mark skipped words with "...". "location" is the page from the nearest [p.N] marker plus the section heading, e.g. "Page 5, Section 2.2 Hypotheses development". Give 1 to 2 quotes per theory and per hypothesis.
-
-Paper text (page markers look like [p.3]):
-${t.slice(0,PROV[curProv()].max)}`}
+function lkPrompt(t){return fullPrompt('lk',lkData(t))}
 function lkNorm(j){const role={main:'chinh',supporting:'bo-tro',complementary:'bo-sung'};
  return{title:CLIP(j?.title,300),authors:CLIP(j?.authors,300),year:CLIP(j?.year,10),journal:CLIP(j?.journal,200),ok:false,
   th:(Array.isArray(j?.theories)?j.theories:[]).slice(0,8).map(t=>({name:CLIP(t?.name,140),role:role[t?.role]||'bo-tro',auth:CLIP(t?.origin_author,200),work:CLIP(t?.origin_work,300),yr:CLIP(t?.origin_year,12),osrc:t?.origin_source=='paper'?'paper':'ai',concepts:CLIP(t?.core_concepts,2000),props:CLIP(t?.core_propositions,2000),dev:(Array.isArray(t?.development)?t.development:[]).slice(0,8).map(d=>`${CLIP(d?.work,120)}: ${CLIP(d?.contribution,500)}`).join('\n'),inpaper:CLIP(t?.role_in_paper,2000),ev:evNorm(t?.evidence)})),
@@ -1274,24 +1394,7 @@ function dcAuto(){const d=S.dc,cons=dcCons(),DV=cons.filter(c=>c.role=='DV'),IV=
 function dcLogic(){const cons=dcCons(),hs=(S.dc.hyp||[]).filter(h=>h.from&&h.to);const lv=C.uniq(cons.map(c=>c.lvl).filter(Boolean));const by=l=>cons.filter(c=>c.lvl==l).map(c=>c.n).join(', ');
  return [`Cấp độ phân tích: ${lv.length>1?`mô hình đa cấp gồm ${lv.map(l=>`cấp ${l.toLowerCase()} (${by(l)})`).join('; ')}. Các biến cấp cao hơn tác động xuống biến cấp thấp hơn (quan hệ xuyên cấp), nên dữ liệu được thu theo cấu trúc lồng nhau.`:lv.length?`một cấp, đơn vị phân tích là ${lv[0].toLowerCase()}.`:'[xác định đơn vị phân tích]'}`,
   `Logic lý thuyết:`,...hs.map(h=>`- ${h.id} (${h.from}${h.med?' → '+h.med:''} → ${h.to}${h.mod?', điều tiết bởi '+h.mod:''}; ${SGN[h.sign]||''}): ${h.th?`dựa trên ${h.th}. `:''}${h.logic||'[luận điểm lý thuyết giải thích vì sao có quan hệ này]'}`)].join('\n')}
-function dcPrompt(){const d=S.dc,auto=dcAuto();return `You are helping a Vietnamese PhD student in management write Exercise 1 of a literature-review course: a research problem, a preliminary conceptual model grounded in theory, and a 1–2 page literature-review OUTLINE with six fixed parts.
-Write everything in Vietnamese (keep construct and theory names in English). Use ONLY the facts given below; where something is missing write "[cần bổ sung: ...]" instead of inventing it. Never invent citations, numbers or study counts.
-Return only JSON: {"problem":"","logic":"","p1":"","p2":"","p3":"","p4":"","p5":"","p6":""}
-- problem: a one-page (about 350–450 words) description of the problem, research object, context and the research questions, as flowing paragraphs followed by the numbered questions.
-- logic: explanation of the level(s) of analysis and the theoretical logic of each hypothesis (about 200 words).
-- p1..p6: the outline parts below, each as headings and bullet lines ("- ") stating the planned content; keep each part 80–160 words.
-Part 1 scope, purpose, structure. Part 2 dependent variable: definition, examples, research methods, measurement, synthesis of results. Part 3 independent variables organised by level, definition and measurement. Part 4 IV–DV relationships: compare analysis methods, consistent and contradictory results. Part 5 theoretical and practical implications, gaps, replicability. Part 6 implications for the dissertation's research design.
-
-Topic: ${d.ti||'[chưa đặt tên]'}
-Problem notes: ${d.prob||''}
-Research object: ${d.obj||''}
-Context and scope: ${d.ctx||''}
-Objectives: ${d.aim||''}
-Research questions: ${lines(d.rq).join(' | ')}
-Constructs: ${dcCons().map(c=>`${c.n} [${ROLE[c.role]||c.role}, level: ${c.lvl||'?'}, theory: ${c.th||'?'}${c.def?', definition: '+c.def:''}]`).join('; ')}
-Hypotheses: ${(d.hyp||[]).map(h=>`${h.id}: ${h.from}${h.med?' -> '+h.med:''} -> ${h.to}${h.mod?' (moderated by '+h.mod+')':''} sign ${h.sign}, theory ${h.th||'?'}${h.logic?', logic: '+h.logic:''}`).join('; ')}
-Evidence already compiled from the bibliographic data (use these facts as given):
-${OUTL.map(([k,t])=>t+'\n'+auto[k]).join('\n')}`}
+function dcPrompt(){return fullPrompt('dc',dcData())}
 async function runDcAI(){if(!aiReady()){openAI();return}if(busy)return;busy=true;xCtl=new AbortController();rDc();
  try{const j=await llm(dcPrompt(),xCtl.signal);const d=S.dc;let n=0;for(const[k]of OUTL)if(j?.[k]){d.out[k]=CLIP(j[k],4000).replace(/\\n/g,'\n');n++}
   if(j?.problem&&!d.prob.trim())d.prob=String(j.problem).slice(0,6000);else if(j?.problem)d.probAI=String(j.problem).slice(0,6000);if(j?.logic)d.logic=String(j.logic).slice(0,3000);toast(`AI đã viết ${n}/6 phần đề cương`)}
@@ -1343,14 +1446,9 @@ function mev(rid,k){const e=S.mt.ev?.[rid]?.[k];if(!e||!String(S.mt.cells[rid]?.
 function mtFromFT(){let n=0;for(const r of mtRecs()){const it=ftFor(r);if(!it)continue;const fl=fieldsList();const cell=S.mt.cells[r.id]=S.mt.cells[r.id]||{};const acc={};
   const evs={};fl.forEach((f,i)=>{const k=FT2M[f];if(!k)return;const v=getF(it,i);if(v.st=='co'&&v.text){acc[k]=(acc[k]?acc[k]+'; ':'')+v.text;if(v.ev[0]&&!evs[k])evs[k]={quote:v.ev[0].quote,loc:v.ev[0].loc||'',m:v.ev[0].m||''}}});S.mt.ev=S.mt.ev||{};const ev=S.mt.ev[r.id]=S.mt.ev[r.id]||{};for(const[k,v]of Object.entries(acc))if(!cell[k]){cell[k]=v;n++;if(evs[k])ev[k]=evs[k]}}
  persist();rMt();toast(n?`Đã điền ${n} ô từ phiếu toàn văn`:'Chưa có phiếu toàn văn nào khớp với các bài đã chọn')}
-async function mtAI(){if(!aiReady()){openAI();return}if(busy)return;const R=mtRecs().filter(r=>r.ab);if(!R.length){toast('Hãy chọn bài (có tóm tắt) trước');return}busy=true;xCtl=new AbortController();rMt();
- try{const d=S.dc;const p=`You are filling a literature review matrix for a Vietnamese PhD student. For each paper, using ONLY its title and abstract, fill these columns in Vietnamese (keep construct and theory names in English), at most 35 words each, "" when the abstract does not say:
-muc = objective or research question; th = underpinning theory; bc = context and sample; pp = method; iv = independent variables; dv = dependent variables; mm = mediators or moderators; kq = main findings with direction; hc = limitations or gaps stated or evident; lh = how this paper relates to the student's topic "${d.ti||'(not given)'}" with constructs ${dcCons().map(c=>c.n).join(', ')||'(not given)'}.
-For every non-empty column except lh, also give in "ev" the exact sentence or phrase copied word for word from the title or abstract that supports it (no paraphrase, no translation).
-Return only JSON: {"rows":[{"id":"","muc":"","th":"","bc":"","pp":"","iv":"","dv":"","mm":"","kq":"","hc":"","lh":"","ev":{"muc":"","th":"","bc":"","pp":"","iv":"","dv":"","mm":"","kq":"","hc":""}}]}
-
-`+R.map(r=>`[${r.id}] ${r.ti} (${r.py})\nAbstract: ${r.ab.slice(0,3500)}`).join('\n\n');
-  const j=await llm(p,xCtl.signal);let n=0;for(const x of (Array.isArray(j?.rows)?j.rows:[])){const id=String(x?.id||'');if(!R.some(r=>r.id==id))continue;const cell=S.mt.cells[id]=S.mt.cells[id]||{};const P=pagesOf('[p.0] '+(R.find(r=>r.id==id).ti)+'. '+R.find(r=>r.id==id).ab);S.mt.ev=S.mt.ev||{};const ev=S.mt.ev[id]=S.mt.ev[id]||{};for(const[k]of MCOLS)if(x[k]&&!String(cell[k]||'').trim()){cell[k]=CLIP(x[k],600);n++;const qt=x.ev&&x.ev[k];if(qt){const L=locate(P,qt);ev[k]={quote:CLIP(qt,600),loc:'Tóm tắt',m:L.m}}}}
+async function mtAI(){if(!aiReady()){openAI();return}if(busy)return;const R=mtRecs().filter(r=>r.ab||ftFor(r));if(!R.length){toast('Hãy chọn bài (có tóm tắt hoặc toàn văn) trước');return}busy=true;xCtl=new AbortController();rMt();
+ try{const p=fullPrompt('mt',mtData(R));
+  const j=await llm(p,xCtl.signal);let n=0;for(const x of (Array.isArray(j?.rows)?j.rows:[])){const id=String(x?.id||'');if(!R.some(r=>r.id==id))continue;const cell=S.mt.cells[id]=S.mt.cells[id]||{};const rr=R.find(r=>r.id==id),P=pagesOf(mtSrcText(rr));S.mt.ev=S.mt.ev||{};const ev=S.mt.ev[id]=S.mt.ev[id]||{};for(const[k]of MCOLS)if(x[k]&&!String(cell[k]||'').trim()){cell[k]=CLIP(x[k],600);n++;const qt=x.ev&&x.ev[k];if(qt){const L=locate(P,qt);ev[k]={quote:CLIP(qt,600),loc:L.page?'Trang '+L.page:(ftFor(rr)?'Toàn văn':'Tóm tắt'),m:L.m}}}}
   toast(`AI đã điền ${n} ô (ô bạn đã viết được giữ nguyên)`)}catch(e){if(e?.code!='cancelled')toast(aiErr(e))}busy=false;xCtl=null;persist();rMt()}
 async function mtUpload(files,rid){if(busy){toast('Đợi AI chạy xong rồi tải tiếp');return}toast(`Đang đọc ${files.length} tệp…`);await addFT(files,rid);rMt();
  if(!aiReady()){openAI();toast('Đã nạp PDF. Chọn nguồn AI rồi bấm “Điền phiếu” ở thẻ Toàn văn hoặc tải lại');return}
@@ -1360,12 +1458,7 @@ async function mtUpload(files,rid){if(busy){toast('Đợi AI chạy xong rồi t
 function mtSrcText(r){const it=ftFor(r);const t=it&&FTX.get(it.id);return t||`[p.0] ${r.ti}. ${r.ab||''}`}
 async function defAI(){if(!aiReady()){openAI();return}if(busy)return;const R=mtRecs();if(!R.length){toast('Hãy chọn bài ở bước 1 trước');return}
  const need=(S.mt.defs||[]).filter(x=>x.c&&!x.d).map(x=>x.c);const cs=need.length?need:dcCons().map(c=>c.n);if(!cs.length){toast('Hãy thêm khái niệm cần định nghĩa');return}busy=true;xCtl=new AbortController();rMt();
- try{const per=Math.floor(PROV[curProv()].max*.9/R.length);const p=`For each concept below, find how the given papers DEFINE it. Use only the texts provided. Return only JSON: {"defs":[{"concept":"","paper_id":"","definition":"","quote":"","location":""}]}
-- definition: the paper's definition restated in Vietnamese (keep English terms in brackets), at most 50 words.
-- quote: the defining sentence copied VERBATIM from that paper's text (same words, same order, at most 60 words). location: page from the nearest [p.N] marker, e.g. "Page 3". If no paper defines a concept, omit it; do not invent.
-Concepts: ${cs.join('; ')}
-
-`+R.map(r=>`=== Paper [${r.id}] ${r.ti} (${r.py}) ===\n${mtSrcText(r).slice(0,per)}`).join('\n\n');
+ try{const per=Math.floor(PROV[curProv()].max*.9/R.length);const p=fullPrompt('def',defData());
   const j=await llm(p,xCtl.signal);let n=0;const defs=S.mt.defs=S.mt.defs||[];
   for(const x of (Array.isArray(j?.defs)?j.defs:[])){const r=R.find(y=>y.id==String(x?.paper_id));if(!r||!x?.definition)continue;const e={c:CLIP(x.concept,120),d:CLIP(x.definition,800),src:C.cite(r),rid:r.id,pg:CLIP(x.location,40),quote:CLIP(x.quote,1200),m:''};const v={quote:e.quote,loc:e.pg};verifyEv(v,pagesOf(mtSrcText(r)));e.m=v.m;if(v.pg)e.pg='tr. '+v.pg;
    const slot=defs.find(y=>C.normT(y.c)==C.normT(e.c)&&!y.d);if(slot)Object.assign(slot,e);else defs.push(e);n++}
@@ -1383,15 +1476,7 @@ const titleOf=s=>String(s||'').trim();
 function apaList(){const R=mtRecs();const extra=(S.mt.defs||[]).map(d=>d.rid).filter(id=>id&&!S.mt.ids.includes(id)).map(id=>D.recs.find(r=>r.id==id)).filter(Boolean);
  return[...R,...extra].sort((a,b)=>C.apa(a).localeCompare(C.apa(b),'en'))}
 async function slidesAI(){if(!aiReady()){openAI();return}if(busy)return;const R=mtRecs();if(!R.length){toast('Hãy chọn bài trước');return}busy=true;xCtl=new AbortController();rMt();
- try{const cells=S.mt.cells||{};const f=mtFind();const p=`Prepare a 7–9 slide class presentation outline in Vietnamese for a PhD literature-review exercise. Emphasise the findings of the review and the issues that still need clarification. Use only the material below; do not invent studies or numbers.
-Return only JSON: {"slides":[{"title":"","bullets":["",""],"note":""}]} (3–5 bullets per slide, each at most 20 words; note = what to say, at most 40 words).
-Topic: ${S.dc.ti||'(not given)'}
-Model: ${(S.dc.hyp||[]).map(h=>`${h.id} ${h.from}->${h.to}`).join('; ')}
-Review matrix:
-${R.map(r=>`${C.cite(r)} ${r.ti}: `+MCOLS.map(([k,l])=>cells[r.id]?.[k]?`${l}: ${cells[r.id][k]}`:'').filter(Boolean).join(' | ')).join('\n')}
-Concept definitions: ${(S.mt.defs||[]).filter(d=>d.d).map(d=>`${d.c}: ${d.d} ${d.src}`).join(' | ')}
-Findings: ${S.mt.find||f.find}
-Open issues: ${S.mt.issues||f.issues}`;
+ try{const cells=S.mt.cells||{};const f=mtFind();const p=fullPrompt('slides',slidesData());
   const j=await llm(p,xCtl.signal);S.mt.slides=(Array.isArray(j?.slides)?j.slides:[]).slice(0,12).map(s=>({title:CLIP(s?.title,140),bullets:(Array.isArray(s?.bullets)?s.bullets:[]).slice(0,6).map(b=>CLIP(b,200)),note:CLIP(s?.note,400)}));toast(`Đã tạo ${S.mt.slides.length} slide`)}
  catch(e){if(e?.code!='cancelled')toast(aiErr(e))}busy=false;xCtl=null;persist();rMt()}
 function rMt(){if(view!='ma-tran')return;const M=S.mt;const y0=+M.y0||2022,y1=+M.y1||2026;const q=C.normT(M.q||'');const R=mtRecs();const cells=M.cells||{};
@@ -1430,6 +1515,10 @@ function mtDocBody(){const M=S.mt,R=mtRecs(),cells=M.cells||{};const refs=apaLis
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,id=t.dataset.id;
  if(a=='pick'){const inp=document.getElementById(id);if(inp)inp.click();else toast('Mở đúng thẻ để dùng nút này');return}
+ if(a=='pk-run'){const f=RUNK()[id];f?f():askAI(id);return}
+ if(a=='pk-copy'){let d='';try{d=PI[id].data()}catch{d=''}copyText(fullPrompt(id,d),'Đã chép prompt kèm dữ liệu: dán vào Gemini, ChatGPT hoặc Claude');return}
+ if(a=='pk-reset'){delete S.prompts[id];persist();rGuide();return}
+ if(a=='pk-ans-copy'){copyText(S.ans?.[id]?.text||'','Đã chép câu trả lời');return}
  if(a=='guide'){S.hideGuide=S.hideGuide||[];const i=S.hideGuide.indexOf(id);i<0?S.hideGuide.push(id):S.hideGuide.splice(i,1);persist();rGuide();return}
  if(a=='rmf'){const bak=structuredClone(S);S.raw=S.raw.filter(r=>r.fid!=id);S.files=S.files.filter(f=>f.id!=id);update();toast('Đã bỏ tệp',()=>{S=bak;update()})}
  else if(a=='demo'){loadDemo();compute();demoPick();update();toast('Đã nạp dữ liệu mẫu')}
@@ -1465,6 +1554,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]
  else if(a=='copy-prisma'){try{await navigator.clipboard.writeText(prismaText());toast('Đã chép mô tả PRISMA')}catch{toast(prismaText())}}});
 document.addEventListener('change',async e=>{const t=e.target,id=t.id;
  if(id=='fin'||id=='fin2'||id=='fbs'){const fs=[...t.files];t.value='';await addFiles(fs)}
+ else if(id=='fpaper'){const fs=[...t.files];t.value='';if(fs.length){if(view!='toan-van')location.hash='toan-van';toast(`Đang đọc ${fs.length} bài báo, xem ở thẻ Toàn văn AI`);await addFT(fs);render()}}
  else if(id=='fft'){addFT([...t.files]);t.value=''}
  else if(id=='fproj'){const f=t.files[0];t.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.raw))throw 0;openProject(j,f.name)}catch{toast('Tệp dự án không hợp lệ')}}
  else if(id=='fblack'){const f=t.files[0];t.value='';if(!f)return;let names=[];
@@ -1555,6 +1645,7 @@ async function buildDeck(){const P=await loadPptx();const px=new P();px.layout='
    bul(s6,['Dòng chủ đề nối tiếp mạnh nhất:',...strong],{y:5.3,h:1.6,fs:12})}
   const txt=S.bibTxt||bibDraft();const own=(txt.split(/\n6\.\s/)[1]||'').split(/\nTài liệu dẫn/)[0].split('\n').slice(1).join(' ').trim();
   const s7=slide('Diễn giải kết quả trắc lượng','Phần 1');bul(s7,[`Xu hướng: ${tr((txt.split(/\n3\.\s[^\n]*\n/)[1]||'').split('\n')[0],330)}`,`Cụm chủ đề: ${tr(B.cl.slice(0,4).map(c=>`${QL[c.q][0].toLowerCase()} {${c.words.slice(0,3).join(', ')}} ${cites(clusterPapers(c),1)}`).join('; '),360)}`,`Tiến hoá: ${tr((txt.split(/\n5\.\s[^\n]*\n/)[1]||'').split('\n').join(' '),380)}`,own&&!/^\[/.test(own)?`Nhận định: ${tr(own,300)}`:'Nhận định của người viết: [bổ sung]'])}
+  if((S.bsr||[]).length){const s8=slide('Đối chiếu với Biblioshiny / VOSviewer','Phần 1');bul(s8,S.bsr.slice(0,6).map(t=>tr(bsrText(t),260)),{fs:12})}
  /* Part 2 */
  if(o){sect('Phần 2. Lược khảo bài báo thực nghiệm',tr(`${o.authors} (${o.year}). ${o.title}. ${o.journal}`,220));
   const thUsed=t=>o.hyp.filter(h=>t.name&&C.normT(h.th).includes(C.normT(t.name))).map(h=>h.id);
@@ -1594,7 +1685,7 @@ async function expPptx(){if(busy){toast('Đợi AI chạy xong rồi xuất');re
 
 /* ---------- events for the assignment views ---------- */
 async function bibAI(){if(!aiReady()){openAI();return}if(busy)return;const draft=$('#bibTxt')?.value||bibDraft();busy=true;xCtl=new AbortController();rOver();
- try{const j=await llm(`Rewrite the following draft of the bibliometric review section of a PhD literature review into clear, formal academic Vietnamese. Keep the six numbered headings on their own lines. Keep the labels "Phát hiện.", "Bằng chứng.", "Ý nghĩa." at the start of their paragraphs. Keep EVERY number, year, name, journal, keyword and every parenthetical citation such as (Nguyen & Tran, 2023) exactly as given, and keep the reference list at the end unchanged. Do not add facts, studies, citations or interpretations that are not in the draft, and keep any text in square brackets unchanged. Return only JSON: {"text":""}.\n\n${draft}`,xCtl.signal);
+ try{const j=await llm(fullPrompt('bib',`DRAFT:\n${draft}\n\n${ctxAll(Math.floor(PROV[curProv()].max*.5))}`),xCtl.signal);
   if(j?.text){S.bibTxt=String(j.text).replace(/\\n/g,'\n');toast('AI đã viết lại bản nháp; hãy soát lại số liệu')}}catch(e){if(e?.code!='cancelled')toast(aiErr(e))}
  busy=false;xCtl=null;persist();rOver()}
 const OPEN=new Map;
@@ -1606,7 +1697,8 @@ let tDraw;function bHook(p,commit,t){
  else if(p.startsWith('lk.out.')){if(commit&&/\.ev\.\d+\.quote$/.test(p)){const e=getP(p.replace(/\.quote$/,''));if(e){verifyEv(e,LKX.t?pagesOf(LKX.t):null);if(!LKX.t)e.m='';badge(t,e.m,e.pg);const loc=t.closest('.ev')?.querySelector('input[data-b$=".loc"]');if(loc)loc.value=e.loc||''}}
   clearTimeout(tDraw);tDraw=setTimeout(()=>{if(/\.hyp\./.test(p))putModel('lkModel',modelSpec(S.lk.out.hyp),'lk');const d=$('#lkDraft');if(d)d.textContent=lkText()},300)}
  else if(commit&&/^mt\.defs\.\d+\.quote$/.test(p)){const x=getP(p.replace(/\.quote$/,''));const r=x&&(D.recs.find(y=>y.id==x.rid)||mtRecs().find(y=>C.cite(y)==x.src));if(x){if(r){const v={quote:x.quote,loc:''};verifyEv(v,pagesOf(mtSrcText(r)));x.m=v.m}else x.m='';badge(t,x.m);persist()}}}
-document.addEventListener('input',e=>{const t=e.target;if(t.id=='bibTxt'){S.bibTxt=t.value;persist();return}if(t.id=='mtq'){S.mt.q=t.value;clearTimeout(tDraw);tDraw=setTimeout(()=>{const pos=t.selectionStart;rMt();const n=$('#mtq');if(n){n.focus();n.setSelectionRange(pos,pos)}},250);return}
+document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset?.pk&&e.key=='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();const k=t.dataset.pk;const f=RUNK()[k];f?f():askAI(k)}});
+addEventListener('input',e=>{const t=e.target;if(t.dataset?.pk){const k=t.dataset.pk;S.prompts=S.prompts||{};if(t.value.trim()==PI[k].t.trim())delete S.prompts[k];else S.prompts[k]=t.value;persist();return}if(t.id=='bibTxt'){S.bibTxt=t.value;persist();return}if(t.id=='mtq'){S.mt.q=t.value;clearTimeout(tDraw);tDraw=setTimeout(()=>{const pos=t.selectionStart;rMt();const n=$('#mtq');if(n){n.focus();n.setSelectionRange(pos,pos)}},250);return}
  const p=t.dataset?.b;if(p==null||t.type=='checkbox')return;setP(p,t.value);persist();bHook(p,false,t)});
 document.addEventListener('change',e=>{const t=e.target;if(t.id=='flk'){lkFile(t.files[0]);t.value='';return}
  if(t.id=='fmt1'||t.id=='fmtN'){const fs=[...t.files];t.value='';if(fs.length)mtUpload(fs,t.id=='fmt1'?mtUpRid:null);return}
