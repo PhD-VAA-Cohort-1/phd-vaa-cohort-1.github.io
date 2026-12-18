@@ -28,7 +28,7 @@
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ff);overflow-x:clip}
 h1,h2,h3{font-family:var(--fh);font-weight:600;line-height:1.1;margin:0}
-h1{font-size:clamp(22px,2.6vw,28px)}h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:6px}h3{font-size:17px;margin-bottom:8px}
+h1{font-size:clamp(22px,2.6vw,28px)}h2{font-size:clamp(20px,2.4vw,26px);margin-bottom:6px}h3,.h3x{font-size:17px;margin-bottom:8px}
 p{margin:6px 0 12px}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
 header{background:var(--band);color:var(--bandink)}
@@ -44,10 +44,14 @@ header{background:var(--band);color:var(--bandink)}
 .stage span{color:var(--bandink);font-size:15px}
 .stage small{display:block;color:#FFC98A;font-size:13px;margin-top:2px}
 @media(max-width:640px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{border-radius:0!important}}
-nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-nav.tabs a{flex:none;color:var(--bandmute);text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:14px;counter-reset:tb}
+nav.tabs a{flex:0 1 auto;display:inline-flex;align-items:center;gap:6px;color:var(--bandmute);text-decoration:none;padding:9px 14px;border-radius:999px;font-weight:600;min-height:44px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);counter-increment:tb;white-space:nowrap}
+nav.tabs a::before{content:counter(tb);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:12px;font-weight:700;flex:none}
+nav.tabs a[aria-current]::before{background:var(--accf);color:#fff}
+nav.tabs a:focus-visible{outline:3px solid #FFC98A;outline-offset:2px}
+@media(max-width:640px){nav.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}nav.tabs a{white-space:normal;padding:8px 10px;font-size:14px;line-height:1.25;border-radius:12px}}
 nav.tabs a:hover{color:#fff}
-nav.tabs a[aria-current]{background:var(--bg);color:var(--ink)}
+nav.tabs a[aria-current]{background:var(--bg);color:var(--ink);border-color:var(--bg)}
 main{padding-block:28px 72px}
 section.v{display:none}section.v.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
@@ -59,7 +63,9 @@ section.v{display:none}section.v.on{display:block}
 .btn{font:600 15px var(--ff);min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--pri);background:var(--pri);color:var(--onpri);cursor:pointer}
 .btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.5;cursor:default}
 .btn.ghost{background:transparent;color:var(--pri)}
-.btn.acc{background:var(--accf);border-color:var(--accf);color:#fff}
+.btn.acc{background:#A8600C;border-color:#A8600C;color:#fff}.btn.acc:hover:not(:disabled){background:#8B5000;border-color:#8B5000}
+.skip{position:absolute;left:-9999px;top:0}.skip:focus{left:12px;top:12px;z-index:10000;background:#fff;color:#0b3b35;padding:10px 14px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.25);font-weight:700}
+@media (max-width:640px){input[type=checkbox],input[type=radio]{width:22px;height:22px}.btn.sm,button.link{min-height:36px}button.link{padding:8px 6px}}
 .link{background:none;border:0;color:var(--pri);font:600 14px var(--ff);cursor:pointer;padding:8px;min-height:36px}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accf);outline-offset:2px}
 input[type=text],input[type=number],input[type=search],textarea,select{font:16px var(--ff);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-height:44px}
@@ -180,6 +186,7 @@ code{font:13.5px var(--fm);background:var(--low);padding:1px 5px;border-radius:4
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<a class="skip" href="#" onclick="event.preventDefault();const m=document.querySelector('main');m.setAttribute('tabindex','-1');m.focus();m.scrollIntoView()">Bỏ qua, tới nội dung chính</a>
 <header>
   <div class="wrap">
     <div class="top">
@@ -688,7 +695,7 @@ function rMap(){const es=G.edges.filter(e=>e.kind!='mod');const topE=[...es].sor
   <div class="card"><h3>Tinh chỉnh</h3>
    <label class="chk"><input type="checkbox" id="useRule" ${S.useRule?'checked':''}>Trích theo quy tắc ngôn ngữ (tức thì)</label>
    <label class="fld">Số biến hiển thị: <b id="topNv">${S.topN}</b><input type="range" id="topN" min="8" max="60" value="${S.topN}"></label>
-   <label class="fld">Từ khoá chính<span>Chỉ đọc bài có chứa một trong các từ này, cách nhau dấu phẩy.</span><input type="text" id="core" value="${esc(S.core)}" placeholder="vd. loyalty, satisfaction"></label>
+   <label class="fld">Từ khoá chính<span>Chỉ đọc bài có chứa một trong các từ này, cách nhau dấu phẩy.</span><input type="text" id="coreTerms" value="${esc(S.core)}" placeholder="vd. loyalty, satisfaction"></label>
    <label class="fld">Gộp từ đồng nghĩa<span>Mỗi dòng: tên chuẩn = từ đồng nghĩa 1, từ đồng nghĩa 2</span><textarea id="alias">${esc(S.alias)}</textarea></label></div></aside></div>
  <div class="grid3" id="gaps"></div>
  <div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h3 style="margin:0" id="evTitle">Bảng bằng chứng</h3><button class="btn ghost" data-act="exp-xlsx">Xuất Excel</button></div><input type="search" id="qev" placeholder="Tìm biến, câu bằng chứng, tên bài" value="${esc(flt.ev)}" style="margin:12px 0 4px"><div id="evList"></div></div>`;
@@ -715,12 +722,12 @@ function drawMap(force){const svg=$('#vmap');if(!svg)return;const w=svg.clientWi
  svg.innerHTML=o}
 function rSel(){const box=$('#vsel');if(!box)return;const lab=k=>G.nodes.find(n=>n.k==k)?.label||k;
  if(sel?.t=='node'){const n=G.nodes.find(x=>x.k==sel.k);if(!n){sel=null;return rSel()}const out=G.edges.filter(e=>e.from==n.k&&e.kind!='mod'),inn=G.edges.filter(e=>e.to==n.k&&e.kind!='mod');const th=[...n.th].sort((a,b)=>b[1]-a[1]).slice(0,4);
-  box.innerHTML=`<h3>${esc(n.label)}</h3><p class="mute small">Có mặt trong ${fmt(n.n)} bài${n.med?`, là biến trung gian ${n.med} lần`:''}${n.mod?`, là biến điều tiết ${n.mod} lần`:''}.</p>
+  box.innerHTML=`<h2 class="h3x">${esc(n.label)}</h2><p class="mute small">Có mặt trong ${fmt(n.n)} bài${n.med?`, là biến trung gian ${n.med} lần`:''}${n.mod?`, là biến điều tiết ${n.mod} lần`:''}.</p>
   ${inn.length?`<p class="small"><b>Chịu tác động từ:</b> ${inn.sort((a,b)=>b.n-a.n).map(e=>esc(lab(e.from))+` (${e.n})`).join(', ')}</p>`:''}${out.length?`<p class="small"><b>Tác động đến:</b> ${out.sort((a,b)=>b.n-a.n).map(e=>esc(lab(e.to))+` (${e.n})`).join(', ')}</p>`:''}
   ${th.length?`<p class="small"><b>Lý thuyết nền:</b> ${th.map(t=>esc(t[0])).join(', ')}</p>`:''}<button class="link" data-act="unsel">Bỏ chọn</button>`}
  else if(sel?.t=='edge'){const e=G.edges.find(x=>x.key==sel.k);if(!e){sel=null;return rSel()}
-  box.innerHTML=`<h3>${esc(lab(e.from))} ${e.kind=='assoc'?'↔':'→'} ${esc(lab(e.to))}</h3><p class="mute small">${e.kind=='mod'?'Vai trò điều tiết':'Quan hệ'} trong ${fmt(e.n)} nghiên cứu.</p>${e.kind!='mod'?bars([['Dương',e.pos],['Âm',e.neg],['Không ý nghĩa',e.ns],['Chưa rõ',e.unk]].filter(x=>x[1]),e.list.length):''}<button class="link" data-act="unsel">Bỏ chọn</button>`}
- else box.innerHTML=`<h3>Chọn một biến</h3><p class="mute small">Vòng tròn là khái niệm nghiên cứu, số bên trong là số bài nhắc tới. Nền cam là biến trung gian hoặc điều tiết. Bấm để xem biến đó liên quan với những gì và các câu bằng chứng.</p>`}
+  box.innerHTML=`<h2 class="h3x">${esc(lab(e.from))} ${e.kind=='assoc'?'↔':'→'} ${esc(lab(e.to))}</h2><p class="mute small">${e.kind=='mod'?'Vai trò điều tiết':'Quan hệ'} trong ${fmt(e.n)} nghiên cứu.</p>${e.kind!='mod'?bars([['Dương',e.pos],['Âm',e.neg],['Không ý nghĩa',e.ns],['Chưa rõ',e.unk]].filter(x=>x[1]),e.list.length):''}<button class="link" data-act="unsel">Bỏ chọn</button>`}
+ else box.innerHTML=`<h2 class="h3x">Chọn một biến</h2><p class="mute small">Vòng tròn là khái niệm nghiên cứu, số bên trong là số bài nhắc tới. Nền cam là biến trung gian hoặc điều tiết. Bấm để xem biến đó liên quan với những gì và các câu bằng chứng.</p>`}
 function rGaps(){const box=$('#gaps');if(!box)return;const lab=k=>G.nodes.find(n=>n.k==k)?.label||k;const es=G.edges.filter(e=>e.kind=='dir');
  const mixed=es.filter(e=>e.pos>0&&(e.neg+e.ns)>0).sort((a,b)=>b.n-a.n).slice(0,5);
  const top=[...G.nodes].sort((a,b)=>b.n-a.n).slice(0,14);const linked=new Set(G.edges.flatMap(e=>[e.from+'|'+e.to,e.to+'|'+e.from]));const pairs=[];
@@ -1676,6 +1683,15 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-act]');i
  if(a=='pk-run'&&/^dc_(search|prob|model)$/.test(id)){const li=b.closest('.stp > li');SUGPOS[id]=li?'stp'+[...li.parentNode.children].indexOf(li):b.closest('.stprog')?'prog':b.closest('#guide')?'guide':'card';SUGUSED[id]=false;SUGFRESH=id}
  if(a=='sug-use-all')SUGUSED.dc_prob=true;if(a=='sug-model')SUGUSED.dc_model=true;if(a=='sug-q')SUGUSED.dc_search=true;if(a=='sug-x')delete SUGUSED[id]},true);
 
+/* ---------- accessibility: every field gets a spoken name, even in tables and generated rows ---------- */
+const A11L={n:'Tên khái niệm',role:'Vai trò',lvl:'Cấp độ phân tích',th:'Lý thuyết nền',def:'Định nghĩa',from:'Biến nguồn',to:'Biến đích',med:'Biến trung gian',mod:'Biến điều tiết',sign:'Chiều tác động',id:'Mã giả thuyết',arg:'Lập luận',ev:'Bằng chứng'};
+const A11I={qscr:'Tìm trong danh sách tài liệu',qev:'Tìm biến hoặc câu bằng chứng',mtq:'Tìm bài để đưa vào ma trận',bibTxt:'Bản nháp tổng quan trắc lượng',fields:'Các trường của phiếu toàn văn',coreTerms:'Biến cốt lõi cần theo dõi',alias:'Các tên gọi khác của biến'};
+function a11yFix(){document.querySelectorAll('input:not([type=hidden]):not([type=file]),textarea,select').forEach(e=>{if(e.labels?.length||e.getAttribute('aria-label')||e.getAttribute('aria-labelledby')||e.title)return;
+ let l=A11I[e.id]||'';const td=e.closest('td');if(!l&&td){const tr=td.parentElement,tb=td.closest('table'),i=[...tr.children].indexOf(td);const hr=tb?.querySelector('thead tr')||tb?.querySelector('tr');const th=hr?.children[i];const h=th&&th.tagName=='TH'?th.textContent.trim():'';const row=tr.children[0]!==td?(tr.children[0]?.textContent||'').trim().slice(0,50):'';l=[h,row?'– '+row:''].filter(Boolean).join(' ')}
+ if(!l&&e.dataset.b){const sg=e.dataset.b.split('.'),k=sg[sg.length-1],n=sg[sg.length-2];l=(A11L[k]||e.placeholder||k)+(/^\d+$/.test(n||'')?' '+(+n+1):'')}
+ l=l||e.placeholder||e.dataset.pk&&'Lời dặn cho AI'||'';if(l)e.setAttribute('aria-label',l)})}
+let tA11;new MutationObserver(()=>{clearTimeout(tA11);tA11=setTimeout(a11yFix,150)}).observe(document.body,{childList:true,subtree:true});setTimeout(a11yFix,300);
+
 function dcKwHits(){const kws=String(S.dc.kw||'').split(/[,;\n]/).map(x=>x.trim().toLowerCase()).filter(x=>x.length>1);if(!kws.length)return null;
  const hit=t=>kws.some(k=>t.toLowerCase().includes(k));const nodes=G.nodes.filter(n=>hit(n.label)||hit(n.k)).sort((a,b)=>b.n-a.n).slice(0,15);
  const papers=D.inc.filter(r=>hit([r.ti,r.ab,r.de.join(' '),r.kw.join(' ')].join(' ')));const ks=new Set(nodes.map(n=>n.k));const rel=new Map;
@@ -1915,7 +1931,7 @@ document.addEventListener('change',async e=>{const t=e.target,id=t.id;
  else if(id=='abs'){S.opt.abs=t.checked;update()}
  else if(id=='th'){S.opt.th=+t.value;update()}
  else if(id=='useRule'){S.useRule=t.checked;update()}
- else if(id=='core'||id=='alias'){S[id]=t.value;update()}
+ else if(id=='coreTerms'||id=='alias'){S[id=='coreTerms'?'core':id]=t.value;update()}
  else if(id=='aiN'){S.aiN=Math.max(10,Math.min(500,+t.value||40));persist()}
  else if(id=='fields'){S.fields=t.value;persist();rFull()}});
 document.addEventListener('input',e=>{const t=e.target,id=t.id;
