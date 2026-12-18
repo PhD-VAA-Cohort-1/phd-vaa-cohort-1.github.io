@@ -177,7 +177,7 @@ code{font:13.5px var(--fm);background:var(--low);padding:1px 5px;border-radius:4
         <span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="4" cy="5" r="2.6" fill="#fff"/><circle cx="16" cy="5" r="2.6" fill="#fff"/><circle cx="10" cy="15" r="3.2" fill="#fff"/><path d="M4 5L10 15M16 5L10 15M4 5H16" stroke="#fff" stroke-width="1.6"/></svg></span>
         <div><h1>NCS VAA k1</h1><p>Xưởng tổng quan tài liệu: trắc lượng kiểu Biblioshiny, lược khảo lý thuyết, mô hình nghiên cứu, ma trận tài liệu và PRISMA</p></div>
       </div>
-      <div class="topr"><button class="aibtn" data-act="ai-set" id="aiPill">Nguồn AI: chưa chọn</button><span class="save" id="saveState">Dữ liệu chỉ nằm trong trình duyệt này</span></div>
+      <div class="topr"><button class="aibtn" data-act="exp-xlsx" title="Tất cả kết quả trong một tệp Excel">Xuất Excel</button><button class="aibtn" data-act="exp-pptx" title="Bài trình bày tổng hợp cả bốn phần">Xuất PowerPoint</button><button class="aibtn" data-act="ai-set" id="aiPill">Nguồn AI: chưa chọn</button><span class="save" id="saveState">Dữ liệu chỉ nằm trong trình duyệt này</span></div>
     </div>
     <div class="pipe" id="pipe"></div>
     <nav class="tabs" aria-label="Các bước">
@@ -738,8 +738,8 @@ function loadPdf(){const add=src=>new Promise((ok,no)=>{const s=document.createE
  return pdfP||(pdfP=(async()=>{const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await add(base+'pdf.min.js');await add(base+'pdf.worker.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';return window.pdfjsLib})())}
 async function pdfText(file){const lib=await loadPdf();const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;let t='';
  for(let p=1;p<=doc.numPages;p++){const c=await(await doc.getPage(p)).getTextContent();t+=`\n[p.${p}] `+c.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join('')}return t}
-async function addFT(files){for(const f of files){const id=C.hash(f.name+f.size+Date.now());const it={id,name:f.name,st:'đang đọc tệp',chars:0,out:null,err:''};S.ft.push(it);rFull();
-  try{const t=/\.pdf$/i.test(f.name)?await pdfText(f):await f.text();if(t.replace(/\s|\[p\.\d+\]/g,'').length<200)throw new Error('Không lấy được chữ (có thể là bản quét)');FTX.set(id,t);it.chars=t.length;it.st='chờ'}catch(e){it.st='lỗi';it.err=e?.message||'Không đọc được tệp'}rFull()}persist()}
+async function addFT(files,rid){for(const f of files){const id=C.hash(f.name+f.size+Date.now()+Math.random());const it={id,name:f.name,st:'đang đọc tệp',chars:0,out:null,err:'',rid:rid||''};S.ft.push(it);rFull();
+  try{const t=/\.pdf$/i.test(f.name)?await pdfText(f):await f.text();if(t.replace(/\s|\[p\.\d+\]/g,'').length<200)throw new Error('Không lấy được chữ (có thể là bản quét)');FTX.set(id,t);it.chars=t.length;it.st='chờ'}catch(e){it.st='lỗi';it.err=e?.message||'Không đọc được tệp'}rFull()}persist();if(ftAuto){ftAuto=false;runFT()}}
 const ST={co:'Có thông tin',kn:'Không nêu',ka:'Không áp dụng'};
 const fieldsList=()=>S.fields.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
 let ftSel=null;const ftOpen=new Set;
@@ -775,12 +775,12 @@ ${RULES}
 
 Paper text (page markers look like [p.3]):
 ${t.slice(0,PROV[curProv()].max)}`}
-async function runFT(){if(!aiReady()){openAI();return}if(busy)return;const todo=S.ft.filter(x=>(x.st=='chờ'||x.st=='lỗi')&&FTX.has(x.id));if(!todo.length){toast('Không có tệp nào đang chờ. Tệp mở lại sau khi tải lại trang cần được nạp lại.');return}
+async function runFT(){if(!aiReady()){openAI();return}if(busy)return;const todo=S.ft.filter(x=>(x.st=='chờ'||x.st=='lỗi')&&FTX.has(x.id));if(!todo.length){ftAuto=true;$('#fft')?.click();return}
  busy=true;ftCtl=new AbortController();
  for(const it of todo){it.st='đang phân tích';it.err='';rFull();
   try{const txt=FTX.get(it.id);const j=await llm(ftPrompt(txt),ftCtl.signal);const P=pagesOf(txt);const fl=fieldsList();const src=j?.fields&&typeof j.fields=='object'?j.fields:{};const keys=Object.keys(src);
    const out={title:CLIP(j?.title,300),authors:CLIP(j?.authors,300),year:CLIP(j?.year,10),fields:{},ok:false};
-   fl.forEach((f,i)=>{const k=keys.find(k=>C.normT(k)==C.normT(f))??keys[i];const v=normField(k!=null?src[k]:null);v.ev.forEach(e=>verifyEv(e,P));out.fields[f]=v});
+   fl.forEach((f,i)=>{const k=keys.find(k=>C.normT(k)==C.normT(f))??(keys.length==fl.length&&!fl.some(x=>keys.some(k=>C.normT(k)==C.normT(x)))?keys[i]:null);const v=normField(k!=null?src[k]:null);v.ev.forEach(e=>verifyEv(e,P));out.fields[f]=v});
    it.out=out;const rid='ft:'+it.id;S.rels=S.rels.filter(r=>r.rid!==rid).concat((Array.isArray(j?.relations)?j.relations:[]).flatMap(x=>aiRel(x,rid,'fulltext')));it.st='xong';if(!ftSel)ftSel=it.id}
   catch(e){const c=e?.code;if(c=='cancelled'){it.st='chờ';break}it.st='lỗi';it.err=aiErr(e);
    if(SAMPLE_OFF.includes(c)&&curProv()=='claude-page'){SM=null;aiPill();break}if(['rate_limited','auth','network','no_key','no_ai'].includes(c))break}
@@ -794,7 +794,7 @@ function rFull(){if(view!='toan-van')return;const done=S.ft.filter(x=>x.out);if(
   <label class="drop" id="drop2"><input type="file" id="fft" multiple accept=".pdf,.txt,.md"><b>Kéo thả bài báo vào đây</b><span>PDF có lớp chữ hoặc .txt; nhiều tệp một lúc</span></label>
   <p class="small">Đang dùng: <b>${esc(PROV[curProv()].name)}</b>${curProv()!='claude-page'?' · '+esc(curModel(curProv())):''} <button class="link" data-act="ai-set">Đổi nguồn AI</button>${aiReady()?'':' · <span class="pill wait">chưa sẵn sàng</span>'}</p>
   <div class="scroll"><table class="t"><thead><tr><th>Tệp</th><th>Trạng thái</th><th></th></tr></thead><tbody>${S.ft.map(x=>`<tr><td>${esc(x.name)}<div class="small mute">${x.chars?fmt(x.chars)+' ký tự':''}${x.err?' · '+esc(x.err):''}${!FTX.has(x.id)&&x.st!='xong'?' · cần nạp lại tệp':''}</div></td><td>${pill(x.st)}</td><td class="r"><button class="link" data-act="rmft" data-id="${esc(x.id)}">Bỏ</button></td></tr>`).join('')||'<tr><td colspan="3" class="mute">Chưa có bài nào.</td></tr>'}</tbody></table></div>
-  <div class="row" style="margin-top:12px"><button class="btn acc" data-act="ft" ${busy?'disabled':''}>Điền phiếu bằng AI</button><button class="btn ghost" data-act="stop" ${busy?'':'hidden'}>Dừng</button></div></div>
+  <div class="row" style="margin-top:12px"><button class="btn acc" data-act="ft" ${busy?'disabled':''}>${S.ft.some(x=>(x.st=='chờ'||x.st=='lỗi')&&FTX.has(x.id))?'Điền phiếu bằng AI':'Tải bài báo lên và điền phiếu'}</button><button class="btn ghost" data-act="stop" ${busy?'':'hidden'}>Dừng</button></div></div>
  <div class="card"><h3>Các trường của phiếu</h3><p class="small mute">Mỗi dòng một trường. Sửa theo khung nghiên cứu của bạn, ví dụ thêm “Thang đo” hay “Quốc gia”.</p><textarea id="fields" style="min-height:300px">${esc(S.fields)}</textarea></div></div>
  <div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${fmt(done.length)} phiếu đã điền</h3><button class="btn ghost" data-act="exp-xlsx">Xuất Excel</button></div>
   <div class="scroll"><table class="t stack"><thead><tr><th>Bài</th><th>Trường có thông tin</th><th>Dẫn chứng</th><th>Phiếu</th><th></th></tr></thead><tbody>${done.map(x=>{const s=evStats(x);return `<tr class="${x.id==ftSel?'sel':''}"><td><b>${esc(x.out.title||x.name)}</b><div class="small mute">${esc(x.out.authors)} ${esc(x.out.year)}</div></td><td class="num">${s.co}/${s.all}</td><td class="small">${s.n} trích dẫn · <span class="pill in">${s.ok} khớp</span>${s.bad?` <span class="pill out">${s.bad} không tìm thấy</span>`:''}</td><td>${x.out.ok?'<span class="pill in">Đã xác nhận</span>':'<span class="pill wait">Chờ kiểm tra</span>'}</td><td class="r"><button class="btn ghost" data-act="ft-open" data-id="${esc(x.id)}">${x.id==ftSel?'Đang mở':'Mở phiếu'}</button></td></tr>`}).join('')||'<tr><td colspan="5" class="mute">Phiếu sẽ hiện ở đây sau khi AI đọc xong.</td></tr>'}</tbody></table></div></div>
@@ -828,11 +828,25 @@ function rPrisma(){const p=prismaData();
   <button data-act="exp-csv"><b>Scopus .csv</b>Định dạng cột của Scopus, dùng cho VOSviewer hoặc Excel</button>
   <button data-act="exp-ris"><b>RIS</b>Nhập vào Zotero, EndNote, Mendeley</button>
   <button data-act="exp-xlsx"><b>Excel tổng hợp</b>Bản ghi, lý do loại, bản trùng, quan hệ biến, phiếu toàn văn, cụm và xu hướng chủ đề, lược khảo, ma trận, APA 7, PRISMA</button>
+  <button data-act="exp-pptx"><b>PowerPoint tổng hợp</b>Bài trình bày: trắc lượng, lược khảo bài báo, mô hình và đề cương, ma trận, định nghĩa, APA 7</button>
   <button data-act="exp-json"><b>Tệp dự án .json</b>Sao lưu toàn bộ để mở lại trên máy khác</button></div></div></div>`}
 function prismaText(){const p=prismaData();return `Tìm kiếm trên ${p.bySrc.map(s=>`${s.l} (n = ${s.n})`).join(' và ')} thu được ${p.id} bản ghi. Sau khi loại ${p.dup} bản ghi trùng, ${p.scr} bản ghi được sàng lọc; ${p.exc} bản ghi bị loại (${p.why.map(w=>`${w.l.toLowerCase()}: ${w.n}`).join('; ')}). ${p.ft?`${p.ft} bài toàn văn được trích phiếu. `:''}Còn lại ${p.inc} nghiên cứu được đưa vào tổng quan.`}
 function relRows(){return REL.map(r=>{const s=srcOf(r.rid);return{'Biến nguồn':r.x,'Biến đích':r.y,'Trung gian':r.me||'','Điều tiết':r.mo||'','Loại':TYP[r.t]||r.t,'Kết quả':SIGN[r.s]||'','Lý thuyết':r.th||'','Bài':s.ti,'Năm':s.py,'Bằng chứng':r.ev,'Cách trích':BY[r.by]||r.by}})}
 const recRow=r=>({'Tiêu đề':r.ti,'Tác giả':r.au.join('; '),'Năm':r.py||'','Nguồn công bố':r.so,'DOI':r.doi,'Trích dẫn':r.tc||0,'Loại tài liệu':r.dt,'Ngôn ngữ':r.la,'Từ khoá tác giả':r.de.join('; '),'Tóm tắt':r.ab,'Cơ sở dữ liệu':r.src.join(', ')});
-async function expXlsx(){if(!window.XLSX){toast('Thư viện Excel đang tải, thử lại sau vài giây');return}const X=window.XLSX,wb=X.utils.book_new();const add=(n,rows)=>X.utils.book_append_sheet(wb,X.utils.json_to_sheet(rows.length?rows:[{'':'Không có dữ liệu'}]),n);
+function asgRows(){const o=S.lk.out,d=S.dc,M=S.mt,R=mtRecs(),B=bibData(),cons=dcCons(),hyp=d.hyp||[];const Y=v=>v?'Đã có':'Còn thiếu';
+ const cells=M.cells||{};const filled=R.length?R.reduce((a,r)=>a+MCOLS.filter(([k])=>String(cells[r.id]?.[k]||'').trim()).length,0)/(R.length*MCOLS.length):0;
+ return[['1. Tổng quan bằng Biblioshiny','Nguồn dữ liệu và cách tìm kiếm',Y(S.search?.q&&(S.search?.db||S.files.length)),'Bản nháp trắc lượng'],['','Lựa chọn tài liệu (PRISMA)',Y(D.inc.length),'PRISMA, Giữ lại, Bị loại'],['','Xu hướng công bố',Y(D.inc.length),'Công bố theo năm'],['','Các cụm chủ đề nổi bật',Y(B.cl.length),'Cụm chủ đề'],['','Thay đổi của chủ đề theo thời gian',Y(B.tt.length||B.ev.periods.length>1),'Xu hướng chủ đề, Tiến hoá chủ đề'],['','Diễn giải kết quả',Y(S.bibTxt||D.inc.length),'Bản nháp trắc lượng'],
+ ['2. Lược khảo một bài báo thực nghiệm','Nguồn gốc lý thuyết (tác giả, công trình nền tảng)',Y(o&&o.th.length&&o.th.every(t=>t.auth&&t.work)),'Lược khảo - lý thuyết'],['','Khái niệm, luận điểm cốt lõi, quá trình phát triển',Y(o&&o.th.length&&o.th.every(t=>t.concepts&&t.props&&t.dev)),'Lược khảo - lý thuyết'],['','Lập luận từ lý thuyết đến từng giả thuyết',Y(o&&o.hyp.length&&o.hyp.every(h=>h.arg&&h.th)),'Lược khảo - giả thuyết'],['','Giả thuyết trong mô hình; vai trò từng lý thuyết',Y(o&&o.hyp.length&&o.th.every(t=>t.inpaper)),'Lược khảo - giả thuyết'],
+ ['3. Bài tập 1','01 trang vấn đề và câu hỏi nghiên cứu',Y(words([d.prob,d.obj,d.ctx,d.rq].join(' '))>=250&&lines(d.rq).length),'BT1 - vấn đề, đề cương'],['','01 sơ đồ mô hình, cấp độ phân tích, logic lý thuyết',Y(cons.some(c=>c.role=='DV')&&hyp.length&&String(d.logic||'').length>80),'BT1 - mô hình (sơ đồ: xuất Word hoặc PowerPoint)'],['','Đề cương tổng quan 6 phần',`${OUTL.filter(([k])=>String(d.out[k]||'').trim().length>40).length}/6 phần`,'BT1 - vấn đề, đề cương'],
+ ['4. Bài tập 2','6–8 bài có phản biện, 2022–2026',R.length>=6&&R.length<=8&&R.every(r=>r.py>=2022&&r.py<=2026)?'Đã có':`Đang chọn ${R.length} bài`,'BT2 - ma trận'],['','Ma trận tổng quan tài liệu',`${Math.round(filled*100)}% ô đã điền`,'BT2 - ma trận'],['','Định nghĩa khái niệm',Y((M.defs||[]).some(x=>x.d)),'BT2 - định nghĩa'],['','Danh mục tài liệu tham khảo APA 7',Y(apaList().length),'BT2 - APA 7'],['','Phát hiện chính và vấn đề cần làm rõ',Y(M.find&&M.issues),'BT2 - trình bày']]
+ .map(([a,b,c,e])=>({'Phần':a,'Yêu cầu của đề bài':b,'Tình trạng':c,'Xem ở trang tính':e}))}
+async function expXlsx(){if(!window.XLSX){toast('Thư viện Excel đang tải, thử lại sau vài giây');return}const X=window.XLSX,wb=X.utils.book_new();
+ const add=(n,rows)=>{rows=rows.length?rows:[{'':'Không có dữ liệu'}];const ws=X.utils.json_to_sheet(rows);const ks=Object.keys(rows[0]);ws['!cols']=ks.map(k=>({wch:Math.max(8,Math.min(70,Math.max(k.length,...rows.slice(0,200).map(r=>Math.min(70,...String(r[k]??'').split('\n').map(l=>l.length)))))+2)}));X.utils.book_append_sheet(wb,ws,n)};
+ add('Tổng hợp',asgRows());
+ {const yrs={};D.inc.forEach(r=>{if(r.py)yrs[r.py]=(yrs[r.py]||0)+1});add('Công bố theo năm',Object.keys(yrs).sort().map(y=>({'Năm':+y,'Số bài':yrs[y]})))}
+ add('Bản nháp trắc lượng',[{'Nội dung':'Nguồn dữ liệu và tìm kiếm: '+searchPara()},...(S.bibTxt||bibDraft()).split('\n').filter(x=>x.trim()).map(x=>({'Nội dung':x}))]);
+ if(S.dc.ti||S.dc.prob||(S.dc.cons||[]).length)add('BT1 - vấn đề, đề cương',[['Tên đề tài',S.dc.ti],['Vấn đề nghiên cứu',S.dc.prob],['Đối tượng',S.dc.obj],['Phạm vi và bối cảnh',S.dc.ctx],['Mục tiêu',S.dc.aim],['Câu hỏi nghiên cứu',S.dc.rq],['Cấp độ và logic lý thuyết',S.dc.logic||dcLogic()],...OUTL.map(([k,t])=>[t,S.dc.out[k]||''])].map(([a,b])=>({'Mục':a,'Nội dung':b||''})));
+ if(mtRecs().length){const f=mtFind();add('BT2 - trình bày',[{'Mục':'Phát hiện chính','Nội dung':S.mt.find||f.find},{'Mục':'Vấn đề cần làm rõ','Nội dung':S.mt.issues||f.issues},...(S.mt.slides||[]).map((x,i)=>({'Mục':`Slide ${i+1}. ${x.title}`,'Nội dung':x.bullets.join('\n')+(x.note?'\nLời nói: '+x.note:'')}))])}
  add('Giữ lại',D.inc.map(recRow));add('Bị loại',D.exc.map(e=>({'Lý do':e.why,...recRow(e.r)})));add('Bản trùng',D.log.map(l=>({'Tiêu đề bị gộp':l.ti,'Nguồn':l.src,'Nhận diện':l.how})));add('Quan hệ biến',relRows());
  const fl=fieldsList(),fdone=S.ft.filter(x=>x.out);add('Phiếu toàn văn',fdone.map(x=>{const o={'Tệp':x.name,'Tiêu đề':x.out.title,'Tác giả':x.out.authors,'Năm':x.out.year,'Phiếu':x.out.ok?'Đã xác nhận':'Chờ kiểm tra'};fl.forEach((f,i)=>{const v=getF(x,i);o[f]=v.st=='co'?v.text:ST[v.st]});return o}));
  add('Dẫn chứng',fdone.flatMap(x=>fl.flatMap((f,i)=>{const v=getF(x,i);const base={'Bài':x.out.title||x.name,'Trường':f,'Trạng thái':ST[v.st],'Nội dung':v.text};return v.ev.length?v.ev.map(e=>({...base,'Vị trí nguồn':e.loc,'Trích dẫn nguyên văn':e.quote,'Đối chiếu':MB[e.m||''][1]+(e.pg&&e.m!='none'?' (trang '+e.pg+')':'')})):[{...base,'Vị trí nguồn':'','Trích dẫn nguyên văn':'','Đối chiếu':''}]})));
@@ -854,7 +868,7 @@ const getP=p=>p.split('.').reduce((o,k)=>o==null?undefined:o[k],S);
 function setP(p,v){const ks=p.split('.');let o=S;for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null||typeof o[ks[i]]!='object')o[ks[i]]=/^\d+$/.test(ks[i+1])?[]:{};o=o[ks[i]]}o[ks[ks.length-1]]=v}
 const words=s=>String(s||'').split(/\s+/).filter(Boolean).length;
 const lines=s=>String(s||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-let xCtl=null;const LKX={t:'',name:''};
+let xCtl=null,lkAuto=false,ftAuto=false,mtUpRid=null;const LKX={t:'',name:''};
 const ROLE={IV:'Biến độc lập',DV:'Biến phụ thuộc',MED:'Biến trung gian',MOD:'Biến điều tiết',CTL:'Biến kiểm soát'};
 const LV=['Quốc gia / ngành','Tổ chức','Nhóm','Cá nhân'];
 const TPL={'dc.cons':()=>({n:'',role:'IV',lvl:'Cá nhân',th:'',def:''}),'dc.hyp':()=>({id:'H'+((S.dc.hyp?.length||0)+1),from:'',to:'',med:'',mod:'',sign:'+',th:'',logic:''}),
@@ -1045,7 +1059,7 @@ function rLk(){if(view!='luoc-khao')return;const L=S.lk,o=L.out;const fts=S.ft.f
   <label class="drop" id="drop3"><input type="file" id="flk" accept=".pdf,.txt,.md"><b>Thả bài báo PDF vào đây</b><span>${LKX.t?'Đang có: '+esc(LKX.name)+' ('+fmt(LKX.t.length)+' ký tự)':L.name?esc(L.name)+': cần thả lại tệp sau khi tải lại trang':'PDF có lớp chữ hoặc .txt'}</span></label>
   ${fts.length?`<label class="fld">Hoặc dùng bài đã nạp ở thẻ Toàn văn<select id="lkPick"><option value="">Chọn bài…</option>${fts.map(x=>`<option value="${esc(x.id)}">${esc(x.out?.title||x.name)}</option>`).join('')}</select></label>`:''}
   <p class="small">Đang dùng: <b>${esc(PROV[curProv()].name)}</b>${curProv()!='claude-page'?' · '+esc(curModel(curProv())):''} <button class="link" data-act="ai-set">Đổi nguồn AI</button>${aiReady()?'':' · <span class="pill wait">chưa sẵn sàng</span>'}</p>
-  <div class="row"><button class="btn acc" data-act="lk-run" ${busy||!LKX.t?'disabled':''}>Phân tích bằng AI</button><button class="btn ghost" data-act="stop" ${busy?'':'hidden'}>Dừng</button><button class="btn ghost" data-act="lk-blank">Tự điền thủ công</button></div><p class="small mute" role="status">${esc(L.st||'')}</p></div>
+  <div class="row"><button class="btn acc" data-act="lk-run" ${busy?'disabled':''}>${LKX.t?'Phân tích bằng AI':'Tải bài báo lên và phân tích'}</button><button class="btn ghost" data-act="stop" ${busy?'':'hidden'}>Dừng</button><button class="btn ghost" data-act="lk-blank">Tự điền thủ công</button></div><p class="small mute" role="status">${esc(L.st||'')}</p></div>
  <div class="card"><h3>Đối chiếu với đề bài</h3><ul class="req">
   ${chk(thOk,'Nguồn gốc lý thuyết: tác giả đề xuất và công trình nền tảng')}${chk(cpOk,'Khái niệm và luận điểm cốt lõi')}${chk(dvOk,'Quá trình phát triển qua các công trình tiêu biểu')}
   ${chk(hyOk,'Lập luận từ lý thuyết đến từng giả thuyết')}${chk(mdOk,'Cách các giả thuyết được thể hiện trong mô hình')}${chk(roOk&&(o.th.length>1||o.th.length==1),'Vai trò của từng lý thuyết trong lập luận')}</ul>
@@ -1081,7 +1095,7 @@ function rLk(){if(view!='luoc-khao')return;const L=S.lk,o=L.out;const fts=S.ft.f
  <div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Bản nháp bài lược khảo</h2><div class="row"><button class="btn" data-act="lk-copy">Chép</button><button class="btn ghost" data-act="lk-doc">Xuất Word</button></div></div><p class="mute">Ghép tự động từ các mục trên, cập nhật khi bạn sửa.</p><pre class="draft" id="lkDraft">${esc(lkText())}</pre></div>`:''}`;
  if(o)putModel('lkModel',modelSpec(o.hyp),'lk');
  const dz=$('#drop3');['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,()=>dz.classList.remove('over')));dz.addEventListener('drop',e=>{e.preventDefault();lkFile(e.dataTransfer.files[0])})}
-async function lkFile(f){if(!f)return;S.lk.st='Đang đọc tệp…';rLk();try{const t=/\.pdf$/i.test(f.name)?await pdfText(f):await f.text();if(t.replace(/\s|\[p\.\d+\]/g,'').length<200)throw new Error('Không lấy được chữ (có thể là bản quét)');LKX.t=t;LKX.name=f.name;S.lk.name=f.name;S.lk.st='';lkVerify()}catch(e){S.lk.st=e?.message||'Không đọc được tệp'}persist();rLk()}
+async function lkFile(f){if(!f)return;S.lk.st='Đang đọc tệp…';rLk();try{const t=/\.pdf$/i.test(f.name)?await pdfText(f):await f.text();if(t.replace(/\s|\[p\.\d+\]/g,'').length<200)throw new Error('Không lấy được chữ (có thể là bản quét)');LKX.t=t;LKX.name=f.name;S.lk.name=f.name;S.lk.st='';lkVerify()}catch(e){S.lk.st=e?.message||'Không đọc được tệp';lkAuto=false}persist();rLk();if(lkAuto&&LKX.t){lkAuto=false;if(aiReady())runLk();else{openAI();toast('Đã tải bài báo. Chọn nguồn AI rồi bấm Phân tích bằng AI')}}}
 async function lkDocBody(){const o=S.lk.out;const im=await modelImg(modelSpec(o.hyp),'lk1');const T=lkText().split('\n');const i2=T.findIndex(l=>l.startsWith('Mô hình nghiên cứu:'));
  const body=`<h1>LƯỢC KHẢO BÀI BÁO THỰC NGHIỆM</h1>`+T.slice(1).map((l,i)=>/^\d\.\s/.test(l)?`<h2>${esc(l)}</h2>`:/^\d\.\d+\.\s/.test(l)?`<h3>${esc(l)}</h3>`:l?`<p${/^\s*[-+]/.test(l)?' style="margin-left:18pt"':''}>${esc(l)}</p>`+(i+1==i2&&im?`<p style="text-align:center"><img data-img="lk1"></p><p class="cap">Hình 1. Mô hình nghiên cứu của ${esc(o.authors||'bài báo')} (${esc(o.year)}), vẽ lại từ các giả thuyết</p>`:''):'').join('')+
   `<h2>Phụ lục: Bảng giả thuyết và dẫn chứng</h2><table><tr><th>Mã</th><th>Quan hệ</th><th>Lý thuyết</th><th>Trích dẫn nguyên văn</th><th>Kết quả</th></tr>${o.hyp.map(h=>`<tr><td>${esc(h.id)}</td><td>${esc(h.from)}${h.med?' → '+esc(h.med):''} → ${esc(h.to)}${h.mod?' (điều tiết: '+esc(h.mod)+')':''} ${esc(h.sign)}</td><td>${esc(h.th)}</td><td>${h.ev.map(e=>`“${esc(e.quote)}” (${esc(e.loc)})`).join('<br>')}</td><td>${esc(RES[h.res]||'')} ${esc(h.resd)}</td></tr>`).join('')}</table>`;
@@ -1179,7 +1193,7 @@ const MCOLS=[['muc','Mục tiêu / câu hỏi'],['th','Lý thuyết nền'],['bc
 const FT2M={'Mục tiêu nghiên cứu':'muc','Câu hỏi hoặc giả thuyết nghiên cứu':'muc','Lý thuyết nền':'th','Bối cảnh và mẫu':'bc','Phương pháp':'pp','Biến độc lập':'iv','Biến phụ thuộc':'dv','Biến trung gian':'mm','Biến điều tiết':'mm','Kết quả chính':'kq','Hạn chế do tác giả nêu':'hc','Hướng nghiên cứu tiếp theo':'hc'};
 const mtRecs=()=>(S.mt.ids||[]).map(id=>D.recs.find(r=>r.id==id)).filter(Boolean);
 const PEER=/^(article|review|journal article|article; early access|review; early access)$/i;
-function ftFor(r){const t=C.normT(r.ti);return S.ft.find(x=>x.out&&(C.normT(x.out.title)==t||(x.out.title&&t.length>20&&(C.normT(x.out.title).includes(t.slice(0,60))||t.includes(C.normT(x.out.title).slice(0,60))))))}
+function ftFor(r){const t=C.normT(r.ti);return S.ft.find(x=>x.out&&x.rid==r.id)||S.ft.find(x=>x.out&&(C.normT(x.out.title)==t||(x.out.title&&t.length>20&&(C.normT(x.out.title).includes(t.slice(0,60))||t.includes(C.normT(x.out.title).slice(0,60))))))}
 function mtFromFT(){let n=0;for(const r of mtRecs()){const it=ftFor(r);if(!it)continue;const fl=fieldsList();const cell=S.mt.cells[r.id]=S.mt.cells[r.id]||{};const acc={};
   fl.forEach((f,i)=>{const k=FT2M[f];if(!k)return;const v=getF(it,i);if(v.st=='co'&&v.text)acc[k]=(acc[k]?acc[k]+'; ':'')+v.text});for(const[k,v]of Object.entries(acc))if(!cell[k]){cell[k]=v;n++}}
  persist();rMt();toast(n?`Đã điền ${n} ô từ phiếu toàn văn`:'Chưa có phiếu toàn văn nào khớp với các bài đã chọn')}
@@ -1191,6 +1205,11 @@ Return only JSON: {"rows":[{"id":"","muc":"","th":"","bc":"","pp":"","iv":"","dv
 `+R.map(r=>`[${r.id}] ${r.ti} (${r.py})\nAbstract: ${r.ab.slice(0,3500)}`).join('\n\n');
   const j=await llm(p,xCtl.signal);let n=0;for(const x of (Array.isArray(j?.rows)?j.rows:[])){const id=String(x?.id||'');if(!R.some(r=>r.id==id))continue;const cell=S.mt.cells[id]=S.mt.cells[id]||{};for(const[k]of MCOLS)if(x[k]&&!String(cell[k]||'').trim()){cell[k]=CLIP(x[k],600);n++}}
   toast(`AI đã điền ${n} ô (ô bạn đã viết được giữ nguyên)`)}catch(e){if(e?.code!='cancelled')toast(aiErr(e))}busy=false;xCtl=null;persist();rMt()}
+async function mtUpload(files,rid){if(busy){toast('Đợi AI chạy xong rồi tải tiếp');return}toast(`Đang đọc ${files.length} tệp…`);await addFT(files,rid);rMt();
+ if(!aiReady()){openAI();toast('Đã nạp PDF. Chọn nguồn AI rồi bấm “Điền phiếu” ở thẻ Toàn văn hoặc tải lại');return}
+ toast('AI đang đọc toàn văn để điền ma trận…');await runFT();
+ if(!rid)for(const it of S.ft.filter(x=>x.out&&!x.rid)){const t=C.normT(it.out.title);const r=mtRecs().find(y=>!ftFor(y)&&C.normT(y.ti)==t);if(r)it.rid=r.id}
+ mtFromFT()}
 function mtSrcText(r){const it=ftFor(r);const t=it&&FTX.get(it.id);return t||`[p.0] ${r.ti}. ${r.ab||''}`}
 async function defAI(){if(!aiReady()){openAI();return}if(busy)return;const R=mtRecs();if(!R.length){toast('Hãy chọn bài ở bước 1 trước');return}
  const need=(S.mt.defs||[]).filter(x=>x.c&&!x.d).map(x=>x.c);const cs=need.length?need:dcCons().map(c=>c.n);if(!cs.length){toast('Hãy thêm khái niệm cần định nghĩa');return}busy=true;xCtl=new AbortController();rMt();
@@ -1239,9 +1258,9 @@ function rMt(){if(view!='ma-tran')return;const M=S.mt;const y0=+M.y0||2022,y1=+M
   <label class="chk"><input type="checkbox" data-b="mt.peer" data-rr="1" ${M.peer?'checked':''}>Chỉ bài báo tạp chí và bài tổng quan (có phản biện)</label>
   <input type="search" id="mtq" placeholder="Tìm theo tiêu đề, từ khoá, tạp chí" value="${esc(M.q||'')}" style="margin:8px 0">
   <div class="scroll" style="max-height:340px;overflow-y:auto"><table class="t"><tbody>${L.slice(0,80).map(r=>`<tr class="${M.ids.includes(r.id)?'sel':''}"><td style="width:28px"><input type="checkbox" data-act="mt-pick" data-id="${esc(r.id)}" ${M.ids.includes(r.id)?'checked':''} aria-label="Chọn bài"></td><td><b class="small">${esc(r.ti)}</b><div class="small mute">${esc(C.cite(r))} · ${esc(titleOf(r.so))} · ${fmt(r.tc)} trích dẫn${ftFor(r)?' · <span class="pill in">có phiếu toàn văn</span>':''}</div></td></tr>`).join('')||'<tr><td class="mute">Không có bài phù hợp trong khoảng năm này.</td></tr>'}</tbody></table></div></div></div>
- <div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between;align-items:end"><div><h2>Bước 2. Ma trận tổng quan tài liệu</h2><p class="mute" style="margin:0">Mỗi dòng một bài, mỗi cột một khía cạnh so sánh. Ô nào bạn đã viết sẽ không bị ghi đè.</p></div>
-  <div class="row"><button class="btn ghost" data-act="mt-ft">Điền từ phiếu toàn văn</button><button class="btn acc" data-act="mt-ai" ${busy?'disabled':''}>Điền bằng AI từ tóm tắt</button><button class="btn ghost" data-act="stop" ${busy?'':'hidden'}>Dừng</button></div></div>
-  <div class="scroll"><table class="t matrix"><thead><tr><th>Bài</th>${MCOLS.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><td><b>${esc(C.cite(r).slice(1,-1))}</b><div class="small mute">${esc(r.ti.slice(0,90))}${r.ti.length>90?'…':''}</div></td>${MCOLS.map(([k])=>`<td>${ta(`mt.cells.${r.id}.${k}`,cells[r.id]?.[k]||'')}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${MCOLS.length+1}" class="mute">Chọn bài ở bước 1.</td></tr>`}</tbody></table></div></div>
+ <div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between;align-items:end"><div><h2>Bước 2. Ma trận tổng quan tài liệu</h2><p class="mute" style="margin:0">Mỗi dòng một bài, mỗi cột một khía cạnh so sánh. Tải PDF lên thì AI đọc toàn văn rồi điền các ô còn trống; ô bạn đã viết không bị ghi đè.</p></div>
+  <div class="row"><input type="file" id="fmt1" accept=".pdf,.txt" hidden><input type="file" id="fmtN" accept=".pdf,.txt" multiple hidden><button class="btn" data-act="mt-upn">Tải PDF lên và điền ma trận</button><button class="btn ghost" data-act="mt-ft">Điền từ phiếu toàn văn</button><button class="btn acc" data-act="mt-ai" ${busy?'disabled':''}>Điền bằng AI từ tóm tắt</button><button class="btn ghost" data-act="stop" ${busy?'':'hidden'}>Dừng</button></div></div>
+  <div class="scroll"><table class="t matrix"><thead><tr><th>Bài</th>${MCOLS.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><td><b>${esc(C.cite(r).slice(1,-1))}</b><div class="small mute">${esc(r.ti.slice(0,90))}${r.ti.length>90?'…':''}</div>${(()=>{const f=ftFor(r)||S.ft.find(x=>x.rid==r.id);return f?`<div><span class="pill ${f.out?'in':f.st=='lỗi'?'out':'wait'}">${f.out?'đã đọc toàn văn':esc(f.st)}</span></div>`:`<button class="link" style="padding:4px 0" data-act="mt-up" data-id="${esc(r.id)}">Tải PDF bài này</button>`})()}</td>${MCOLS.map(([k])=>`<td>${ta(`mt.cells.${r.id}.${k}`,cells[r.id]?.[k]||'')}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${MCOLS.length+1}" class="mute">Chọn bài ở bước 1.</td></tr>`}</tbody></table></div></div>
  <div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between;align-items:end"><div><h2>Bước 3. Định nghĩa khái niệm</h2><p class="mute" style="margin:0">Mỗi khái niệm trong mô hình cần một định nghĩa có nguồn. Khi AI gợi ý, trích dẫn nguyên văn được đối chiếu với toàn văn (nếu đã nạp ở thẻ Toàn văn) hoặc với tóm tắt.</p></div>
   <div class="row"><button class="btn ghost" data-act="mt-def-cons" ${cons.length?'':'disabled'}>Thêm khái niệm từ mô hình</button><button class="btn acc" data-act="mt-def-ai" ${busy?'disabled':''}>Gợi ý định nghĩa bằng AI</button></div></div>
   <div class="scroll"><table class="t grid"><thead><tr><th>Khái niệm</th><th>Định nghĩa</th><th>Nguồn (APA)</th><th>Trang</th><th>Trích dẫn nguyên văn</th><th></th></tr></thead><tbody>${defs.map((x,i)=>{const mb=MB[x.m||'']||MB[''];return `<tr><td>${inp(`mt.defs.${i}.c`,x.c)}</td><td style="min-width:18em">${ta(`mt.defs.${i}.d`,x.d,'',60)}</td><td>${inp(`mt.defs.${i}.src`,x.src,'(Tác giả, năm)')}</td><td style="width:6em">${inp(`mt.defs.${i}.pg`,x.pg)}</td><td style="min-width:16em">${ta(`mt.defs.${i}.quote`,x.quote,'',60)}${x.quote?`<span class="pill ${mb[0]}">${mb[1]}</span>`:''}</td><td><button class="link" data-act="arr-del" data-id="mt.defs.${i}">Bỏ</button></td></tr>`}).join('')||'<tr><td colspan="6" class="mute">Chưa có định nghĩa.</td></tr>'}</tbody></table></div>
@@ -1327,6 +1346,103 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.fd!=null){
 addEventListener('hashchange',go);
 addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#aiModal').classList.contains('on')){$('#aiModal').classList.remove('on');render()}});
 
+/* ---------- PowerPoint export (PptxGenJS, loaded on demand) ---------- */
+let pptxP=null;
+function loadPptx(){const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+ return pptxP||(pptxP=(async()=>{try{await add('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js')}catch{await add('https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js')}if(!window.PptxGenJS)throw new Error('no lib');return window.PptxGenJS})().catch(e=>{pptxP=null;throw e}))}
+const tr=(s,n)=>{s=String(s??'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1).trimEnd()+'…':s};
+const trL=(s,n,k)=>lines(s).slice(0,k).map(l=>tr(l.replace(/^[-•*]\s*/,''),n));
+async function buildDeck(){const P=await loadPptx();const px=new P();px.layout='LAYOUT_WIDE';px.title=S.dc.ti||'Tổng quan tài liệu';px.author='NCS VAA k1';
+ const F='Arial',G1='00433D',G2='0F5C55',AC='C87A19',INK='191C1C',MU='3F4947',BG='F8FAF9',LO='EEF2F1';
+ let no=0;const W=13.33;
+ const slide=(title,sec)=>{const s=px.addSlide();no++;s.background={color:BG};s.addShape(px.ShapeType.rect,{x:0,y:0,w:W,h:.9,fill:{color:G1},line:{color:G1}});
+  s.addText(title,{x:.45,y:.12,w:10.6,h:.66,fontFace:F,fontSize:24,bold:true,color:'FFFFFF',valign:'middle',fit:'shrink'});if(sec)s.addText(sec,{x:10.9,y:.12,w:2.1,h:.66,fontFace:F,fontSize:11,color:'9ED8CF',align:'right',valign:'middle'});
+  s.addText(String(no),{x:12.4,y:7.05,w:.6,h:.3,fontFace:F,fontSize:10,color:MU,align:'right'});return s};
+ const bul=(s,arr,o={})=>{const a=arr.filter(Boolean);if(!a.length)return;const fs=o.fs||(a.join(' ').length>900?13:a.join(' ').length>550?15:17);
+  s.addText(a.map(t=>({text:t,options:{bullet:o.nob?false:{indent:16},breakLine:true,paraSpaceAfter:6}})),{x:o.x??.5,y:o.y??1.15,w:o.w??12.3,h:o.h??5.8,fontFace:F,fontSize:fs,color:INK,valign:'top'})};
+ const sect=(t,sub)=>{const s=px.addSlide();no++;s.background={color:G1};s.addText(t,{x:.8,y:2.6,w:11.7,h:1.2,fontFace:F,fontSize:36,bold:true,color:'FFFFFF'});if(sub)s.addText(sub,{x:.8,y:3.8,w:11.7,h:1,fontFace:F,fontSize:18,color:'9ED8CF'});};
+ const table=(s,head,rows,colW,o={})=>{const fs=o.fs||11;s.addTable([head.map(h=>({text:h,options:{bold:true,color:'FFFFFF',fill:{color:G2}}})),...rows.map((r,i)=>r.map(c=>({text:String(c??''),options:{fill:{color:i%2?'FFFFFF':LO}}})))],
+  {x:o.x??.45,y:o.y??1.15,w:colW.reduce((a,b)=>a+b,0),colW,fontFace:F,fontSize:fs,color:INK,border:{type:'solid',pt:.5,color:'BEC9C6'},valign:'top',margin:.05})};
+ const img=async(sp,id,box)=>{const im=await modelImg(sp,id);if(!im)return false;const r=Math.min(box.w/im.w,box.h/im.h);box.s.addImage({data:im.data,x:box.x+(box.w-im.w*r)/2,y:box.y,w:im.w*r,h:im.h*r});return true};
+ const R=D.inc,p=prismaData(),B=bibData(),o=S.lk.out,d=S.dc,M=S.mt,mr=mtRecs();
+ const hasDc=!!(d.ti||d.prob||dcCons().length),hasMt=mr.length>0;
+ /* title */
+ {const s=px.addSlide();no++;s.background={color:G1};s.addShape(px.ShapeType.rect,{x:0,y:5.9,w:W,h:.12,fill:{color:AC},line:{color:AC}});
+  s.addText(d.ti||'Tổng quan tài liệu',{x:.8,y:1.6,w:11.7,h:2.2,fontFace:F,fontSize:34,bold:true,color:'FFFFFF',valign:'bottom',fit:'shrink'});
+  s.addText('Bài tập Chương 2: Tổng quan tài liệu',{x:.8,y:3.9,w:11.7,h:.6,fontFace:F,fontSize:20,color:'9ED8CF'});
+  s.addText(`Trắc lượng thư mục · Lược khảo bài báo · Mô hình và đề cương · Ma trận tài liệu\n${new Date().toLocaleDateString('vi-VN')}`,{x:.8,y:4.5,w:11.7,h:1,fontFace:F,fontSize:14,color:'EAF5F2'})}
+ {const s=slide('Nội dung');bul(s,['Phần 1. Tổng quan nghiên cứu bằng phân tích trắc lượng thư mục (Biblioshiny): dữ liệu, tìm kiếm, lựa chọn; xu hướng công bố; cụm chủ đề; thay đổi chủ đề theo thời gian',o?'Phần 2. Lược khảo bài báo thực nghiệm: lý thuyết được sử dụng; vận dụng lý thuyết để xây dựng giả thuyết và mô hình':'',hasDc?'Phần 3. Bài tập 1: vấn đề và câu hỏi nghiên cứu; mô hình khái niệm; đề cương tổng quan tài liệu':'',hasMt?'Phần 4. Bài tập 2: ma trận tổng quan; định nghĩa khái niệm; phát hiện và vấn đề cần làm rõ':'','Tài liệu tham khảo (APA 7)'],{fs:20})}
+ /* Part 1 */
+ if(R.length){sect('Phần 1. Tổng quan bằng trắc lượng thư mục',`${R.length} tài liệu · phân tích theo cách của Biblioshiny`);
+  const s1=slide('Nguồn dữ liệu, tìm kiếm và lựa chọn tài liệu','Phần 1');const sp=S.search||{};
+  bul(s1,[`Cơ sở dữ liệu: ${sp.db||C.uniq(S.files.map(f=>f.fmt)).join(', ')||'[bổ sung]'}${sp.date?` · truy xuất ${sp.date}`:''}`,`Chuỗi tìm kiếm: ${tr(sp.q||'[bổ sung]',300)}${sp.field?` (${sp.field})`:''}`,`Tiêu chí lựa chọn: ${tr(searchPara().split('Tiêu chí lựa chọn:')[1]||'',420)}`,tr(prismaText(),420)],{w:7.3});
+  const bx=(x,y,w,h,t,n,red)=>{s1.addShape(px.ShapeType.roundRect,{x,y,w,h,rectRadius:.08,fill:{color:red?'FFDAD6':'FFFFFF'},line:{color:red?'BA1A1A':G2,width:1.2}});s1.addText([{text:t,options:{breakLine:true,fontSize:11,color:MU}},{text:'n = '+fmt(n),options:{fontSize:18,bold:true,color:red?'BA1A1A':G1}}],{x,y,w,h,fontFace:F,align:'center',valign:'middle'})};
+  const ar=(x,y,w,h)=>s1.addShape(px.ShapeType.line,{x,y,w,h,line:{color:MU,width:1.2,endArrowType:'triangle'}});
+  bx(8.1,1.2,2.4,.95,'Bản ghi nhận diện',p.id);bx(10.75,1.2,2.2,.95,'Bản ghi trùng',p.dup,1);ar(10.5,1.67,.25,0);ar(9.3,2.15,0,.35);
+  bx(8.1,2.5,2.4,.95,'Được sàng lọc',p.scr);bx(10.75,2.5,2.2,.95,'Bị loại',p.exc,1);ar(10.5,2.97,.25,0);ar(9.3,3.45,0,.35);
+  bx(8.1,3.8,2.4,.95,'Đưa vào tổng quan',p.inc);s1.addText(p.why.slice(0,5).map(w=>`${w.l}: ${w.n}`).join('\n'),{x:10.75,y:3.55,w:2.3,h:1.4,fontFace:F,fontSize:10,color:MU,valign:'top'});
+  const yrs={};R.forEach(r=>{if(r.py)yrs[r.py]=(yrs[r.py]||0)+1});const ys=Object.keys(yrs).map(Number).sort((a,b)=>a-b);const ser=[];for(let y=ys[0];y<=ys[ys.length-1];y++)ser.push([y,yrs[y]||0]);
+  const peak=ser.reduce((a,b)=>b[1]>a[1]?b:a,[0,0]);const cagr=ys.length>1&&yrs[ys[0]]?(Math.pow((yrs[ys[ys.length-1]]||0)/yrs[ys[0]],1/(ys[ys.length-1]-ys[0]))-1)*100:0;
+  const s2=slide(`Xu hướng công bố: đỉnh năm ${peak[0]} với ${peak[1]} bài`,'Phần 1');
+  s2.addChart(px.ChartType.bar,[{name:'Số bài',labels:ser.map(x=>String(x[0])),values:ser.map(x=>x[1])}],{x:.45,y:1.1,w:8.2,h:5.6,barDir:'col',chartColors:[G2],showValue:true,dataLabelFontSize:10,catAxisLabelFontSize:10,valAxisLabelFontSize:10,valGridLine:{color:'E6E9E8',size:.5},showLegend:false,catAxisLabelFontFace:F});
+  const so=tally(R,r=>r.so);bul(s2,[`${R.length} tài liệu, giai đoạn ${ys[0]}–${ys[ys.length-1]}`,`Tăng trưởng bình quân năm (CAGR): ${cagr.toFixed(1).replace('.',',')}%`,`${so.length} nguồn công bố; nhiều nhất: ${so.slice(0,3).map(x=>`${tr(x.l,40)} (${x.n})`).join('; ')}`,`Trích dẫn trung bình: ${(R.reduce((a,r)=>a+(r.tc||0),0)/R.length).toFixed(1).replace('.',',')} lượt/bài`],{x:8.9,w:4,fs:15});
+  const au=tally(R,r=>r.au.map(a=>C.apaName(a)));const s3=slide('Nguồn công bố và tác giả nổi bật','Phần 1');
+  const hb=(x,list,name)=>s3.addChart(px.ChartType.bar,[{name,labels:list.map(z=>tr(z.l,38)).reverse(),values:list.map(z=>z.n).reverse()}],{x,y:1.4,w:6.1,h:5.3,barDir:'bar',chartColors:[x<1?G2:AC],showValue:true,dataLabelFontSize:10,catAxisLabelFontSize:10,valAxisHidden:true,valGridLine:{style:'none'},showLegend:false,showTitle:true,title:name,titleFontSize:14,titleColor:INK});
+  hb(.45,so.slice(0,8),'Nguồn công bố hàng đầu');hb(6.75,au.slice(0,8),'Tác giả nhiều bài nhất');
+  if(B.cl.length){const s4=slide('Các cụm chủ đề nổi bật: bản đồ chủ đề','Phần 1');const qx={niche:[.5,1.15],motor:[4.1,1.15],emerging:[.5,4.05],basic:[4.1,4.05]};
+   for(const[q,[x,y]]of Object.entries(qx)){s4.addShape(px.ShapeType.rect,{x,y,w:3.5,h:2.8,fill:{color:q=='motor'?'D3F4E2':q=='basic'?'DAE5E2':q=='niche'?'FFF1E0':'F2F4F3'},line:{color:'BEC9C6'}});
+    const cs=B.cl.filter(c=>c.q==q);s4.addText([{text:QL[q][0],options:{bold:true,fontSize:13,color:G1,breakLine:true}},{text:QL[q][1],options:{italic:true,fontSize:10,color:MU,breakLine:true}},...(cs.length?cs.slice(0,4).map(c=>({text:'• '+tr(c.words.slice(0,4).join(', '),70),options:{fontSize:11,color:INK,breakLine:true}})):[{text:'(không có cụm)',options:{fontSize:11,color:MU}}])],{x:x+.1,y:y+.08,w:3.3,h:2.65,fontFace:F,valign:'top'})}
+   s4.addText('Độ trung tâm →',{x:2.6,y:6.88,w:3,h:.3,fontFace:F,fontSize:11,color:MU,align:'center'});s4.addText('Độ phát triển ↑',{x:.05,y:.95,w:2,h:.25,fontFace:F,fontSize:10,color:MU});
+   table(s4,['Cụm (từ khoá chính)','Góc phần tư','Tần suất'],B.cl.slice(0,8).map(c=>[tr(c.words.slice(0,4).join(', '),60),QL[c.q][0],c.freq]),[2.9,1.65,.65],{x:7.85,y:1.15,fs:10});
+   s4.addNotes('Bản đồ chủ đề theo Callon: trục ngang là độ trung tâm (liên kết với cụm khác), trục dọc là độ phát triển (mật độ liên kết bên trong cụm). '+B.cl.map(c=>`${c.words.slice(0,3).join(', ')}: ${QL[c.q][0]}`).join('; '))}
+  if(B.tt.length){const s5=slide('Thay đổi chủ đề theo thời gian: xu hướng chủ đề','Phần 1');const T=B.tt.slice(-18);const y0=Math.min(...T.map(t=>t.q1)),y1=Math.max(...T.map(t=>t.q3),y0+1);const L=3.2,Rr=12.8,top=1.2,rh=Math.min(.32,5.5/T.length);const X=y=>L+(y-y0)/(y1-y0)*(Rr-L);const mx=Math.max(...T.map(t=>t.n));
+   for(let y=y0;y<=y1;y++){s5.addShape(px.ShapeType.line,{x:X(y),y:top,w:0,h:T.length*rh,line:{color:'E6E9E8',width:.5}});s5.addText(String(y),{x:X(y)-.35,y:top+T.length*rh+.02,w:.7,h:.25,fontFace:F,fontSize:9,color:MU,align:'center'})}
+   T.forEach((t,i)=>{const yy=top+i*rh+rh/2;s5.addText(tr(t.k,34),{x:.3,y:yy-.14,w:L-.4,h:.28,fontFace:F,fontSize:10,color:INK,align:'right'});s5.addShape(px.ShapeType.line,{x:X(t.q1),y:yy,w:Math.max(.01,X(t.q3)-X(t.q1)),h:0,line:{color:G2,width:2.5}});const r=.07+.11*Math.sqrt(t.n/mx);s5.addShape(px.ShapeType.ellipse,{x:X(t.med)-r,y:yy-r,w:2*r,h:2*r,fill:{color:AC},line:{color:AC}})});
+   s5.addNotes('Chấm tròn: năm trung vị xuất hiện của từ khoá; đoạn kẻ: phân vị 25%–75%; kích thước theo tần suất. Từ khoá ở cuối là chủ đề gần đây.')}
+  const Pd=B.ev.periods;if(Pd.length>1){const s6=slide('Thay đổi chủ đề theo thời gian: tiến hoá chủ đề','Phần 1');const cw=12.3/Pd.length;
+   Pd.forEach((pp,i)=>{s6.addShape(px.ShapeType.roundRect,{x:.5+i*cw,y:1.15,w:cw-.25,h:.55,rectRadius:.08,fill:{color:G2},line:{color:G2}});s6.addText(`${pp.lab} · ${pp.n} bài`,{x:.5+i*cw,y:1.15,w:cw-.25,h:.55,fontFace:F,fontSize:14,bold:true,color:'FFFFFF',align:'center',valign:'middle'});
+    s6.addText(pp.cl.slice(0,6).map(c=>({text:tr(c.words.slice(0,3).join(', '),60),options:{bullet:true,breakLine:true,paraSpaceAfter:4}})),{x:.5+i*cw,y:1.85,w:cw-.25,h:3.4,fontFace:F,fontSize:12,color:INK,valign:'top'});if(i<Pd.length-1)s6.addText('→',{x:.5+(i+1)*cw-.3,y:1.15,w:.35,h:.55,fontSize:20,color:AC,align:'center',valign:'middle'})});
+   const strong=[...B.ev.links].sort((a,b)=>b.inc-a.inc).slice(0,4).map(l=>{const A=Pd[l.p].cl.find(c=>c.c==l.a),Bc=Pd[l.p+1].cl.find(c=>c.c==l.b);return `“${A.words[0]}” (${Pd[l.p].lab}) → “${Bc.words[0]}” (${Pd[l.p+1].lab}): chung ${l.sh.slice(0,3).join(', ')}`});
+   bul(s6,['Dòng chủ đề nối tiếp mạnh nhất:',...strong],{y:5.3,h:1.6,fs:12})}
+  const txt=S.bibTxt||bibDraft();const own=(txt.split(/\n6\.\s/)[1]||'').split('\n').slice(1).join(' ').trim();
+  const s7=slide('Diễn giải kết quả trắc lượng','Phần 1');bul(s7,[`Xu hướng: ${tr((txt.split(/\n3\.\s[^\n]*\n/)[1]||'').split('\n')[0],330)}`,`Cụm chủ đề: ${tr(B.cl.slice(0,4).map(c=>`${QL[c.q][0].toLowerCase()} {${c.words.slice(0,3).join(', ')}}`).join('; '),330)}`,`Tiến hoá: ${tr((txt.split(/\n5\.\s[^\n]*\n/)[1]||'').split('\n').join(' '),380)}`,own&&!/^\[/.test(own)?`Nhận định: ${tr(own,300)}`:'Nhận định của người viết: [bổ sung]'])}
+ /* Part 2 */
+ if(o){sect('Phần 2. Lược khảo bài báo thực nghiệm',tr(`${o.authors} (${o.year}). ${o.title}. ${o.journal}`,220));
+  const thUsed=t=>o.hyp.filter(h=>t.name&&C.normT(h.th).includes(C.normT(t.name))).map(h=>h.id);
+  for(const t of o.th.slice(0,5)){const s=slide(tr(`Lý thuyết: ${t.name}`,80),'Phần 2');
+   bul(s,[`Nguồn gốc: ${tr(t.auth||'[tác giả]',80)}, ${tr(t.work||'[công trình nền tảng]',150)}${t.yr&&!t.work.includes(t.yr)?' ('+t.yr+')':''}${t.osrc=='ai'?' [cần kiểm chứng]':''}`,`Khái niệm cốt lõi: ${tr(t.concepts,260)}`,`Luận điểm cốt lõi: ${tr(t.props,260)}`,`Phát triển: ${trL(t.dev,110,4).join('; ')||'[bổ sung]'}`,`Vai trò trong bài (${THR[t.role].toLowerCase()}${thUsed(t).length?', cho '+thUsed(t).join(', '):''}): ${tr(t.inpaper,220)}`],{w:t.ev[0]?8:12.3});
+   if(t.ev[0]){s.addShape(px.ShapeType.rect,{x:8.75,y:1.25,w:.07,h:3.2,fill:{color:AC},line:{color:AC}});s.addText([{text:`“${tr(t.ev[0].quote,330)}”`,options:{italic:true,breakLine:true}},{text:tr(t.ev[0].loc,60),options:{fontSize:10,color:MU}}],{x:8.95,y:1.2,w:4,h:3.4,fontFace:F,fontSize:13,color:INK,valign:'top'})}}
+  for(let i=0;i<o.hyp.length;i+=6){const s=slide('Từ lý thuyết đến giả thuyết'+(o.hyp.length>6?` (${i/6+1})`:''),'Phần 2');
+   table(s,['Mã','Quan hệ','Lý thuyết','Lập luận của tác giả','Kết quả'],o.hyp.slice(i,i+6).map(h=>[h.id,`${h.from}${h.med?' → '+h.med:''} → ${h.to}${h.mod?` (điều tiết: ${h.mod})`:''} ${h.sign}`,tr(h.th,60),tr(h.arg,230),tr(`${RES[h.res]||''} ${h.resd}`,50)]),[.7,2.8,2.2,5.1,1.6],{fs:10})}
+  {const s=slide('Mô hình nghiên cứu của bài báo','Phần 2');const okImg=await img(modelSpec(o.hyp),'pk1',{s,x:.45,y:1.1,w:8.3,h:5.6});
+   bul(s,[o.model.desc?tr(o.model.desc,300):'',o.model.level?`Cấp độ phân tích: ${tr(o.model.level,100)}`:'',o.model.method?`Phương pháp: ${tr(o.model.method,100)}`:'',`Các giả thuyết ${o.hyp.map(h=>h.id).join(', ')} là các mũi tên trong mô hình`],{x:okImg?9:.5,w:okImg?3.9:12.3,fs:13})}
+  if(o.th.length){const s=slide('Vai trò của từng lý thuyết','Phần 2');table(s,['Lý thuyết','Vai trò','Giả thuyết','Giải thích phần nào trong lập luận'],o.th.map(t=>[tr(t.name,60),THR[t.role],thUsed(t).join(', ')||'—',tr(t.inpaper,260)]),[3,2,1.4,6])}}
+ /* Part 3 */
+ if(hasDc){sect('Phần 3. Bài tập 1: Mô hình nghiên cứu và đề cương',d.ti);
+  {const s=slide('Vấn đề và câu hỏi nghiên cứu','Bài tập 1');bul(s,[`Vấn đề: ${tr(d.prob,420)||'[bổ sung]'}`,`Đối tượng: ${tr(d.obj,160)||'[bổ sung]'}`,`Phạm vi và bối cảnh: ${tr(d.ctx,160)||'[bổ sung]'}`,d.aim?`Mục tiêu: ${tr(d.aim,200)}`:''],{w:7.4});
+   s.addShape(px.ShapeType.roundRect,{x:8.1,y:1.15,w:4.8,h:5.6,rectRadius:.1,fill:{color:LO},line:{color:'BEC9C6'}});s.addText([{text:'Câu hỏi nghiên cứu',options:{bold:true,fontSize:15,color:G1,breakLine:true,paraSpaceAfter:8}},...(lines(d.rq).length?lines(d.rq).slice(0,6).map(q=>({text:tr(q,170),options:{fontSize:13,breakLine:true,paraSpaceAfter:6}})):[{text:'[bổ sung]',options:{fontSize:13}}])],{x:8.3,y:1.3,w:4.4,h:5.3,fontFace:F,color:INK,valign:'top'})}
+  {const s=slide('Mô hình khái niệm sơ bộ','Bài tập 1');const okImg=await img(dcSpec(),'pk2',{s,x:.45,y:1.1,w:8.4,h:5.7});
+   bul(s,trL(d.logic||dcLogic(),170,7),{x:okImg?9.05:.5,w:okImg?3.9:12.3,fs:12});s.addNotes(d.logic||dcLogic())}
+  for(let i=0;i<6;i+=3){const s=slide('Đề cương tổng quan tài liệu'+(i?' (tiếp)':''),'Bài tập 1');OUTL.slice(i,i+3).forEach(([k,t],j)=>{const x=.45+j*4.2;
+   s.addShape(px.ShapeType.roundRect,{x,y:1.15,w:4,h:5.7,rectRadius:.08,fill:{color:'FFFFFF'},line:{color:'BEC9C6'}});
+   s.addText([{text:t,options:{bold:true,fontSize:13,color:G1,breakLine:true,paraSpaceAfter:6}},...(trL(d.out[k],230,9).map(l=>({text:l,options:{bullet:true,fontSize:11,breakLine:true,paraSpaceAfter:3}})))],{x:x+.12,y:1.25,w:3.76,h:5.5,fontFace:F,color:INK,valign:'top'})})}}
+ /* Part 4 */
+ if(hasMt){sect('Phần 4. Bài tập 2: Ma trận tổng quan tài liệu',`${mr.length} bài báo có phản biện, ${Math.min(...mr.map(r=>r.py))}–${Math.max(...mr.map(r=>r.py))}`);const cells=M.cells||{};
+  for(let i=0;i<mr.length;i+=4){const s=slide('Ma trận tổng quan tài liệu'+(mr.length>4?` (${i/4+1})`:''),'Bài tập 2');
+   table(s,['Bài','Lý thuyết','Bối cảnh, mẫu','Phương pháp','Biến (IV → DV)','Kết quả chính','Khoảng trống'],mr.slice(i,i+4).map(r=>{const c=cells[r.id]||{};return[C.cite(r).slice(1,-1),tr(c.th,80),tr(c.bc,90),tr(c.pp,70),tr(c.iv||c.dv?`${c.iv||'?'} → ${c.dv||'?'}${c.mm?'; '+c.mm:''}`:'',120),tr(c.kq,140),tr(c.hc,110)]}),[1.6,1.6,1.7,1.4,2,2.1,2],{fs:9.5})}
+  const defs=(M.defs||[]).filter(x=>x.c&&x.d);if(defs.length)for(let i=0;i<defs.length;i+=5){const s=slide('Định nghĩa khái niệm'+(defs.length>5?` (${i/5+1})`:''),'Bài tập 2');table(s,['Khái niệm','Định nghĩa','Nguồn'],defs.slice(i,i+5).map(x=>[x.c,tr(x.d,330),`${x.src}${x.pg?', '+x.pg:''}`]),[2.3,7.6,2.5],{fs:11})}
+  const f=mtFind();{const s=slide('Phát hiện chính từ tổng quan','Bài tập 2');bul(s,trL(M.find||f.find,230,8))}
+  {const s=slide('Những vấn đề còn cần làm rõ','Bài tập 2');bul(s,trL(M.issues||f.issues,230,8))}
+  for(const x of (M.slides||[])){const s=slide(tr(x.title,80),'Trình bày');bul(s,x.bullets.map(b=>tr(b,200)));if(x.note)s.addNotes(x.note)}}
+ /* references */
+ const refs=apaList();if(refs.length)for(let i=0;i<refs.length;i+=7){const s=slide('Tài liệu tham khảo'+(refs.length>7?` (${i/7+1})`:''));
+  s.addText(refs.slice(i,i+7).map(r=>({text:C.apa(r,{sent:M.sent}),options:{breakLine:true,paraSpaceAfter:8,indentLevel:0}})),{x:.5,y:1.15,w:12.3,h:5.8,fontFace:F,fontSize:12,color:INK,valign:'top'})}
+ {const s=px.addSlide();no++;s.background={color:G1};s.addText('Cảm ơn thầy cô và các anh chị\nXin mời thảo luận',{x:.8,y:2.4,w:11.7,h:2,fontFace:F,fontSize:34,bold:true,color:'FFFFFF',align:'center'})}
+ return px}
+async function expPptx(){if(busy){toast('Đợi AI chạy xong rồi xuất');return}toast('Đang tạo tệp PowerPoint…');
+ try{const px=await buildDeck();let blob;try{blob=await px.write({outputType:'blob'})}catch{blob=await px.write('blob')}
+  await save('tong-quan-tai-lieu.pptx',blob)}catch(e){console.error(e);toast(e?.message=='no lib'||e?.type=='error'?'Không tải được thư viện PowerPoint: kiểm tra kết nối mạng':'Không tạo được tệp PowerPoint')}}
+
 /* ---------- events for the assignment views ---------- */
 async function bibAI(){if(!aiReady()){openAI();return}if(busy)return;const draft=$('#bibTxt')?.value||bibDraft();busy=true;xCtl=new AbortController();rOver();
  try{const j=await llm(`Rewrite the following draft of the bibliometric review section of a PhD literature review into clear, formal academic Vietnamese. Keep the six numbered headings on their own lines. Keep EVERY number, year, name, journal and keyword exactly as given. Do not add facts, studies, citations or interpretations that are not in the draft, and keep any text in square brackets unchanged. Return only JSON: {"text":""}.\n\n${draft}`,xCtl.signal);
@@ -1344,6 +1460,7 @@ let tDraw;function bHook(p,commit,t){
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='bibTxt'){S.bibTxt=t.value;persist();return}if(t.id=='mtq'){S.mt.q=t.value;clearTimeout(tDraw);tDraw=setTimeout(()=>{const pos=t.selectionStart;rMt();const n=$('#mtq');if(n){n.focus();n.setSelectionRange(pos,pos)}},250);return}
  const p=t.dataset?.b;if(p==null||t.type=='checkbox')return;setP(p,t.value);persist();bHook(p,false,t)});
 document.addEventListener('change',e=>{const t=e.target;if(t.id=='flk'){lkFile(t.files[0]);t.value='';return}
+ if(t.id=='fmt1'||t.id=='fmtN'){const fs=[...t.files];t.value='';if(fs.length)mtUpload(fs,t.id=='fmt1'?mtUpRid:null);return}
  if(t.id=='lkPick'){const it=S.ft.find(x=>x.id==t.value);if(it&&FTX.has(it.id)){LKX.t=FTX.get(it.id);LKX.name=it.out?.title||it.name;S.lk.name=LKX.name;lkVerify();persist();rLk()}return}
  const p=t.dataset?.b;if(p==null)return;setP(p,t.type=='checkbox'?t.checked:t.type=='number'?+t.value:t.value);persist();bHook(p,true,t)});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.o!=null)OPEN.set(d.dataset.o,d.open)},true);
@@ -1355,7 +1472,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]
  else if(a=='bib-reset'){if(S.bibTxt&&!await ask('Tạo lại bản nháp?','Phần bạn đã sửa trong bản nháp sẽ được thay bằng bản tạo từ số liệu hiện tại.'))return;S.bibTxt='';persist();rOver()}
  else if(a=='bib-doc')saveDoc('tong-quan-trac-luong.doc','Tổng quan trắc lượng thư mục',`<h1>TỔNG QUAN NGHIÊN CỨU BẰNG PHÂN TÍCH TRẮC LƯỢNG THƯ MỤC</h1>`+$('#bibTxt').value.split('\n').map(l=>/^\d\.\s/.test(l)?`<h2>${esc(l)}</h2>`:l.trim()?`<p${/^-\s/.test(l)?' style="margin-left:18pt"':''}>${esc(l)}</p>`:'').join(''));
  else if(a=='bib-ai')bibAI();
- else if(a=='lk-run'){if(S.lk.out&&!await ask('Phân tích lại bài báo?','Kết quả và phần bạn đã sửa ở dưới sẽ được thay bằng kết quả mới của AI.'))return;runLk()}
+ else if(a=='lk-run'){if(!LKX.t){lkAuto=true;$('#flk')?.click();return}if(S.lk.out&&!await ask('Phân tích lại bài báo?','Kết quả và phần bạn đã sửa ở dưới sẽ được thay bằng kết quả mới của AI.'))return;runLk()}
  else if(a=='lk-blank'){if(!S.lk.out)S.lk.out=lkNorm({title:LKX.name||S.lk.name||''});if(!S.lk.out.th.length)S.lk.out.th.push(tplFor('lk.out.th'));if(!S.lk.out.hyp.length)S.lk.out.hyp.push(tplFor('lk.out.hyp'));OPEN.set('lk.out.hyp.0',true);persist();rLk()}
  else if(a=='lk-verify'){lkVerify();persist();rLk();const s=lkStats(S.lk.out);toast(`Đã đối chiếu: ${s.ok}/${s.n} trích dẫn khớp nguyên văn`)}
  else if(a=='lk-copy')copyText(lkText(),'Đã chép bản nháp lược khảo');
@@ -1378,6 +1495,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]
  else if(a=='dc-print'){const x=await dcDocBody();printDoc('Bài tập 1',x.body,x.imgs)}
  else if(a=='mt-pick'){const ids=S.mt.ids;const i=ids.indexOf(id);if(i>=0)ids.splice(i,1);else{ids.push(id);if(ids.length>8)toast('Đề bài ưu tiên 6–8 bài; bạn đang chọn '+ids.length)}persist();rMt()}
  else if(a=='mt-ft')mtFromFT();
+ else if(a=='mt-up'){mtUpRid=id;$('#fmt1')?.click()}
+ else if(a=='mt-upn'){mtUpRid=null;$('#fmtN')?.click()}
+ else if(a=='exp-pptx')expPptx();
  else if(a=='mt-ai')mtAI();
  else if(a=='mt-def-cons'){const defs=S.mt.defs=S.mt.defs||[];let n=0;dcCons().forEach(c=>{if(!defs.some(d=>C.normT(d.c)==C.normT(c.n))){defs.push({c:c.n,d:c.def||'',src:'',pg:'',quote:'',m:''});n++}});persist();rMt();toast(n?`Đã thêm ${n} khái niệm`:'Các khái niệm đã có trong bảng')}
  else if(a=='mt-def-ai')defAI();

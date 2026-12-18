@@ -16,13 +16,13 @@ Công cụ trên web giúp nghiên cứu sinh chuẩn bị dữ liệu cho một
 | **Lược khảo bài báo** | AI đọc toàn văn một bài báo thực nghiệm và phân tích lý thuyết được sử dụng (tác giả đề xuất, công trình nền tảng, khái niệm, luận điểm, quá trình phát triển) và cách vận dụng lý thuyết để xây dựng từng giả thuyết, mô hình và vai trò của từng lý thuyết. Mỗi ý có trích dẫn nguyên văn được đối chiếu với PDF; sơ đồ mô hình vẽ từ các giả thuyết; xuất Word. |
 | **Bài tập 1: Đề cương** | Vấn đề, đối tượng, bối cảnh và câu hỏi nghiên cứu; mô hình khái niệm có vai trò biến, cấp độ phân tích và lý thuyết nền, sơ đồ tự vẽ theo cấp độ; đề cương tổng quan 6 phần dựng từ dữ liệu hoặc viết bằng AI; xuất cả 3 sản phẩm ra một tệp Word. |
 | **Bài tập 2: Ma trận** | Chọn 6–8 bài có phản biện 2022–2026; ma trận tổng quan 10 cột (điền từ phiếu toàn văn hoặc AI); định nghĩa khái niệm kèm trích dẫn nguyên văn; danh mục tài liệu tham khảo APA 7; phát hiện chính, vấn đề cần làm rõ và dàn ý slide để trình bày. |
-| **PRISMA và xuất** | Sơ đồ PRISMA 2020 tự cập nhật. Xuất WoS .txt (dùng cho VOSviewer, Bibliometrix), Scopus .csv, RIS (Zotero, EndNote), Excel tổng hợp và tệp dự án .json. |
+| **PRISMA và xuất** | Nút **Xuất Excel** và **Xuất PowerPoint** luôn có ở đầu trang. Excel mở đầu bằng trang “Tổng hợp” đối chiếu từng yêu cầu của đề bài; PowerPoint là bài trình bày đủ 4 phần (trắc lượng, lược khảo, Bài tập 1, Bài tập 2) kèm biểu đồ, sơ đồ mô hình, ma trận và APA 7. Sơ đồ PRISMA 2020 tự cập nhật. Xuất WoS .txt (dùng cho VOSviewer, Bibliometrix), Scopus .csv, RIS (Zotero, EndNote), Excel tổng hợp và tệp dự án .json. |
 
 ## AI: dùng Google Gemini miễn phí
 
 1. Vào [Google AI Studio](https://aistudio.google.com/apikey), đăng nhập bằng tài khoản Google và bấm **Create API key**. Không cần thẻ thanh toán.
 2. Trên trang, bấm **Nguồn AI** ở góc trên, chọn **Google Gemini** rồi dán khoá vào.
-3. Bấm **Kiểm tra kết nối**, sau đó dùng **Trích bằng AI** (bản đồ biến) hoặc **Điền phiếu bằng AI** (toàn văn).
+3. Bấm **Kiểm tra kết nối**. Các nút **Tải bài báo lên và phân tích** (Lược khảo), **Tải bài báo lên và điền phiếu** (Toàn văn) và **Tải PDF lên và điền ma trận** (Bài tập 2) mở hộp chọn tệp, đọc PDF rồi chạy AI ngay.
 
 Trang cũng hỗ trợ Groq, OpenRouter (có mô hình miễn phí), OpenAI và Anthropic Claude API. Mỗi người tự dùng khoá của mình.
 
