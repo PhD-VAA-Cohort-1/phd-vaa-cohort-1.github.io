@@ -220,6 +220,7 @@ code{font:13.5px var(--fm);background:var(--low);padding:1px 5px;border-radius:4
 <ul>
 <li>Ai cũng có thể dùng trang này. Mỗi người dùng khoá API của chính mình hoặc dùng Claude trong trang bằng tài khoản Claude của mình.</li>
 <li><b>Trang không lưu khoá API của bất kỳ ai.</b> Khoá chỉ được giữ trong bộ nhớ tạm của tab trình duyệt đang mở: không ghi vào localStorage, IndexedDB hay cookie, không nằm trong tệp dự án hay tệp xuất, không gửi về máy chủ của trang. Tải lại hoặc đóng trang là khoá bị xoá.</li>
+<li>Nút tìm trên OpenAlex chỉ gửi chuỗi tìm kiếm hoặc mã DOI tới api.openalex.org (cơ sở dữ liệu học thuật mở, miễn phí, không cần khoá); không gửi khoá API, tên hay email của bạn.</li>
 <li>Khoá chỉ được gửi thẳng từ trình duyệt của bạn tới nhà cung cấp bạn chọn (Google, Groq, OpenRouter, OpenAI hoặc Anthropic), kèm nội dung bạn yêu cầu phân tích.</li>
 <li>Chi phí và giới hạn sử dụng do nhà cung cấp tính trên tài khoản của bạn. Gói miễn phí của một số nhà cung cấp có thể dùng dữ liệu gửi lên để cải thiện mô hình: đừng gửi bản thảo chưa công bố hoặc dữ liệu nhạy cảm qua gói miễn phí.</li>
 <li>Không nhập khoá trên máy tính công cộng; nên tạo khoá riêng cho trang này và thu hồi khi không dùng nữa.</li>
@@ -600,6 +601,7 @@ function rImport(){const by=tally(D.log,l=>l.how.startsWith('Gần')?'Tiêu đ�
  <div class="split" style="margin-top:20px">
  <div class="card"><h2>Tệp dữ liệu thư mục</h2><p class="mute">Nhận gần như mọi tệp xuất thư mục: Web of Science (.txt thường hoặc tab), Scopus (.csv), Biblioshiny và RStudio/bibliometrix (.xlsx, .csv, .json), Dimensions, Lens, OpenAlex (.json/.csv), PubMed (.nbib/.txt), RIS (Zotero, EndNote, Mendeley) và BibTeX. Thả nhiều tệp, nhiều nguồn cùng lúc; trang tự nhận định dạng.</p>
   <label class="drop" id="drop"><input type="file" id="fin" multiple accept=".txt,.csv,.tsv,.ris,.bib,.nbib,.ciw,.xlsx,.xls,.json,.rdata,.rda,.rds"><b>Kéo thả tệp vào đây</b><span>hoặc bấm để chọn tệp</span></label>
+  <div class="row" style="margin:10px 0"><button class="btn ghost" data-act="oa-open">Chưa có tệp? Tìm bài trực tiếp trên OpenAlex</button><button class="btn ghost" data-act="oa-enrich" ${S.raw.length?'':'disabled'}>Bổ sung tóm tắt thiếu, số trích dẫn, PDF miễn phí</button></div>
   <div class="scroll"><table class="t"><thead><tr><th>Tệp</th><th>Nguồn</th><th class="r">Bản ghi</th><th></th></tr></thead><tbody>${S.files.map(f=>`<tr><td>${esc(f.name)}</td><td><span class="tag">${esc(f.fmt)}</span></td><td class="r num">${fmt(f.n)}</td><td class="r"><button class="link" data-act="rmf" data-id="${esc(f.id)}">Bỏ tệp</button></td></tr>`).join('')||'<tr><td colspan="4" class="mute">Chưa có tệp nào.</td></tr>'}</tbody></table></div>
   <div class="row" style="margin-top:14px"><button class="btn ghost" data-act="demo">Nạp dữ liệu mẫu</button><button class="btn ghost" data-act="new">Dự án mới</button><button class="btn ghost" data-act="exp-json">Lưu tệp dự án</button><label class="btn ghost" for="fproj" style="display:inline-flex;align-items:center">Mở tệp dự án</label><input type="file" id="fproj" accept=".json" hidden><button class="btn ghost" data-act="pick" data-id="fbs">Tải kết quả Biblioshiny / VOSviewer</button></div></div>
  <div class="card"><h2>Loại bản ghi trùng</h2>
@@ -685,7 +687,7 @@ function rMap(){const es=G.edges.filter(e=>e.kind!='mod');const topE=[...es].sor
    <label class="fld">Gộp từ đồng nghĩa<span>Mỗi dòng: tên chuẩn = từ đồng nghĩa 1, từ đồng nghĩa 2</span><textarea id="alias">${esc(S.alias)}</textarea></label></div></aside></div>
  <div class="grid3" id="gaps"></div>
  <div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h3 style="margin:0" id="evTitle">Bảng bằng chứng</h3><button class="btn ghost" data-act="exp-xlsx">Xuất Excel</button></div><input type="search" id="qev" placeholder="Tìm biến, câu bằng chứng, tên bài" value="${esc(flt.ev)}" style="margin:12px 0 4px"><div id="evList"></div></div>`;
- rSel();rGaps();rEv();roMap?.disconnect();roMap=new ResizeObserver(()=>drawMap());roMap.observe($('#vmap'))}
+ rSel();rGaps();rEv();roMap?.disconnect();roMap=new ResizeObserver(()=>requestAnimationFrame(()=>drawMap()));roMap.observe($('#vmap'))}
 function mapData(){const ns=[...G.nodes].sort((a,b)=>b.n-a.n||a.k.localeCompare(b.k)).slice(0,S.topN);const keep=new Set(ns.map(n=>n.k));return{ns,es:G.edges.filter(e=>keep.has(e.from)&&keep.has(e.to))}}
 function edgeCol(e){if(e.kind=='mod')return 'var(--accf)';if(e.kind=='assoc')return 'var(--line)';if(e.pos>0&&e.pos>=e.neg&&e.pos>=e.ns)return 'var(--pri2)';if(e.neg>0&&e.neg>=e.ns)return 'var(--err)';if(e.ns>0)return 'var(--mute)';return 'var(--line)'}
 function drawMap(force){const svg=$('#vmap');if(!svg)return;const w=svg.clientWidth||800,h=Math.max(440,Math.min(660,w*.7));const{ns,es}=mapData();
@@ -889,6 +891,7 @@ function rPrisma(){const p=prismaData();
   <button data-act="exp-wos"><b>Web of Science .txt</b>Mở thẳng trong VOSviewer, Bibliometrix, CiteSpace</button>
   <button data-act="exp-csv"><b>Scopus .csv</b>Định dạng cột của Scopus, dùng cho VOSviewer hoặc Excel</button>
   <button data-act="exp-ris"><b>RIS</b>Nhập vào Zotero, EndNote, Mendeley</button>
+  <button data-act="exp-bib"><b>BibTeX .bib</b>Dùng với LaTeX, Overleaf, JabRef, Zotero</button>
   <button data-act="exp-xlsx"><b>Excel tổng hợp</b>Bản ghi, lý do loại, bản trùng, quan hệ biến, phiếu toàn văn, cụm và xu hướng chủ đề, lược khảo, ma trận, APA 7, PRISMA</button>
   <button data-act="exp-pptx"><b>PowerPoint tổng hợp</b>Bài trình bày: trắc lượng, lược khảo bài báo, mô hình và đề cương, ma trận, định nghĩa, APA 7</button>
   <button data-act="exp-json"><b>Tệp dự án .json</b>Sao lưu toàn bộ để mở lại trên máy khác</button></div></div></div>`}
@@ -1494,6 +1497,60 @@ function dcDraftHTML(){const d=S.dc,sk=d.skip||{},cons=dcCons(),hs=(d.hyp||[]).f
   sec(5,'Sản phẩm 3. Đề cương tổng quan',OUTL.some(([k])=>String(d.out[k]||'').trim())?OUTL.map(([k,t])=>String(d.out[k]||'').trim()?`<h5>${esc(t)}</h5>${P(d.out[k])}`:'').join(''):'','Chưa tạo đề cương (Bước 5).')].join('')}
 function dcDraftRefresh(){const b=$('#dcDraft');if(!b)return;const top=b.scrollTop;b.innerHTML=dcDraftHTML();if($('#dcDraftModel')){const sv=$('#dcDraftModel');if(sv){const r=modelSVG(dcSpec(),860,false,'dcd');if(r.h){sv.setAttribute('viewBox',`0 0 860 ${r.h}`);sv.style.width='100%';sv.style.height='auto';sv.innerHTML=r.svg}}};b.scrollTop=top}
 
+/* ---------- OpenAlex: find more papers, free PDFs, missing abstracts (open API, no key) ---------- */
+const OAU='https://api.openalex.org/works';let OAR=[];
+const oaAbs=ix=>{if(!ix||typeof ix!='object')return'';const w=[];for(const [t,ps] of Object.entries(ix))for(const p of ps||[])w[p]=t;return w.filter(x=>x!=null).join(' ')};
+function oaDefQ(){let q=String(S.dc?.kw||'').trim();if(!q){q=String(S.search?.q||'').replace(/\b(TS|TI|AB|AK|KP|TITLE-ABS-KEY|TITLE|ABS|KEY)\s*=\s*/gi,'').replace(/TITLE-ABS-KEY/gi,'').replace(/[*?$]/g,'').replace(/\s+/g,' ').trim()}return q}
+function oaModal(){let m=$('#oaModal');if(!m){m=document.createElement('div');m.id='oaModal';m.className='modal';document.body.append(m)}return m}
+function oaOpen(y0){const m=oaModal(),yr=new Date().getFullYear();OAR=[];
+ m.innerHTML=`<div class="card ho" role="dialog" aria-modal="true" aria-labelledby="oaT"><h2 id="oaT" style="margin-top:0">Tìm thêm bài trên OpenAlex</h2>
+ <p class="small mute">OpenAlex là cơ sở dữ liệu học thuật mở (hơn 250 triệu công trình), miễn phí, không cần khoá. Trang chỉ gửi chuỗi tìm kiếm bạn gõ tới api.openalex.org.${S.demo?' <b>Dữ liệu mẫu sẽ được thay bằng các bài bạn thêm.</b>':''}</p>
+ <label class="fld">Chuỗi tìm kiếm<input id="oaQ" value="${esc(oaDefQ())}" placeholder='Ví dụ: "service quality" AND loyalty AND (airline OR aviation)'></label>
+ <p class="small mute" style="margin:2px 0 8px">Viết hoa AND, OR, NOT; cụm từ đặt trong ngoặc kép. Tìm trong tiêu đề và tóm tắt.</p>
+ <div class="two"><label class="fld">Từ năm<input id="oaY0" type="number" value="${y0||2015}"></label><label class="fld">Đến năm<input id="oaY1" type="number" value="${yr}"></label></div>
+ <div class="two"><label class="fld">Loại tài liệu<select id="oaTy"><option value="ar">Bài báo và bài tổng quan</option><option value="">Mọi loại</option></select></label><label class="fld">Sắp xếp<select id="oaSo"><option value="">Liên quan nhất</option><option value="cited_by_count:desc">Nhiều trích dẫn nhất</option><option value="publication_date:desc">Mới nhất</option></select></label></div>
+ <div class="row" style="align-items:end"><label class="fld" style="max-width:160px">Số bài<select id="oaN"><option>25</option><option selected>50</option><option>100</option><option>200</option></select></label><button class="btn acc" data-act="oa-search">Tìm</button><button class="btn ghost" data-act="oa-close">Đóng</button></div>
+ <div id="oaRes" aria-live="polite"></div></div>`;
+ m.classList.add('on');setTimeout(()=>$('#oaQ')?.focus(),30)}
+async function oaGet(url){let r;try{r=await fetch(url)}catch{throw new Error('Không kết nối được OpenAlex (kiểm tra mạng)')}if(r.status==429)throw new Error('OpenAlex đang giới hạn lượt, thử lại sau ít phút');if(!r.ok){let m='';try{m=(await r.json())?.message||''}catch{}throw new Error('OpenAlex báo lỗi '+r.status+(m?': '+m:''))}return r.json()}
+async function oaSearch(){const q=$('#oaQ').value.trim(),box=$('#oaRes');if(!q){toast('Gõ chuỗi tìm kiếm trước');return}
+ const y0=+$('#oaY0').value||1900,y1=+$('#oaY1').value||new Date().getFullYear();const f=['title_and_abstract.search:'+q.replace(/,/g,' '),`from_publication_date:${Math.min(y0,y1)}-01-01`,`to_publication_date:${Math.max(y0,y1)}-12-31`];if($('#oaTy').value)f.push('type:article|review');
+ const so=$('#oaSo').value;const url=`${OAU}?filter=${encodeURIComponent(f.join(','))}&per-page=${+$('#oaN').value||50}${so?'&sort='+so:''}`;
+ box.innerHTML='<p class="small mute">Đang tìm…</p>';
+ try{const j=await oaGet(url);OAR=(j.results||[]).filter(w=>w.display_name||w.title);const tot=j.meta?.count||OAR.length;
+  if(!OAR.length){box.innerHTML='<p class="small">Không có kết quả. Thử bớt từ khoá hoặc mở rộng khoảng năm.</p>';return}
+  const have=new Set(S.raw.map(r=>String(r.doi||'').toLowerCase()).filter(Boolean));
+  box.innerHTML=`<p class="small"><b>${fmt(tot)}</b> kết quả, hiện ${OAR.length} bài đầu. Bỏ chọn bài không phù hợp rồi bấm thêm.</p>
+  <div class="row" style="margin:4px 0"><button class="link small" data-act="oa-all" data-id="1">Chọn hết</button><button class="link small" data-act="oa-all" data-id="0">Bỏ chọn hết</button></div>
+  <div style="max-height:46vh;overflow:auto;border:1px solid var(--hi);border-radius:8px"><table class="t"><tbody>${OAR.map((w,i)=>{const d=String(w.doi||'').replace(/^https?:\/\/(dx\.)?doi\.org\//,'').toLowerCase();const dup=d&&have.has(d);const au=(w.authorships||[]).map(a=>a?.author?.display_name).filter(Boolean);
+   return `<tr><td style="width:28px"><input type="checkbox" class="oaC" value="${i}" ${dup?'':'checked'} aria-label="Chọn bài"></td><td><b class="small">${esc(w.display_name||w.title)}</b><div class="small mute">${esc(au.slice(0,3).join(', '))}${au.length>3?' và cộng sự':''} (${w.publication_year||'?'}) · ${esc(w.primary_location?.source?.display_name||'')} · ${fmt(w.cited_by_count||0)} trích dẫn${w.open_access?.is_oa?' · <span class="pill in">truy cập mở</span>':''}${dup?' · <span class="tag">đã có trong dữ liệu</span>':''}</div></td></tr>`}).join('')}</tbody></table></div>
+  <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn acc" data-act="oa-add">Thêm các bài đã chọn vào dữ liệu</button></div>`}
+ catch(e){box.innerHTML=`<p class="small" style="color:var(--neg,#b42318)">${esc(e.message)}</p>`}}
+async function oaAdd(){const pick=[...document.querySelectorAll('.oaC:checked')].map(x=>OAR[+x.value]).filter(Boolean);if(!pick.length){toast('Chưa chọn bài nào');return}
+ const q=($('#oaQ')?.value||'openalex').replace(/[^\p{L}\p{N} ]+/gu,' ').trim().slice(0,40).replace(/\s+/g,'-');
+ $('#oaModal').classList.remove('on');await addFiles([new File([JSON.stringify({results:pick})],`openalex-${q||'tim-kiem'}.json`,{type:'application/json'})])}
+async function oaEnrich(only){const set=only?new Set(only):null;const recs=(set?D.inc.filter(r=>set.has(r.id)):D.inc).filter(r=>r.doi);
+ const dois=[...new Set(recs.map(r=>String(r.doi).replace(/^https?:\/\/(dx\.)?doi\.org\//,'').toLowerCase()))].slice(0,600);
+ if(!dois.length){toast(set?'Các bài đã chọn chưa có DOI':'Chưa có bài nào có DOI để tra');return}
+ toast(`Đang tra ${dois.length} DOI trên OpenAlex…`);const hit=new Map;
+ try{for(let i=0;i<dois.length;i+=50){const b=dois.slice(i,i+50);const j=await oaGet(`${OAU}?filter=${encodeURIComponent('doi:'+b.map(d=>'https://doi.org/'+d).join('|'))}&per-page=50&select=doi,abstract_inverted_index,cited_by_count,open_access,best_oa_location`);(j.results||[]).forEach(w=>hit.set(String(w.doi||'').replace(/^https?:\/\/(dx\.)?doi\.org\//,'').toLowerCase(),w))}}
+ catch(e){toast(e.message);if(!hit.size)return}
+ let nAb=0,nOa=0;for(const r of S.raw){const d=String(r.doi||'').replace(/^https?:\/\/(dx\.)?doi\.org\//,'').toLowerCase();const w=d&&hit.get(d);if(!w)continue;
+  if(!String(r.ab||'').trim()){const a=oaAbs(w.abstract_inverted_index);if(a){r.ab=a;nAb++}}r.tc=Math.max(+r.tc||0,+w.cited_by_count||0);
+  const u=w.best_oa_location?.pdf_url||w.best_oa_location?.landing_page_url||w.open_access?.oa_url;if(u&&w.open_access?.is_oa){if(!r.oa)nOa++;r.oa=u;r.oaPdf=!!w.best_oa_location?.pdf_url}}
+ mapSig='';bibSig='';update();
+ const list=D.inc.filter(r=>r.oa&&(!set||set.has(r.id)));const m=oaModal();
+ m.innerHTML=`<div class="card ho" role="dialog" aria-modal="true" aria-labelledby="oaT"><h2 id="oaT" style="margin-top:0">Kết quả tra OpenAlex</h2>
+ <p>Đã tra ${dois.length} DOI, tìm thấy ${hit.size}. Bổ sung <b>${nAb}</b> tóm tắt còn thiếu, cập nhật số trích dẫn, và có <b>${list.length}</b> bài đọc miễn phí được.</p>
+ ${list.length?`<p class="small mute">Mở từng liên kết, tải PDF về máy, rồi bấm “Tải bài báo PDF” để AI đọc toàn văn. Liên kết là bản truy cập mở hợp pháp (bản của nhà xuất bản hoặc kho lưu trữ).</p><div style="max-height:52vh;overflow:auto;border:1px solid var(--hi);border-radius:8px"><table class="t"><tbody>${list.map(r=>`<tr><td><b class="small">${esc(r.ti)}</b><div class="small mute">${esc(C.cite(r))} · ${fmt(r.tc)} trích dẫn</div></td><td class="r"><a href="${esc(r.oa)}" target="_blank" rel="noopener">${r.oaPdf?'Mở PDF':'Mở bản đọc miễn phí'}</a></td></tr>`).join('')}</tbody></table></div>`:'<p class="small mute">Không bài nào có bản truy cập mở. Hãy tải qua thư viện trường hoặc xin tác giả.</p>'}
+ <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn ghost" data-act="pick" data-id="fpaper">Tải bài báo PDF</button><button class="btn" data-act="oa-close">Đóng</button></div></div>`;m.classList.add('on')}
+function toBib(recs){const seen={};const e=s=>String(s||'').replace(/[{}]/g,'').replace(/([&%$#_])/g,'\\$1');
+ const asc=x=>String(x||'').replace(/[đĐ]/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'');return recs.map(r=>{const last=asc((String((r.au||[])[0]||'anon').split(/[ ,]/)[0]||'anon')).replace(/[^A-Za-z]/g,'').toLowerCase()||'anon';const w=((asc(r.ti).match(/[A-Za-z]{4,}/)||['x'])[0]).toLowerCase();let k=last+(r.py||'')+w;seen[k]=(seen[k]||0)+1;if(seen[k]>1)k+=String.fromCharCode(96+seen[k]);
+  const ty=/conf|proceed/i.test(r.dt||'')?'inproceedings':/chapter/i.test(r.dt||'')?'incollection':/^book$/i.test(r.dt||'')?'book':'article';
+  const f=[['author',(r.au||[]).join(' and ')],['title',r.ti],[ty=='article'?'journal':'booktitle',r.so],['year',r.py||''],['volume',r.vl],['number',r.is],['pages',r.bp?(r.ep&&r.ep!=r.bp?r.bp+'--'+r.ep:r.bp):''],['abstract',r.ab],['keywords',(r.de||[]).join(', ')]].filter(([,v])=>String(v||'').trim()).map(([a,v])=>`  ${a} = {${e(v)}}`);
+  if(r.doi)f.push(`  doi = {${String(r.doi).replace(/[{}]/g,'')}}`);if(r.oa)f.push(`  url = {${String(r.oa).replace(/[{}]/g,'')}}`);
+  return `@${ty}{${k},\n${f.join(',\n')}\n}`}).join('\n\n')+'\n'}
+
 function dcKwHits(){const kws=String(S.dc.kw||'').split(/[,;\n]/).map(x=>x.trim().toLowerCase()).filter(x=>x.length>1);if(!kws.length)return null;
  const hit=t=>kws.some(k=>t.toLowerCase().includes(k));const nodes=G.nodes.filter(n=>hit(n.label)||hit(n.k)).sort((a,b)=>b.n-a.n).slice(0,15);
  const papers=D.inc.filter(r=>hit([r.ti,r.ab,r.de.join(' '),r.kw.join(' ')].join(' ')));const ks=new Set(nodes.map(n=>n.k));const rel=new Map;
@@ -1610,7 +1667,8 @@ function rMt(){if(view!='ma-tran')return;const M=S.mt;const y0=+M.y0||2022,y1=+M
  <div class="card"><h3>Bước 1. Chọn bài</h3><div class="two"><label class="fld">Từ năm<input type="number" data-b="mt.y0" data-rr="1" value="${y0}"></label><label class="fld">Đến năm<input type="number" data-b="mt.y1" data-rr="1" value="${y1}"></label></div>
   <label class="chk"><input type="checkbox" data-b="mt.peer" data-rr="1" ${M.peer?'checked':''}>Chỉ bài báo tạp chí và bài tổng quan (có phản biện)</label>
   <input type="search" id="mtq" placeholder="Tìm theo tiêu đề, từ khoá, tạp chí" value="${esc(M.q||'')}" style="margin:8px 0">
-  <div class="scroll" style="max-height:340px;overflow-y:auto"><table class="t"><tbody>${L.slice(0,80).map(r=>`<tr class="${M.ids.includes(r.id)?'sel':''}"><td style="width:28px"><input type="checkbox" data-act="mt-pick" data-id="${esc(r.id)}" ${M.ids.includes(r.id)?'checked':''} aria-label="Chọn bài"></td><td><b class="small">${esc(r.ti)}</b><div class="small mute">${esc(C.cite(r))} · ${esc(titleOf(r.so))} · ${fmt(r.tc)} trích dẫn${ftFor(r)?' · <span class="pill in">có phiếu toàn văn</span>':''}</div></td></tr>`).join('')||'<tr><td class="mute">Không có bài phù hợp trong khoảng năm này.</td></tr>'}</tbody></table></div></div></div>
+  <div class="row" style="margin:0 0 8px"><button class="btn ghost sm" data-act="oa-open" data-id="2022">Thiếu bài ${y0}–${y1}? Tìm thêm trên OpenAlex</button><button class="btn ghost sm" data-act="oa-enrich" data-id="mt" ${M.ids.length?'':'disabled'}>Tìm PDF miễn phí cho bài đã chọn</button></div>
+  <div class="scroll" style="max-height:340px;overflow-y:auto"><table class="t"><tbody>${L.slice(0,80).map(r=>`<tr class="${M.ids.includes(r.id)?'sel':''}"><td style="width:28px"><input type="checkbox" data-act="mt-pick" data-id="${esc(r.id)}" ${M.ids.includes(r.id)?'checked':''} aria-label="Chọn bài"></td><td><b class="small">${esc(r.ti)}</b><div class="small mute">${esc(C.cite(r))} · ${esc(titleOf(r.so))} · ${fmt(r.tc)} trích dẫn${ftFor(r)?' · <span class="pill in">có phiếu toàn văn</span>':''}${r.oa?` · <a href="${esc(r.oa)}" target="_blank" rel="noopener">${r.oaPdf?'PDF miễn phí':'bản đọc miễn phí'}</a>`:r.doi?` · <a href="https://doi.org/${esc(String(r.doi).replace(/^https?:\/\/(dx\.)?doi\.org\//,''))}" target="_blank" rel="noopener">DOI</a>`:''}</div></td></tr>`).join('')||'<tr><td class="mute">Không có bài phù hợp trong khoảng năm này.</td></tr>'}</tbody></table></div></div></div>
  <div class="card" style="margin-top:20px"><div class="row" style="justify-content:space-between;align-items:end"><div><h2>Bước 2. Ma trận tổng quan tài liệu</h2><p class="mute" style="margin:0">Mỗi dòng một bài, mỗi cột một khía cạnh so sánh. Tải PDF lên thì AI đọc toàn văn rồi điền các ô còn trống; ô bạn đã viết không bị ghi đè.</p></div>
   <div class="row"><input type="file" id="fmt1" accept=".pdf,.txt" hidden><input type="file" id="fmtN" accept=".pdf,.txt" multiple hidden><button class="btn" data-act="mt-upn">Tải PDF lên và điền ma trận</button><button class="btn ghost" data-act="mt-ft">Điền từ phiếu toàn văn</button><button class="btn acc" data-act="mt-ai" ${busy?'disabled':''}>Điền bằng AI từ tóm tắt</button><button class="btn ghost" data-act="stop" ${busy?'':'hidden'}>Dừng</button></div></div>
   <div class="scroll"><table class="t matrix"><thead><tr><th>Bài</th>${MCOLS.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><td><b>${esc(C.cite(r).slice(1,-1))}</b><div class="small mute">${esc(r.ti.slice(0,90))}${r.ti.length>90?'…':''}</div>${(()=>{const f=ftFor(r)||S.ft.find(x=>x.rid==r.id);return f?`<div><span class="pill ${f.out?'in':f.st=='lỗi'?'out':'wait'}">${f.out?'đã đọc toàn văn':esc(f.st)}</span></div>`:`<button class="link" style="padding:4px 0" data-act="mt-up" data-id="${esc(r.id)}">Tải PDF bài này</button>`})()}</td>${MCOLS.map(([k])=>`<td>${ta(`mt.cells.${r.id}.${k}`,cells[r.id]?.[k]||'')}${mev(r.id,k)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${MCOLS.length+1}" class="mute">Chọn bài ở bước 1.</td></tr>`}</tbody></table></div></div>
@@ -1648,6 +1706,12 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]
  if(a=='sug-use'||a=='sug-use-all'){const j=S.dc.sug?.dc_prob;if(!j)return;const M={title:'ti',problem:'prob',object:'obj',context:'ctx',aim:'aim',rq:'rq'};const val=f=>Array.isArray(j[f])?j[f].join('\n'):String(j[f]||'');
   const fs=a=='sug-use'?[id.split('|')[0]]:Object.keys(M).filter(f=>val(f).trim());if(fs.some(f=>String(S.dc[M[f]]||'').trim())&&!await ask('Thay nội dung đã viết?','Ô đã có nội dung sẽ được thay bằng gợi ý của AI.'))return;fs.forEach(f=>{S.dc[M[f]]=val(f)});persist();rDc();toast('Đã điền vào Sản phẩm 1; hãy đọc lại và sửa');return}
  if(a=='sug-model'){if(id=='replace'&&(S.dc.cons||[]).length&&!await ask('Thay mô hình hiện tại?','Khái niệm và giả thuyết hiện có sẽ được thay bằng đề xuất của AI.'))return;applySugModel(id);return}
+ if(a=='oa-open'){oaOpen(+id||0);return}
+ if(a=='oa-close'){$('#oaModal')?.classList.remove('on');return}
+ if(a=='oa-search'){await oaSearch();return}
+ if(a=='oa-add'){await oaAdd();return}
+ if(a=='oa-all'){document.querySelectorAll('.oaC').forEach(x=>x.checked=id=='1');return}
+ if(a=='oa-enrich'){await oaEnrich(id=='mt'?S.mt.ids:null);return}
  if(a=='dc-skip'){S.dc.skip=S.dc.skip||{};S.dc.skip[id]=!S.dc.skip[id];persist();rDc();if(S.dc.skip[id]){toast('Đã bỏ qua bước '+id+'; bản nháp ghi “đã bỏ qua”');const nx={1:'dcS2',2:'dcS3',3:'dcS4',4:'dcS5'}[id];if(nx)setTimeout(()=>document.getElementById(nx)?.scrollIntoView({behavior:'smooth'}),60)}return}
  if(a=='dc-draft-copy'){copyText($('#dcDraft')?.innerText||'','Đã chép bản nháp Bài tập 1');return}
  if(a=='ho-open'){openHandoff(id);return}
@@ -1694,6 +1758,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]
  else if(a=='exp-wos')save('wos-giu-lai.txt',C.toWoS(D.inc));
  else if(a=='exp-csv')save('scopus-giu-lai.csv',C.toCSV(D.inc));
  else if(a=='exp-ris')save('ris-giu-lai.txt',C.toRIS(D.inc));
+ else if(a=='exp-bib')save('tai-lieu-giu-lai.bib',toBib(D.inc));
  else if(a=='exp-xlsx')expXlsx();
  else if(a=='exp-json'){const{raw,...rest}=S;save('du-an-tong-quan.json',JSON.stringify({app:'xuong-tong-quan',v:1,...rest,raw}))}
  else if(a=='copy-prisma'){try{await navigator.clipboard.writeText(prismaText());toast('Đã chép mô tả PRISMA')}catch{toast(prismaText())}}});
