@@ -118,6 +118,7 @@ svg.net .dim{opacity:.13}
 .topr{flex-wrap:wrap}.upg{display:inline-flex;gap:6px;flex-wrap:wrap}.aibtn.up{background:rgba(255,255,255,.24)}
 .stp{list-style:none;padding:0;margin:8px 0 0;counter-reset:st}.stp li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--hi)}.stp li p{margin:2px 0 6px}.stp .sn{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--pri2);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--pri2)}.stp li.ok .sn{background:var(--pri2);color:#fff}.btn.sm{padding:5px 10px;min-height:32px;font-size:13px}
 .sug{border:1px solid var(--accf);background:var(--accbg);border-radius:10px;padding:10px 14px;margin:10px 0}.sug pre.draft{max-height:260px;overflow:auto}.sugf{margin:6px 0}.aib{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;align-items:center}.chip{border:1px solid var(--hi);background:#fff;border-radius:99px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}.chip span{color:var(--mute);font-size:11px}
+.dcside{position:sticky;top:10px;align-self:start}.dcdraft{max-height:62vh;overflow:auto;border:1px solid var(--hi);border-radius:8px;padding:6px 14px;font-size:14px;background:#fff}.dcdraft h4{margin:10px 0 4px;font-size:15px}.dcdraft h5{margin:8px 0 2px;font-size:13px}.dcdraft p{margin:4px 0}.dcdraft ul,.dcdraft ol{margin:4px 0;padding-left:20px}.dsec{border-bottom:1px dashed var(--hi);padding-bottom:6px}.stp li.skip .sn{border-color:var(--mute);color:var(--mute)}.modal .card.ho{max-width:780px;max-height:92vh;overflow:auto}
 .guide{display:flex;gap:20px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;background:var(--pritint);border:1px solid var(--hi);border-left:5px solid var(--pri2);border-radius:12px;padding:14px 18px;margin:0 0 18px}.guide h2{margin:0 0 6px;font-size:18px}.guide ol{margin:0;padding-left:20px}.guide li{margin:2px 0}.gact{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:220px}
 .bsr{border-top:1px solid var(--hi);padding-top:12px;margin-top:12px}.mev{font-size:12px;line-height:1.4;margin-top:4px;color:var(--mute)}.mev .pill{font-size:10px;padding:1px 6px}
 .note{font-size:14px;background:var(--accbg);color:var(--ink);border-radius:8px;padding:10px 12px;margin:10px 0}
@@ -744,7 +745,8 @@ const PROV={
 const KEYS=new Map();
 const curProv=()=>PROV[S.ai?.prov]?S.ai.prov:'gemini';
 const curModel=p=>String(S.ai?.model?.[p]||PROV[p].model||'').trim();
-const aiReady=()=>{const p=curProv();return p=='claude-page'?!!SM:KEYS.has(p)};
+let HANDOFF=false,PASTE=null,PASTED=false,CURK='',LASTP='';
+const aiReady=()=>{if(HANDOFF)return true;const p=curProv();return p=='claude-page'?!!SM:KEYS.has(p)};
 function aiPill(){const b=$('#aiPill');if(!b)return;const p=curProv();b.textContent='Nguồn AI: '+PROV[p].name+(p=='claude-page'?(SM?'':' (không khả dụng ở đây)'):KEYS.has(p)?' · '+curModel(p):' · chưa nhập khoá')}
 function parseJSON(t){t=String(t||'').trim();try{return JSON.parse(t)}catch{}const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f){try{return JSON.parse(f[1])}catch{}}const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch{}}return null}
 const sleep=(ms,sig)=>new Promise((ok,no)=>{const id=setTimeout(ok,ms);sig?.addEventListener('abort',()=>{clearTimeout(id);no({code:'cancelled'})},{once:true})});
@@ -758,14 +760,14 @@ async function callProv(p,model,key,prompt,signal){let url,body;const h={'conten
  if(p=='gemini'){const c=j?.candidates?.[0];const out=(c?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');if(!out)throw{status:0,message:'Gemini không trả lời ('+(c?.finishReason||j?.promptFeedback?.blockReason||'trống')+')'};return out}
  if(p=='anthropic'){if(j?.stop_reason=='refusal')throw{status:0,message:'Claude từ chối yêu cầu này'};return(j?.content||[]).filter(b=>b.type=='text').map(b=>b.text).join('')}
  return j?.choices?.[0]?.message?.content||''}
-async function llm(prompt,signal){const p=curProv();
+async function llm(prompt,signal){LASTP=prompt;if(HANDOFF){if(PASTE==null||PASTED)throw{code:'cancelled'};PASTED=true;let v=parseJSON(PASTE);if(v==null&&PI[CURK]?.ask)v={text:PASTE};if(v==null)throw{code:'invalid_json'};return v}const p=curProv();
  if(p=='claude-page'){if(!SM)throw{code:'no_ai'};return SM.json(prompt,{signal,modelTier:'default'})}
  const key=KEYS.get(p);if(!key)throw{code:'no_key'};const model=curModel(p);
  for(let a=0;;a++){try{const v=parseJSON(await callProv(p,model,key,prompt,signal));if(v==null)throw{code:'invalid_json'};if(PROV[p].free)await sleep(2500,signal);return v}
   catch(e){if(e?.name=='AbortError'||e?.code=='cancelled'||signal?.aborted)throw{code:'cancelled'};
    if(e?.status==429&&a<2){toast(`${PROV[p].name} báo vượt giới hạn, đợi ${e.retry||20} giây rồi thử lại…`);await sleep((e.retry||20)*1000,signal);continue}
-   if(e instanceof TypeError)throw{code:'network'};if(e?.code)throw e;throw{code:e?.status==401||e?.status==403?'auth':e?.status==429?'rate_limited':'provider',message:e?.message}}}}
-function aiErr(e){const c=e?.code,p=PROV[curProv()].name;return({no_ai:'Claude trong trang chỉ chạy trên claude.ai. Hãy chọn nguồn AI khác.',no_key:'Chưa nhập khoá API.',auth:`${p} từ chối khoá API (sai khoá hoặc khoá không có quyền).`,network:window.claude?'Khung claude.ai chặn gọi API bên ngoài. Dùng “Claude trong trang”, hoặc mở bản tự lưu trữ của trang để dùng khoá API.':`Không kết nối được tới ${p}. Kiểm tra mạng hoặc tên mô hình.`,rate_limited:`${p} báo vượt giới hạn sử dụng, thử lại sau.`,invalid_json:'AI trả về sai định dạng, bấm chạy lại để tiếp tục.',prompt_too_large:'Nội dung quá dài cho mô hình này.',not_granted:'Bạn chưa cho phép trang dùng Claude.'})[c]||((e?.message?`${p}: ${CLIP(e.message,180)}`:'Lỗi khi gọi AI')+(c&&!e?.message?` (${c})`:''))}
+   if(e instanceof TypeError)throw{code:'network'};if(e?.code)throw e;throw{code:e?.status==401||e?.status==403?'auth':e?.status==429?'rate_limited':'provider',message:e?.message,status:e?.status}}}}
+function aiErr(e){if(HANDOFF&&e?.code=='invalid_json')return 'Câu trả lời dán vào không có khối JSON hợp lệ. Hãy chép nguyên câu trả lời (từ dấu { đến dấu }) rồi thử lại.';if(!HANDOFF&&isBusyErr(e)&&CURK)setTimeout(()=>openHandoff(CURK,'busy'),60);const c=e?.code,p=PROV[curProv()].name;return({no_ai:'Claude trong trang chỉ chạy trên claude.ai. Hãy chọn nguồn AI khác.',no_key:'Chưa nhập khoá API.',auth:`${p} từ chối khoá API (sai khoá hoặc khoá không có quyền).`,network:window.claude?'Khung claude.ai chặn gọi API bên ngoài. Dùng “Claude trong trang”, hoặc mở bản tự lưu trữ của trang để dùng khoá API.':`Không kết nối được tới ${p}. Kiểm tra mạng hoặc tên mô hình.`,rate_limited:`${p} báo vượt giới hạn sử dụng, thử lại sau.`,invalid_json:'AI trả về sai định dạng, bấm chạy lại để tiếp tục.',prompt_too_large:'Nội dung quá dài cho mô hình này.',not_granted:'Bạn chưa cho phép trang dùng Claude.'})[c]||((e?.message?`${p}: ${CLIP(e.message,180)}`:'Lỗi khi gọi AI')+(c&&!e?.message?` (${c})`:''))}
 const SAMPLE_OFF=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'];
 function openAI(){rAIModal();$('#aiModal').classList.add('on');setTimeout(()=>($('#aiKey')||$('#aiProv button[aria-checked=true]'))?.focus(),30)}
 function rAIModal(){const p=curProv();
@@ -1202,7 +1204,7 @@ For every non-empty column except lh, also give in "ev" the exact sentence or ph
 Object.values(PI).forEach(p=>{if(p.ask){p.fmt=ASKF;p.run='Hỏi AI';p.desc=p.desc||(()=>'toàn bộ dữ liệu: '+ctxDesc());p.data=p.data||(()=>(S.dc?.ti?`Student's topic: ${S.dc.ti}\nModel: ${(S.dc.hyp||[]).map(h=>`${h.id} ${h.from}->${h.to} (${h.sign})`).join('; ')}\nSearch: ${searchPara()}\n\n`:`Search: ${searchPara()}\n\n`)+ctxAll())}});
 const pins=k=>{const e=S.prompts?.[k];return e&&e.trim()?e:PI[k].t};
 const fillPH=s=>s.replace(/\{DE_TAI\}/g,S.dc.ti||'(not given)').replace(/\{KHAI_NIEM\}/g,dcCons().map(c=>c.n).join(', ')||'(not given)');
-function fullPrompt(k,data){return fillPH(pins(k))+'\n'+PI[k].fmt+(data?'\n\n'+data:'')}
+function fullPrompt(k,data){CURK=k;return fillPH(pins(k))+'\n'+PI[k].fmt+(data?'\n\n'+data:'')}
 function ftData(t){const fl=fieldsList();return `Fields (use these names exactly as the JSON keys):\n${fl.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\nPaper text (page markers look like [p.3]):\n${t.slice(0,PROV[curProv()].max)}`}
 function lkData(t){const mx=PROV[curProv()].max;const body=t.slice(0,Math.floor(mx*.85));return `Paper text (page markers look like [p.3]):\n${body}\n\n${ctxCorpus(Math.max(2000,Math.min(40000,mx-body.length-20000)))}`}
 function dcData(){const d=S.dc,auto=dcAuto();return `Topic: ${d.ti||'[chưa đặt tên]'}
@@ -1235,12 +1237,12 @@ async function askAI(k){if(!aiReady()){openAI();return}if(busy)return;busy=true;
 const RUNK_EXTRA={};const RUNK=()=>({map:runAI,ft:runFT,lk:runLk,dc:runDcAI,mt:mtAI,def:defAI,slides:slidesAI,bib:bibAI,...RUNK_EXTRA});
 function promptsHTML(v){const ks=Object.keys(PI).filter(k=>PI[k].v==v);if(!ks.length)return'';const rd=aiReady();
  return `<div class="card pcard"><div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0">Prompt AI có sẵn cho thẻ này</h3><span class="small">${rd?`<span class="pill in">Đã kết nối ${esc(PROV[curProv()].name)}</span>`:`<button class="link" data-act="ai-set">Kết nối khoá API</button> để chạy · chưa có khoá vẫn chép prompt dán vào Gemini, ChatGPT được`}</span></div>
- <p class="small mute" style="margin:4px 0 8px">Sửa lời dặn trong ô rồi bấm nút chạy (hoặc Ctrl+Enter). Dữ liệu của bạn (${esc(ctxDesc())}) được gửi kèm tự động; phần định dạng trả về giữ cố định để trang đọc được kết quả. ${ks.some(k=>/\{DE_TAI\}/.test(PI[k].t))?'Chỗ {DE_TAI}, {KHAI_NIEM} được thay bằng đề tài và khái niệm ở Bài tập 1.':''}</p>
+ <p class="small mute" style="margin:4px 0 8px">Sửa lời dặn trong ô rồi bấm nút chạy (hoặc Ctrl+Enter). Dữ liệu của bạn (${esc(ctxDesc())}) được gửi kèm tự động; phần định dạng trả về giữ cố định để trang đọc được kết quả. ${ks.some(k=>/\{DE_TAI\}/.test(PI[k].t))?'Chỗ {DE_TAI}, {KHAI_NIEM} được thay bằng đề tài và khái niệm ở Bài tập 1.':''}</p><div class="row" style="margin:0 0 6px"><button class="btn ghost sm" data-act="raw-csv">Tải dữ liệu thô (.csv)</button><button class="btn ghost sm" data-act="raw-pack">Tải toàn bộ dữ liệu cho AI khác (.md)</button></div>
  ${ks.map(k=>{const P=PI[k],ed=!!(S.prompts?.[k]||'').trim(),a=S.ans?.[k];const o=OPEN.get('pk-'+k)??(rd&&(ks.length==1||!!a));
   return `<details class="pbox" data-o="pk-${k}" ${o?'open':''}><summary><b>${P.lab}</b>${ed?' <span class="tag">đã sửa</span>':''}</summary>
   <textarea class="ptxt" data-pk="${k}" spellcheck="false" aria-label="Prompt: ${esc(P.lab)}">${esc(pins(k))}</textarea>
   <p class="small mute" style="margin:6px 0">Gửi kèm tự động: ${esc(P.desc())}.</p>
-  <div class="row"><button class="btn acc" data-act="pk-run" data-id="${k}" ${busy?'disabled':''}>${P.run||'Chạy'}</button><button class="btn ghost" data-act="pk-copy" data-id="${k}">Chép prompt đầy đủ (kèm dữ liệu)</button><button class="btn ghost" data-act="pk-improve" data-id="${k}" ${busy?'disabled':''}>Nhờ AI gợi ý prompt tốt hơn</button>${ed?`<button class="link" data-act="pk-reset" data-id="${k}">Khôi phục mặc định</button>`:''}${busy?'<button class="btn ghost" data-act="stop">Dừng</button>':''}</div>
+  <div class="row"><button class="btn acc" data-act="pk-run" data-id="${k}" ${busy?'disabled':''}>${P.run||'Chạy'}</button><button class="btn ghost" data-act="pk-copy" data-id="${k}">Chép prompt đầy đủ (kèm dữ liệu)</button><button class="btn ghost" data-act="pk-improve" data-id="${k}" ${busy?'disabled':''}>Nhờ AI gợi ý prompt tốt hơn</button><button class="btn ghost" data-act="ho-open" data-id="${k}">Làm bằng AI khác (dán kết quả lại)</button>${ed?`<button class="link" data-act="pk-reset" data-id="${k}">Khôi phục mặc định</button>`:''}${busy?'<button class="btn ghost" data-act="stop">Dừng</button>':''}</div>
   ${P.ask&&a?`${a.st?`<p class="small" role="status">${esc(a.st)}</p>`:''}${a.text?`<pre class="draft">${esc(a.text)}</pre><div class="row"><button class="btn ghost" data-act="pk-ans-copy" data-id="${k}">Chép câu trả lời</button></div>`:''}`:''}</details>`}).join('')}</div>`}
 
 /* ---------- where the data came from: link back to the tab that holds it ---------- */
@@ -1285,7 +1287,7 @@ async function dcSug(k){if(!aiReady()){openAI();return}if(busy)return;busy=true;
  try{const j=await llm(fullPrompt(k,PI[k].data()),xCtl.signal);S.dc.sug=S.dc.sug||{};S.dc.sug[k]=j;if(k=='dc_model'&&!String(S.dc.kw||'').trim()&&Array.isArray(j?.keywords))S.dc.kw=j.keywords.filter(Boolean).join(', ');toast('AI đã gợi ý: xem rồi bấm “Dùng”')}
  catch(e){if(e?.code!='cancelled')toast(aiErr(e))}S.dc.sugSt='';busy=false;xCtl=null;persist();rDc();rGuide();setTimeout(()=>document.getElementById('sug-'+k)?.scrollIntoView({behavior:'smooth',block:'center'}),80)}
 Object.assign(RUNK_EXTRA,{dc_search:()=>dcSug('dc_search'),dc_prob:()=>dcSug('dc_prob'),dc_model:()=>dcSug('dc_model')});
-const aiBtn=(k,lab)=>`<span class="aib"><button class="btn acc sm" data-act="pk-run" data-id="${k}" ${busy?'disabled':''}>${S.dc.sugSt==k?'AI đang làm…':lab}</button><button class="link small" data-act="pk-open" data-id="${k}">xem, sửa prompt</button></span>`;
+const aiBtn=(k,lab)=>`<span class="aib"><button class="btn acc sm" data-act="pk-run" data-id="${k}" ${busy?'disabled':''}>${S.dc.sugSt==k?'AI đang làm…':lab}</button><button class="link small" data-act="pk-open" data-id="${k}">xem, sửa prompt</button><button class="link small" data-act="ho-open" data-id="${k}">dùng AI khác</button></span>`;
 const ROLEK=x=>({DV:'DV',IV:'IV',MED:'MED',MOD:'MOD',CTL:'CTL'})[String(x||'').toUpperCase().trim()]||'IV';
 const LVK=x=>LV.find(l=>C.normT(l)==C.normT(x||''))||'Cá nhân';
 function sugBox(k,title,inner){return `<div class="sug" id="sug-${k}"><div class="row" style="justify-content:space-between"><b>${title}</b><button class="link" data-act="sug-x" data-id="${k}">Bỏ gợi ý</button></div>${inner}</div>`}
@@ -1464,6 +1466,34 @@ async function runDcAI(){if(!aiReady()){openAI();return}if(busy)return;busy=true
  try{const j=await llm(dcPrompt(),xCtl.signal);const d=S.dc;let n=0;for(const[k]of OUTL)if(j?.[k]){d.out[k]=CLIP(j[k],4000).replace(/\\n/g,'\n');n++}
   if(j?.problem&&!d.prob.trim())d.prob=String(j.problem).slice(0,6000);else if(j?.problem)d.probAI=String(j.problem).slice(0,6000);if(j?.logic)d.logic=String(j.logic).slice(0,3000);toast(`AI đã viết ${n}/6 phần đề cương`)}
  catch(e){if(e?.code!='cancelled')toast(aiErr(e))}busy=false;xCtl=null;persist();rDc()}
+/* ---------- hand-off to any other AI: prompt + raw data out, answer pasted back ---------- */
+const isBusyErr=e=>e?.code=='rate_limited'||[429,500,502,503,504,529].includes(+e?.status)||/high demand|overload|unavailable|capacity|quota|resource.?exhausted|try again later|too many requests/i.test(String(e?.message||''));
+function rawPack(k){const head=`# Gói dữ liệu để làm với AI khác (NCS VAA k1)\n\nTạo lúc: ${new Date().toLocaleString('vi-VN')}\n\n## Cách dùng\n1. Mở AI bạn muốn dùng (ChatGPT, Gemini, Claude, Copilot…).\n2. ${k?'Dán toàn bộ mục “Prompt đầy đủ” bên dưới (hoặc đính kèm tệp này và yêu cầu AI làm theo mục đó).':'Đính kèm tệp này và đặt câu hỏi của bạn; dữ liệu nằm trong mục “Dữ liệu thô”.'}\n3. ${k?'Chép nguyên câu trả lời (thường là một khối JSON) và dán lại vào ô “Câu trả lời của AI khác” trên trang để trang xử lý tiếp.':'Dán câu trả lời vào bài làm; nhớ đối chiếu trích dẫn với dữ liệu.'}\n\n`;
+ const body=k?`## Việc cần làm: ${PI[k].lab}\n\n## Prompt đầy đủ (đã kèm dữ liệu)\n\n\`\`\`\n${hoPrompt(k)}\n\`\`\`\n`:`## Dữ liệu thô\n\n${ctxAll(3000000)}\n`;return head+body}
+function hoPrompt(k){try{return fullPrompt(k,PI[k].data())}catch{return LASTP}}
+function openHandoff(k,why){k=k||CURK;if(!k||!PI[k]){toast('Chưa rõ việc cần chuyển; hãy bấm “Làm bằng AI khác” ở ô prompt');return}let m=$('#hoModal');if(!m){m=document.createElement('div');m.id='hoModal';m.className='modal';document.body.append(m)}
+ const len=hoPrompt(k).length;m.dataset.k=k;
+ m.innerHTML=`<div class="card ho" role="dialog" aria-modal="true" aria-labelledby="hoT"><h2 id="hoT" style="margin-top:0">${why=='busy'?`${esc(PROV[curProv()].name)} đang quá tải hoặc hết lượt. Làm tiếp bằng AI khác`:'Làm bằng AI khác'}</h2><p class="small"><b>Việc:</b> ${esc(PI[k].lab)}</p>
+ <ol class="small" style="padding-left:20px"><li>Chép hoặc tải prompt đầy đủ (đã kèm dữ liệu), dán vào ChatGPT, Gemini, Claude, Copilot… bất kỳ AI nào.</li><li>Chép nguyên câu trả lời của AI đó, dán vào ô dưới đây rồi bấm “Đưa vào trang”. Trang xử lý như khi AI trả lời trực tiếp, kể cả đối chiếu trích dẫn nguyên văn.</li></ol>
+ <div class="row"><button class="btn" data-act="ho-copy">Chép prompt (kèm dữ liệu)</button><button class="btn ghost" data-act="ho-dl">Tải prompt (.txt)</button><button class="btn ghost" data-act="raw-pack" data-id="${k}">Tải gói đầy đủ (.md)</button><button class="btn ghost" data-act="raw-csv">Tải dữ liệu thô (.csv)</button></div>
+ <p class="small mute">Prompt dài ${fmt(len)} ký tự${len>120000?'. AI miễn phí có thể báo quá dài: khi đó tải gói .md và đính kèm như một tệp, hoặc dùng Gemini (nhận văn bản rất dài)':''}.</p>
+ <label class="fld">Câu trả lời của AI khác<textarea id="hoAns" placeholder="Dán nguyên câu trả lời vào đây (thường bắt đầu bằng { … })" style="min-height:130px"></textarea></label>
+ <div class="row" style="justify-content:space-between"><div class="row">${why=='busy'?'<button class="btn ghost" data-act="ho-retry">Thử lại AI hiện tại</button>':''}<button class="btn ghost" data-act="ho-prov">Đổi nguồn AI</button></div><div class="row"><button class="btn ghost" data-act="ho-close">Đóng</button><button class="btn acc" data-act="ho-paste">Đưa vào trang</button></div></div></div>`;
+ m.classList.add('on');setTimeout(()=>m.querySelector('[data-act=ho-copy]')?.focus(),30)}
+async function pasteRun(k,text){if(!String(text||'').trim()){toast('Hãy dán câu trả lời của AI khác vào ô trước');return}if(busy){toast('Đợi việc AI hiện tại chạy xong');return}
+ HANDOFF=true;PASTE=String(text);PASTED=false;try{await (RUNK()[k]||(()=>askAI(k)))()}finally{HANDOFF=false;PASTE=null;PASTED=false}render()}
+
+/* ---------- Bài tập 1: live draft that collects every step ---------- */
+let tDD;
+function dcDraftHTML(){const d=S.dc,sk=d.skip||{},cons=dcCons(),hs=(d.hyp||[]).filter(h=>h.from&&h.to);const P=x=>String(x||'').trim()?`<p>${esc(x).replace(/\n/g,'<br>')}</p>`:'';
+ const sec=(n,t,body,empty)=>`<section class="dsec"><h4>${t}${sk[n]&&!body?' <span class="tag">đã bỏ qua</span>':''}</h4>${body||`<p class="mute small">${sk[n]?'Đã bỏ qua bước này.':empty}</p>`}</section>`;
+ return [sec(1,'Dữ liệu và chiến lược tìm kiếm',S.files.length||S.search?.q?`<p>${esc(searchPara())}</p>`:'','Chưa có dữ liệu hay chuỗi tìm kiếm (Bước 1).'),
+  sec(2,'Từ khoá và khái niệm chính',d.kw||cons.length?`${d.kw?`<p><b>Từ khoá:</b> ${esc(d.kw)}</p>`:''}${cons.length?`<ul>${cons.map(c=>{const n=gNode(c.n);return `<li><b>${esc(c.n)}</b> (${esc(ROLE[c.role]||c.role)}${c.lvl?', '+esc(c.lvl):''}${c.th?', '+esc(c.th):''})${n?` · ${n.n} nghiên cứu ${esc(cites([...n.rids],2))}`:''}</li>`}).join('')}</ul>`:''}`:'','Chưa chọn khái niệm (Bước 2).'),
+  sec(3,'Sản phẩm 1. Vấn đề và câu hỏi nghiên cứu',d.ti||d.prob||String(d.rq||'').trim()?`${d.ti?`<p><b>${esc(d.ti)}</b></p>`:''}${P(d.prob)}${d.obj?`<p><b>Đối tượng:</b> ${esc(d.obj)}</p>`:''}${d.ctx?`<p><b>Phạm vi, bối cảnh:</b> ${esc(d.ctx)}</p>`:''}${d.aim?`<p><b>Mục tiêu:</b> ${esc(d.aim)}</p>`:''}${lines(d.rq).length?`<p><b>Câu hỏi nghiên cứu:</b></p><ol>${lines(d.rq).map(x=>`<li>${esc(x.replace(/^RQ\s*\d+\s*[.:)]?\s*/i,''))}</li>`).join('')}</ol>`:''}`:'','Chưa viết (Bước 3).'),
+  sec(4,'Sản phẩm 2. Mô hình khái niệm sơ bộ',hs.length?`<svg class="net" id="dcDraftModel" role="img" aria-label="Mô hình trong bản nháp"></svg><ul>${hs.map(h=>`<li><b>${esc(h.id)}</b>: ${esc(h.from)}${h.med?' → '+esc(h.med):''} → ${esc(h.to)}${h.mod?` (điều tiết: ${esc(h.mod)})`:''} ${esc(h.sign)}${h.th?` · ${esc(h.th)}`:''}</li>`).join('')}</ul>${P(d.logic)}`:'','Chưa có giả thuyết (Bước 4).'),
+  sec(5,'Sản phẩm 3. Đề cương tổng quan',OUTL.some(([k])=>String(d.out[k]||'').trim())?OUTL.map(([k,t])=>String(d.out[k]||'').trim()?`<h5>${esc(t)}</h5>${P(d.out[k])}`:'').join(''):'','Chưa tạo đề cương (Bước 5).')].join('')}
+function dcDraftRefresh(){const b=$('#dcDraft');if(!b)return;const top=b.scrollTop;b.innerHTML=dcDraftHTML();if($('#dcDraftModel')){const sv=$('#dcDraftModel');if(sv){const r=modelSVG(dcSpec(),860,false,'dcd');if(r.h){sv.setAttribute('viewBox',`0 0 860 ${r.h}`);sv.style.width='100%';sv.style.height='auto';sv.innerHTML=r.svg}}};b.scrollTop=top}
+
 function dcKwHits(){const kws=String(S.dc.kw||'').split(/[,;\n]/).map(x=>x.trim().toLowerCase()).filter(x=>x.length>1);if(!kws.length)return null;
  const hit=t=>kws.some(k=>t.toLowerCase().includes(k));const nodes=G.nodes.filter(n=>hit(n.label)||hit(n.k)).sort((a,b)=>b.n-a.n).slice(0,15);
  const papers=D.inc.filter(r=>hit([r.ti,r.ab,r.de.join(' '),r.kw.join(' ')].join(' ')));const ks=new Set(nodes.map(n=>n.k));const rel=new Map;
@@ -1492,9 +1522,11 @@ function rDc(){if(view!='de-cuong')return;const d=S.dc;const cons=d.cons||[],hyp
   [hasDV&&hasIV&&hyp.length>0,'Bước 4. Khai báo khái niệm, giả thuyết, xem sơ đồ (Sản phẩm 2)','Mỗi khái niệm một dòng (vai trò, cấp độ, lý thuyết); mỗi giả thuyết một dòng. Sơ đồ tự vẽ.','<button class="btn ghost sm" data-act="scroll" data-id="dcS4">Đi tới bước 4</button>'+aiBtn('dc_model','AI đề xuất mô hình')],
   [done==6,'Bước 5. Tạo đề cương 6 phần rồi xuất Word (Sản phẩm 3)','Bấm “Tạo khung từ dữ liệu” hoặc “Viết bằng AI”, sửa lại, rồi xuất Word cả 3 sản phẩm.','<button class="btn ghost sm" data-act="scroll" data-id="dcS5">Đi tới bước 5</button><button class="btn sm" data-act="dc-doc">Xuất Word</button>'+aiBtn('dc','AI viết đề cương')]];
  $('#v-de-cuong').innerHTML=`<div class="split"><div class="card"><h2>Bài tập 1. Mô hình nghiên cứu và đề cương tổng quan</h2><p class="mute">Làm lần lượt 5 bước. Mọi ô đều gõ trực tiếp trên trang này; nút “Đi tới” đưa bạn đến đúng chỗ cần điền.</p>
-  <ol class="stp">${steps.map(([ok,t,dd,b],i)=>`<li class="${ok?'ok':''}"><span class="sn" aria-hidden="true">${ok?'✓':i+1}</span><div><b>${t}</b><p class="small mute">${dd}</p><div class="row" style="gap:6px">${b}</div></div></li>`).join('')}</ol>${dcSugSearch()}</div>
- <div class="card"><h3>Đề bài yêu cầu</h3><ul class="req">${chk(w1>=250,`Sản phẩm 1: 01 trang mô tả vấn đề và câu hỏi nghiên cứu <span class="mute">(${w1} từ; một trang khoảng 400–550 từ)</span>`)}${chk(hasDV&&hasIV&&hyp.length&&String(d.logic||'').length>80,'Sản phẩm 2: 01 sơ đồ mô hình kèm giải thích cấp độ phân tích và logic lý thuyết')}${chk(done==6,`Sản phẩm 3: đề cương tổng quan 1–2 trang, đủ 6 phần <span class="mute">(${done}/6 phần, ${w3} từ)</span>`)}${chk(hasTh,'Mỗi giả thuyết có căn cứ lý thuyết')}</ul>
-  <div class="row"><button class="btn" data-act="dc-doc">Xuất Word cả 3 sản phẩm</button><button class="btn ghost" data-act="dc-print">Bản in</button></div></div></div>
+  <ol class="stp">${steps.map(([ok,t,dd,b],i)=>{const sk=!!S.dc.skip?.[i+1];return `<li class="${ok?'ok':sk?'skip':''}"><span class="sn" aria-hidden="true">${ok?'✓':sk?'–':i+1}</span><div><b>${t}</b>${sk&&!ok?' <span class="tag">đã bỏ qua</span>':''}<p class="small mute">${dd}</p><div class="row" style="gap:6px">${b}<button class="link small" data-act="dc-skip" data-id="${i+1}">${sk?'Làm lại bước này':'Bỏ qua bước này'}</button></div></div></li>`}).join('')}</ol>${dcSugSearch()}</div>
+ <div class="card dcside"><h3>Đề bài yêu cầu</h3><ul class="req">${chk(w1>=250,`Sản phẩm 1: 01 trang mô tả vấn đề và câu hỏi nghiên cứu <span class="mute">(${w1} từ; một trang khoảng 400–550 từ)</span>`)}${chk(hasDV&&hasIV&&hyp.length&&String(d.logic||'').length>80,'Sản phẩm 2: 01 sơ đồ mô hình kèm giải thích cấp độ phân tích và logic lý thuyết')}${chk(done==6,`Sản phẩm 3: đề cương tổng quan 1–2 trang, đủ 6 phần <span class="mute">(${done}/6 phần, ${w3} từ)</span>`)}${chk(hasTh,'Mỗi giả thuyết có căn cứ lý thuyết')}</ul>
+  <div class="row"><button class="btn" data-act="dc-doc">Xuất Word cả 3 sản phẩm</button><button class="btn ghost" data-act="dc-print">Bản in</button></div>
+  <h3 style="margin-top:18px">Bản nháp tổng hợp</h3><p class="small mute" style="margin:0 0 6px">Tự cập nhật ngay khi bạn làm xong, sửa hay bỏ qua từng bước.</p><div id="dcDraft" class="dcdraft" aria-live="polite"></div>
+  <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-act="dc-draft-copy">Chép bản nháp</button><button class="btn ghost sm" data-act="raw-csv">Tải dữ liệu thô (.csv)</button><button class="btn ghost sm" data-act="raw-pack">Gói dữ liệu cho AI khác</button></div></div></div>
  ${dcStep2()}
  <div class="card" id="dcS3" style="margin-top:20px"><h2>Bước 3. Sản phẩm 1: Vấn đề và câu hỏi nghiên cứu</h2><p class="mute">Gõ trực tiếp vào các ô. Hoặc để AI gợi ý từ từ khoá, những gì bạn đã nhập và toàn bộ dữ liệu, rồi chọn phần muốn dùng.</p><div class="row">${aiBtn('dc_prob','AI gợi ý vấn đề và câu hỏi nghiên cứu')}</div>${dcSugProb()}
   <label class="fld">Tên đề tài dự kiến${inp('dc.ti',d.ti,'vd. Ảnh hưởng của chất lượng dịch vụ số đến lòng trung thành của hành khách hàng không Việt Nam')}</label>
@@ -1515,7 +1547,7 @@ function rDc(){if(view!='de-cuong')return;const d=S.dc;const cons=d.cons||[],hyp
   <div class="row"><button class="btn ghost" data-act="dc-auto">Tạo khung từ dữ liệu</button><button class="btn acc" data-act="dc-ai" ${busy?'disabled':''}>Viết bằng AI</button><button class="link small" data-act="pk-open" data-id="dc">xem, sửa prompt</button><button class="btn ghost" data-act="stop" ${busy?'':'hidden'}>Dừng</button></div></div>
   <p class="small mute">“Tạo khung từ dữ liệu” lấy số nghiên cứu, chiều tác động và phương pháp từ bản đồ biến, định nghĩa từ Bài tập 2; chỗ thiếu được đánh dấu [bổ sung]. “Viết bằng AI” chỉ dùng các dữ kiện đó và nội dung bạn nhập.</p>
   ${OUTL.map(([k,t,hint])=>`<div class="olp"><h3>${t}</h3><p class="small mute">${hint}</p>${ta('dc.out.'+k,d.out[k],'',150)}</div>`).join('')}</div>`;
- putModel('dcModel',dcSpec(),'dc')}
+ putModel('dcModel',dcSpec(),'dc');dcDraftRefresh()}
 async function dcDocBody(){const d=S.dc;const im=await modelImg(dcSpec(),'dc1');const cons=dcCons();
  const body=`<h1>BÀI TẬP 1. MÔ HÌNH NGHIÊN CỨU VÀ ĐỀ CƯƠNG TỔNG QUAN TÀI LIỆU</h1><p style="text-align:center"><b>${esc(d.ti||'[Tên đề tài]')}</b></p>
  <h2>1. Mô tả vấn đề và câu hỏi nghiên cứu</h2><h3>1.1. Vấn đề nghiên cứu</h3>${para(d.prob)||'<p>[bổ sung]</p>'}<h3>1.2. Đối tượng nghiên cứu</h3>${para(d.obj)||'<p>[bổ sung]</p>'}<h3>1.3. Phạm vi và bối cảnh</h3>${para(d.ctx)||'<p>[bổ sung]</p>'}${d.aim?`<h3>1.4. Mục tiêu nghiên cứu</h3>${para(d.aim)}`:''}<h3>${d.aim?'1.5':'1.4'}. Câu hỏi nghiên cứu</h3>${lines(d.rq).map(x=>`<p>${esc(x)}</p>`).join('')||'<p>[bổ sung]</p>'}
@@ -1616,6 +1648,17 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]
  if(a=='sug-use'||a=='sug-use-all'){const j=S.dc.sug?.dc_prob;if(!j)return;const M={title:'ti',problem:'prob',object:'obj',context:'ctx',aim:'aim',rq:'rq'};const val=f=>Array.isArray(j[f])?j[f].join('\n'):String(j[f]||'');
   const fs=a=='sug-use'?[id.split('|')[0]]:Object.keys(M).filter(f=>val(f).trim());if(fs.some(f=>String(S.dc[M[f]]||'').trim())&&!await ask('Thay nội dung đã viết?','Ô đã có nội dung sẽ được thay bằng gợi ý của AI.'))return;fs.forEach(f=>{S.dc[M[f]]=val(f)});persist();rDc();toast('Đã điền vào Sản phẩm 1; hãy đọc lại và sửa');return}
  if(a=='sug-model'){if(id=='replace'&&(S.dc.cons||[]).length&&!await ask('Thay mô hình hiện tại?','Khái niệm và giả thuyết hiện có sẽ được thay bằng đề xuất của AI.'))return;applySugModel(id);return}
+ if(a=='dc-skip'){S.dc.skip=S.dc.skip||{};S.dc.skip[id]=!S.dc.skip[id];persist();rDc();if(S.dc.skip[id]){toast('Đã bỏ qua bước '+id+'; bản nháp ghi “đã bỏ qua”');const nx={1:'dcS2',2:'dcS3',3:'dcS4',4:'dcS5'}[id];if(nx)setTimeout(()=>document.getElementById(nx)?.scrollIntoView({behavior:'smooth'}),60)}return}
+ if(a=='dc-draft-copy'){copyText($('#dcDraft')?.innerText||'','Đã chép bản nháp Bài tập 1');return}
+ if(a=='ho-open'){openHandoff(id);return}
+ if(a=='ho-close'){$('#hoModal')?.classList.remove('on');return}
+ if(a=='ho-copy'){copyText(hoPrompt($('#hoModal').dataset.k),'Đã chép prompt kèm dữ liệu: dán vào AI khác');return}
+ if(a=='ho-dl'){const k=$('#hoModal').dataset.k;save(`prompt-${k}.txt`,hoPrompt(k));return}
+ if(a=='raw-pack'){save(id?`goi-${id}.md`:'du-lieu-cho-AI-khac.md',rawPack(id||''));return}
+ if(a=='raw-csv'){if(!D.inc.length){toast('Chưa có dữ liệu thư mục');return}save('du-lieu-tho-sau-sang-loc.csv',C.toCSV(D.inc));return}
+ if(a=='ho-paste'){const k=$('#hoModal').dataset.k,txt=$('#hoAns').value;if(!txt.trim()){toast('Hãy dán câu trả lời của AI khác vào ô trước');return}$('#hoModal').classList.remove('on');await pasteRun(k,txt);return}
+ if(a=='ho-retry'){const k=$('#hoModal').dataset.k;$('#hoModal').classList.remove('on');const f=RUNK()[k];f?f():askAI(k);return}
+ if(a=='ho-prov'){$('#hoModal').classList.remove('on');openAI();return}
  if((a=='pk-run'||a=='pk-improve')&&busy){toast('AI đang chạy một việc khác; đợi xong rồi bấm lại (hoặc bấm Dừng)');return}
  if(a=='pk-run'){const f=RUNK()[id];f?f():askAI(id);return}
  if(a=='pk-copy'){let d='';try{d=PI[id].data()}catch{d=''}copyText(fullPrompt(id,d),'Đã chép prompt kèm dữ liệu: dán vào Gemini, ChatGPT hoặc Claude');return}
@@ -1672,6 +1715,7 @@ document.addEventListener('change',async e=>{const t=e.target,id=t.id;
  else if(id=='aiN'){S.aiN=Math.max(10,Math.min(500,+t.value||40));persist()}
  else if(id=='fields'){S.fields=t.value;persist();rFull()}});
 document.addEventListener('input',e=>{const t=e.target,id=t.id;
+ if(view=='de-cuong'&&/^dc\./.test(t.dataset?.b||'')){clearTimeout(tDD);tDD=setTimeout(dcDraftRefresh,300)}
  if(id=='qscr'){flt.q=t.value;pg=0;rScrList()}
  else if(id=='qev'){flt.ev=t.value;rEv()}
  else if(id=='th')$('#thv').textContent=t.value+'%';
