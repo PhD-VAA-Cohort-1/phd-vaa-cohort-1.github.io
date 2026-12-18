@@ -33,7 +33,7 @@ Công cụ trên web giúp nghiên cứu sinh chuẩn bị dữ liệu cho một
 2. Trên trang, bấm **Nguồn AI** ở góc trên, chọn **Google Gemini** rồi dán khoá vào.
 3. Bấm **Kiểm tra kết nối**. Các nút **Tải bài báo lên và phân tích** (Lược khảo), **Tải bài báo lên và điền phiếu** (Toàn văn) và **Tải PDF lên và điền ma trận** (Bài tập 2) mở hộp chọn tệp, đọc PDF rồi chạy AI ngay.
 
-Trang cũng hỗ trợ Groq, OpenRouter (có mô hình miễn phí), OpenAI và Anthropic Claude API. Mỗi người tự dùng khoá của mình.
+Trang cũng hỗ trợ Groq, OpenRouter (có mô hình miễn phí), DeepSeek (trả phí, rất rẻ, ngữ cảnh 1 triệu token), OpenAI và Anthropic Claude API. Mỗi người tự dùng khoá của mình.
 
 ## Điều kiện sử dụng và quyền riêng tư
 
