@@ -194,7 +194,7 @@ code{font:13.5px var(--fm);background:var(--low);padding:1px 5px;border-radius:4
         <span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="4" cy="5" r="2.6" fill="#fff"/><circle cx="16" cy="5" r="2.6" fill="#fff"/><circle cx="10" cy="15" r="3.2" fill="#fff"/><path d="M4 5L10 15M16 5L10 15M4 5H16" stroke="#fff" stroke-width="1.6"/></svg></span>
         <div><h1>NCS VAA k1</h1><p>Xưởng tổng quan tài liệu: trắc lượng kiểu Biblioshiny, lược khảo lý thuyết, mô hình nghiên cứu, ma trận tài liệu và PRISMA</p></div>
       </div>
-      <div class="topr"><span class="upg"><button class="aibtn up" data-act="pick" data-id="fin2" title="Web of Science, Scopus, bibliometrix (RStudio), Dimensions, Lens, OpenAlex, PubMed, RIS, BibTeX">Tải dữ liệu thư mục</button><button class="aibtn up" data-act="pick" data-id="fbs" title="Bảng xuất từ Biblioshiny hoặc RStudio, tệp map/network của VOSviewer, mạng Pajek .net">Tải kết quả Biblioshiny / VOSviewer</button><button class="aibtn up" data-act="pick" data-id="fpaper" title="PDF bài báo để AI đọc toàn văn">Tải bài báo PDF</button></span><button class="aibtn" data-act="exp-xlsx" title="Tất cả kết quả trong một tệp Excel">Xuất Excel</button><button class="aibtn" data-act="exp-pptx" title="Bài trình bày tổng hợp cả bốn phần">Xuất PowerPoint</button><button class="aibtn" data-act="ai-set" id="aiPill">Nguồn AI: chưa chọn</button><span class="save" id="saveState">Dữ liệu chỉ nằm trong trình duyệt này</span></div>
+      <div class="topr"><span class="upg"><button class="aibtn up" data-act="pick" data-id="fin2" title="Web of Science, Scopus, bibliometrix (RStudio), Dimensions, Lens, OpenAlex, PubMed, RIS, BibTeX">Tải dữ liệu thư mục</button><button class="aibtn up" data-act="pick" data-id="fbs" title="Bảng xuất từ Biblioshiny hoặc RStudio, tệp map/network của VOSviewer, mạng Pajek .net">Tải kết quả Biblioshiny / VOSviewer</button><button class="aibtn up" data-act="pick" data-id="fpaper" title="PDF bài báo để AI đọc toàn văn">Tải bài báo PDF</button></span><button class="aibtn" data-act="all-doc" title="Một tệp Word gồm mọi phần đã làm: PRISMA, trắc lượng, Bài tập 1, Bài tập 2, lược khảo">Xuất Word trọn bộ</button><button class="aibtn" data-act="exp-xlsx" title="Tất cả kết quả trong một tệp Excel">Xuất Excel</button><button class="aibtn" data-act="exp-pptx" title="Bài trình bày tổng hợp cả bốn phần">Xuất PowerPoint</button><button class="aibtn" data-act="ai-set" id="aiPill">Nguồn AI: chưa chọn</button><span class="save" id="saveState">Dữ liệu chỉ nằm trong trình duyệt này</span></div>
     </div>
     <div class="pipe" id="pipe"></div>
     <nav class="tabs" aria-label="Các bước">
@@ -1660,7 +1660,7 @@ function progHTML(v){const st=stepState(v);if(!st.length)return'';const req=st.f
  <ol class="pl">${st.map(x=>`<li class="${x.done?'ok':x.skip?'skip':''}"><span class="pk" aria-hidden="true">${x.done?'✓':x.skip?'–':'○'}</span><div><span>${esc(x.lab)}${x.opt?' <span class="tag">tuỳ chọn</span>':''}</span> <span class="small mute">${x.auto?'đã xong':x.man?'bạn đã đánh dấu xong':x.skip?'đã bỏ qua':'chưa làm'}</span>
   ${x.auto?'':`<div class="row pa">${x.done?'':x.acts.map(btn).join('')}<label class="small chkl"><input type="checkbox" data-act="step-done" data-id="${x.key}" ${x.man?'checked':''}> Tôi đã làm xong bước này</label></div>`}${[...new Set(x.acts.filter(a=>a.a=='pk-run'&&SUGPOS[a.id]=='prog').map(a=>a.id))].map(sugReady).join('')}</div></li>`).join('')}</ol>${expRow(v)}</div>`}
 function expRow(v){const W={'tong-quan':'bib-doc','luoc-khao':'lk-doc','de-cuong':'dc-doc','ma-tran':'mt-doc'}[v];const nd=stepState(v).filter(x=>x.done).length;
- return `<div class="row exr"><span class="small"><b>Xuất kết quả</b> (tạo từ dữ liệu mới nhất lúc bấm, gồm ${nd?'mọi bước đã xong':'các phần đã có'}):</span>${W?`<button class="btn sm" data-act="${W}">Word thẻ này</button>`:''}<button class="btn sm ghost" data-act="exp-pptx">PowerPoint tổng hợp</button><button class="btn sm ghost" data-act="exp-xlsx">Excel tổng hợp</button></div>`}
+ return `<div class="row exr"><span class="small"><b>Xuất kết quả</b> (tạo từ dữ liệu mới nhất lúc bấm, gồm ${nd?'mọi bước đã xong':'các phần đã có'}):</span>${W?`<button class="btn sm" data-act="${W}">Word thẻ này</button>`:''}<button class="btn sm" data-act="all-doc" title="Một tệp Word gồm mọi phần đã làm của Chương 2">Word trọn bộ Chương 2</button><button class="btn sm ghost" data-act="exp-pptx">PowerPoint tổng hợp</button><button class="btn sm ghost" data-act="exp-xlsx">Excel tổng hợp</button></div>`}
 function navProg(){document.querySelectorAll('nav.tabs a[data-v]').forEach(a=>{const v=a.dataset.v,st=stepState(v).filter(x=>!x.opt);if(!st.length)return;const n=st.filter(x=>x.done||x.skip).length;let t=a.querySelector('.tk');if(!t){t=document.createElement('span');t.className='tk';a.append(t)}
  t.textContent=n==st.length?' ✓':` ${n}/${st.length}`;t.classList.toggle('done',n==st.length);a.title=n==st.length?'Đã xong mọi bước bắt buộc':`Đã xong ${n}/${st.length} bước bắt buộc`})}
 function aiClean(v,prompt){const g=[];const out=cleanDeep(v,g);if(Array.isArray(v?.missing))g.push(...v.missing.map(x=>typeof x=='string'?x:x?.what||x?.item||x?.text||'').filter(Boolean));
@@ -1828,13 +1828,27 @@ function rMt(){if(view!='ma-tran')return;const M=S.mt;const y0=+M.y0||2022,y1=+M
   <label class="fld">Phát hiện chính${ta('mt.find',M.find,'',130)}</label><label class="fld">Vấn đề cần làm rõ${ta('mt.issues',M.issues,'',110)}</label>
   <div class="row"><button class="btn ghost" data-act="mt-find">Tạo từ ma trận</button><button class="btn acc" data-act="mt-slides" ${busy?'disabled':''}>Tạo dàn ý slide bằng AI</button></div>
   ${(M.slides||[]).length?`<ol class="slides">${M.slides.map(s=>`<li><b>${esc(s.title)}</b><ul>${s.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>${s.note?`<p class="small mute">Lời nói: ${esc(s.note)}</p>`:''}</li>`).join('')}</ol>`:`<p class="small mute">Gợi ý nhanh từ dữ liệu:</p><pre class="draft">${esc(f.find+'\n\n'+f.issues)}</pre>`}</div></div>`}
-function mtDocBody(){const M=S.mt,R=mtRecs(),cells=M.cells||{};const refs=apaList();
- return `<h1>BÀI TẬP 2. MA TRẬN TỔNG QUAN TÀI LIỆU VÀ ĐỊNH NGHĨA KHÁI NIỆM</h1><p style="text-align:center"><b>${esc(S.dc.ti||'[Tên đề tài]')}</b></p>
- <h2>1. Ma trận tổng quan tài liệu</h2><p>Ma trận gồm ${R.length} bài báo có phản biện công bố giai đoạn ${M.y0||2022}–${M.y1||2026}.</p><table><tr><th>Bài</th>${MCOLS.map(([,l])=>`<th>${l}</th>`).join('')}</tr>${R.map(r=>`<tr><td>${esc(C.cite(r).slice(1,-1))}</td>${MCOLS.map(([k])=>`<td>${esc(cells[r.id]?.[k]||'')}</td>`).join('')}</tr>`).join('')}</table>
- <h2>2. Định nghĩa khái niệm</h2><table><tr><th>Khái niệm</th><th>Định nghĩa</th><th>Nguồn</th><th>Trích dẫn nguyên văn</th></tr>${(M.defs||[]).filter(d=>d.c).map(d=>`<tr><td>${esc(d.c)}</td><td>${esc(d.d)}</td><td>${esc(d.src)}${d.pg?', '+esc(d.pg):''}</td><td>${d.quote?`“${esc(d.quote)}”`:''}</td></tr>`).join('')}</table>
- <h2>3. Phát hiện chính</h2>${para(M.find||mtFind().find)}<h2>4. Vấn đề cần làm rõ</h2>${para(M.issues||mtFind().issues)}
- ${(M.slides||[]).length?`<h2>5. Dàn ý trình bày</h2>${M.slides.map((s,i)=>`<h3>Slide ${i+1}. ${esc(s.title)}</h3>${s.bullets.map(b=>`<p style="margin-left:18pt">• ${esc(b)}</p>`).join('')}${s.note?`<p><i>Lời nói: ${esc(s.note)}</i></p>`:''}`).join('')}`:''}
- <h2>Tài liệu tham khảo</h2>${refs.map(r=>`<p class="ref">${C.apa(r,{html:1,sent:M.sent})}</p>`).join('')}`}
+function mtDocBody(){const M=S.mt,R=mtRecs(),cells=M.cells||{};const refs=apaList();let n=0;const H=t=>`<h2>${++n}. ${t}</h2>`;
+ const defs=(M.defs||[]).filter(d=>d.c&&d.d);const f=R.length?mtFind():{};const find=String(M.find||f.find||'').trim(),iss=String(M.issues||f.issues||'').trim();
+ let b=`<h1>BÀI TẬP 2. MA TRẬN TỔNG QUAN TÀI LIỆU VÀ ĐỊNH NGHĨA KHÁI NIỆM</h1>${S.dc.ti?`<p style="text-align:center"><b>${esc(S.dc.ti)}</b></p>`:''}`;
+ if(R.length){const used=MCOLS.filter(([k])=>R.some(r=>String(cells[r.id]?.[k]||'').trim()));const ys=R.map(r=>r.py).filter(Boolean);
+  b+=H('Ma trận tổng quan tài liệu')+`<p>Ma trận gồm ${R.length} bài báo có phản biện${ys.length?`, công bố giai đoạn ${Math.min(...ys)}–${Math.max(...ys)}`:''}.</p><table><tr><th>Bài</th>${used.map(([,l])=>`<th>${l}</th>`).join('')}</tr>${R.map(r=>`<tr><td>${esc(C.cite(r).slice(1,-1))}</td>${used.map(([k])=>`<td>${esc(cells[r.id]?.[k]||'')}</td>`).join('')}</tr>`).join('')}</table>`}
+ if(defs.length)b+=H('Định nghĩa khái niệm')+`<table><tr><th>Khái niệm</th><th>Định nghĩa</th><th>Nguồn</th>${defs.some(d=>d.quote)?'<th>Trích dẫn nguyên văn</th>':''}</tr>${defs.map(d=>`<tr><td>${esc(d.c)}</td><td>${esc(d.d)}</td><td>${esc(d.src||'')}${d.pg?', '+esc(d.pg):''}</td>${defs.some(x=>x.quote)?`<td>${d.quote?`“${esc(d.quote)}”`:''}</td>`:''}</tr>`).join('')}</table>`;
+ if(find)b+=H('Phát hiện chính')+para(find);if(iss)b+=H('Vấn đề cần làm rõ')+para(iss);
+ if((M.slides||[]).length)b+=H('Dàn ý trình bày')+M.slides.map((s,i)=>`<h3>Slide ${i+1}. ${esc(s.title)}</h3>${(s.bullets||[]).map(x=>`<p style="margin-left:18pt">• ${esc(x)}</p>`).join('')}${s.note?`<p><i>Lời nói: ${esc(s.note)}</i></p>`:''}`).join('');
+ if(refs.length)b+=`<h2>Tài liệu tham khảo</h2>${refs.map(r=>`<p class="ref">${C.apa(r,{html:1,sent:M.sent})}</p>`).join('')}`;
+ if(!n)b+=`<p>Chưa có phần nào hoàn thành. Hãy chọn bài cho ma trận ở thẻ Bài tập 2 rồi xuất lại.</p>`;return b}
+function bibDocBody(){let t='';try{t=String($('#bibTxt')?.value||S.bibTxt||(D.recs?.length?bibDraft():'')).trim()}catch{}if(!t)return'';return `<h1>TỔNG QUAN NGHIÊN CỨU BẰNG PHÂN TÍCH TRẮC LƯỢNG THƯ MỤC</h1>`+t.split('\n').map(l=>/^\d\.\s/.test(l)||l=='Tài liệu dẫn trong phần này'?`<h2>${esc(l)}</h2>`:l.trim()?`<p${/^-\s/.test(l)?' style="margin-left:18pt"':''}>${esc(l)}</p>`:'').join('')}
+/* one Word file with every finished part of Chapter 2, in the order a thesis chapter is read */
+async function allDocBody(){const parts=[],imgs=[];const add=(t,b)=>{if(b)parts.push([t,b])};
+ if(D.recs?.length)add('Quy trình tìm kiếm và sàng lọc (PRISMA)',`<h1>QUY TRÌNH TÌM KIẾM VÀ SÀNG LỌC TÀI LIỆU</h1>${S.search?.q?`<p>${esc(searchPara())}</p>`:''}<p>${esc(prismaText())}</p>`);
+ add('Tổng quan trắc lượng thư mục',bibDocBody());
+ {const x=await dcDocBody();if(!/Chưa có bước nào hoàn thành/.test(x.body)){add('Bài tập 1: Mô hình nghiên cứu và đề cương',x.body);imgs.push(...x.imgs)}}
+ {const M=S.mt;if(mtRecs().length||(M.defs||[]).some(d=>d.c&&d.d))add('Bài tập 2: Ma trận tổng quan và định nghĩa',mtDocBody())}
+ if(S.lk?.out){try{const x=await lkDocBody();add('Lược khảo bài báo thực nghiệm',x.body);imgs.push(...x.imgs)}catch(e){console.warn(e)}}
+ if(!parts.length)return null;
+ const cover=`<p style="text-align:center;margin-top:120pt;font-size:12pt">NGHIÊN CỨU SINH – CHƯƠNG 2</p><h1 style="text-align:center">TỔNG QUAN TÀI LIỆU</h1>${S.dc.ti?`<p style="text-align:center;font-size:14pt"><b>${esc(S.dc.ti)}</b></p>`:''}<p style="text-align:center">Bản tổng hợp ngày ${new Date().toLocaleDateString('vi-VN')}</p><h2>Nội dung</h2>${parts.map((p,i)=>`<p>${i+1}. ${esc(p[0])}</p>`).join('')}`;
+ return{body:cover+parts.map(p=>PB+p[1]).join(''),imgs,n:parts.length}}
 
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,id=t.dataset.id;
@@ -2079,7 +2093,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]
  else if(a=='bib-copy')copyText($('#bibTxt').value,'Đã chép bản nháp');
  else if(a=='bib-reset'){if(S.bibTxt&&!await ask('Tạo lại bản nháp?','Phần bạn đã sửa trong bản nháp sẽ được thay bằng bản tạo từ số liệu hiện tại.'))return;S.bibTxt='';persist();rOver()}
  else if(a=='bib-doc'&&!String($('#bibTxt')?.value||S.bibTxt||'').trim())toast('Chưa có bản nháp tổng quan trắc lượng: tải dữ liệu thư mục ở thẻ Nhập và gộp trước');
- else if(a=='bib-doc')saveDoc('tong-quan-trac-luong.doc','Tổng quan trắc lượng thư mục',`<h1>TỔNG QUAN NGHIÊN CỨU BẰNG PHÂN TÍCH TRẮC LƯỢNG THƯ MỤC</h1>`+String($('#bibTxt')?.value||S.bibTxt||'').split('\n').map(l=>/^\d\.\s/.test(l)||l=='Tài liệu dẫn trong phần này'?`<h2>${esc(l)}</h2>`:l.trim()?`<p${/^-\s/.test(l)?' style="margin-left:18pt"':''}>${esc(l)}</p>`:'').join(''));
+ else if(a=='bib-doc')saveDoc('tong-quan-trac-luong.doc','Tổng quan trắc lượng thư mục',bibDocBody());
  else if(a=='bib-ai')bibAI();
  else if(a=='lk-run'){if(!LKX.t){lkAuto=true;$('#flk')?.click();return}if(S.lk.out&&!await ask('Phân tích lại bài báo?','Kết quả và phần bạn đã sửa ở dưới sẽ được thay bằng kết quả mới của AI.'))return;runLk()}
  else if(a=='lk-blank'){if(!S.lk.out)S.lk.out=lkNorm({title:LKX.name||S.lk.name||''});if(!S.lk.out.th.length)S.lk.out.th.push(tplFor('lk.out.th'));if(!S.lk.out.hyp.length)S.lk.out.hyp.push(tplFor('lk.out.hyp'));OPEN.set('lk.out.hyp.0',true);persist();rLk()}
@@ -2114,6 +2128,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]
  else if(a=='mt-find'){if((S.mt.find||S.mt.issues)&&!await ask('Tạo lại từ ma trận?','Phần “Phát hiện chính” và “Vấn đề cần làm rõ” bạn đã viết sẽ được thay.'))return;const f=mtFind();S.mt.find=f.find;S.mt.issues=f.issues;persist();rMt()}
  else if(a=='mt-slides')slidesAI();
  else if(a=='mt-doc')saveDoc('bai-tap-2-ma-tran-tong-quan.doc','Bài tập 2',mtDocBody());
+ else if(a=='all-doc'){const x=await allDocBody();if(!x){toast('Chưa có phần nào để xuất: hãy làm ít nhất một bước ở các thẻ');return}await saveDoc('chuong-2-tong-quan-tai-lieu.doc','Chương 2. Tổng quan tài liệu',x.body,x.imgs);toast(`Đã xuất Word trọn bộ gồm ${x.n} phần đã làm`)}
  else if(a=='mt-print')printDoc('Bài tập 2',mtDocBody())});
 let tRs;addEventListener('resize',()=>{clearTimeout(tRs);tRs=setTimeout(()=>{if(view=='luoc-khao'&&S.lk.out)putModel('lkModel',modelSpec(S.lk.out.hyp),'lk');if(view=='de-cuong')putModel('dcModel',dcSpec(),'dc')},200)});
 

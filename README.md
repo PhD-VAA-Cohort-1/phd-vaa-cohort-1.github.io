@@ -29,6 +29,8 @@ Công cụ trên web giúp nghiên cứu sinh chuẩn bị dữ liệu cho một
 | **Ba nút tải riêng** | Ở đầu trang: Tải dữ liệu thư mục; Tải kết quả Biblioshiny / VOSviewer (bảng Excel/CSV, tệp map và network .txt/.json, mạng Pajek .net); Tải bài báo PDF. Các thẻ sau ghi rõ dữ liệu đang dùng và có đường dẫn về thẻ đã tải để tải dữ liệu mới. |
 | **Hướng dẫn từng thẻ** | Mỗi thẻ có khung “cách dùng” với các bước, nút tải tệp và cách thẻ đó trình bày bằng chứng; ẩn được khi đã quen. |
 | **PRISMA và xuất** | Nút **Xuất Excel** và **Xuất PowerPoint** luôn có ở đầu trang. Excel mở đầu bằng trang “Tổng hợp” đối chiếu từng yêu cầu của đề bài; PowerPoint là bài trình bày đủ 4 phần (trắc lượng, lược khảo, Bài tập 1, Bài tập 2) kèm biểu đồ, sơ đồ mô hình, ma trận và APA 7. Sơ đồ PRISMA 2020 tự cập nhật. Xuất WoS .txt (dùng cho VOSviewer, Bibliometrix), Scopus .csv, RIS (Zotero, EndNote), Excel tổng hợp và tệp dự án .json. |
+| **Word trọn bộ Chương 2** | Nút **Xuất Word trọn bộ** ở đầu trang và trong khung tiến độ mỗi thẻ: một tệp Word có trang bìa, mục lục, rồi lần lượt PRISMA, tổng quan trắc lượng, Bài tập 1 (kèm hình mô hình), Bài tập 2 và lược khảo. Chỉ gồm các phần đã làm, không có ô trống hay dấu ngoặc vuông. Word của từng thẻ cũng chỉ xuất phần đã làm. |
+| **Dễ dùng cho mọi người** | Đủ 9 thẻ luôn hiện, có đánh số thứ tự và số bước đã xong; nút “Bỏ qua, tới nội dung chính” cho người dùng bàn phím; mọi ô nhập có nhãn cho trình đọc màn hình; độ tương phản đạt chuẩn WCAG AA; nút đủ lớn để bấm trên điện thoại. |
 
 ## AI: dùng Google Gemini miễn phí
 
