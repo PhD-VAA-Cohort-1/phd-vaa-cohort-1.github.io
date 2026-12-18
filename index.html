@@ -118,6 +118,7 @@ svg.net .dim{opacity:.13}
 .topr{flex-wrap:wrap}.upg{display:inline-flex;gap:6px;flex-wrap:wrap}.aibtn.up{background:rgba(255,255,255,.24)}
 .stp{list-style:none;padding:0;margin:8px 0 0;counter-reset:st}.stp li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--hi)}.stp li p{margin:2px 0 6px}.stp .sn{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--pri2);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--pri2)}.stp li.ok .sn{background:var(--pri2);color:#fff}.btn.sm{padding:5px 10px;min-height:32px;font-size:13px}
 .sug{border:1px solid var(--accf);background:var(--accbg);border-radius:10px;padding:10px 14px;margin:10px 0}.sug pre.draft{max-height:260px;overflow:auto}.sugf{margin:6px 0}.aib{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;align-items:center}.chip{border:1px solid var(--hi);background:#fff;border-radius:99px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}.chip span{color:var(--mute);font-size:11px}
+.stprog{border:1px solid var(--hi);border-radius:10px;padding:10px 14px;margin:0 0 12px;background:#fff}.pl{list-style:none;margin:8px 0 0;padding:0}.pl li{display:flex;gap:10px;padding:6px 0;border-top:1px dashed var(--hi)}.pl .pk{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid var(--mute);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--mute)}.pl li.ok .pk{background:var(--pos,#1a7f4b);border-color:var(--pos,#1a7f4b);color:#fff}.pl li.ok>div>span:first-child{color:var(--mute)}.pa{gap:6px;margin-top:4px;align-items:center}.chkl{display:inline-flex;gap:4px;align-items:center;cursor:pointer}.gaps{border:1px solid #e3b341;background:#fff8e6;border-radius:10px;padding:10px 14px;margin:0 0 12px}.gaps h3{margin:0 0 4px}.gapb{border-top:1px dashed #e3b341;padding-top:6px;margin-top:6px}.gapb ul{margin:4px 0;padding-left:20px}.gapb li{margin:2px 0;line-height:1.45}.gapb li .link{padding:0 4px}nav.tabs a .tk{font-size:12px;opacity:.85}nav.tabs a .tk.done{color:#7be0a5;font-weight:700;opacity:1}
 .mgr{margin:8px 0;border:1px solid var(--hi);border-radius:8px;padding:8px 12px}.mgr summary{cursor:pointer}.dcside{position:sticky;top:10px;align-self:start}.dcdraft{max-height:62vh;overflow:auto;border:1px solid var(--hi);border-radius:8px;padding:6px 14px;font-size:14px;background:#fff}.dcdraft h4{margin:10px 0 4px;font-size:15px}.dcdraft h5{margin:8px 0 2px;font-size:13px}.dcdraft p{margin:4px 0}.dcdraft ul,.dcdraft ol{margin:4px 0;padding-left:20px}.dsec{border-bottom:1px dashed var(--hi);padding-bottom:6px}.stp li.skip .sn{border-color:var(--mute);color:var(--mute)}.modal .card.ho{max-width:780px;max-height:92vh;overflow:auto}
 .guide{display:flex;gap:20px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;background:var(--pritint);border:1px solid var(--hi);border-left:5px solid var(--pri2);border-radius:12px;padding:14px 18px;margin:0 0 18px}.guide h2{margin:0 0 6px;font-size:18px}.guide ol{margin:0;padding-left:20px}.guide li{margin:2px 0}.gact{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:220px}
 .bsr{border-top:1px solid var(--hi);padding-top:12px;margin-top:12px}.mev{font-size:12px;line-height:1.4;margin-top:4px;color:var(--mute)}.mev .pill{font-size:10px;padding:1px 6px}
@@ -568,7 +569,7 @@ let SM=null,DL=null,aiCtl=null,ftCtl=null,busy=false;const FTX=new Map;let roMap
 const DB={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open('xuong-tong-quan',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
  async get(k){const db=await this.open();return new Promise((ok,no)=>{const x=db.transaction('kv').objectStore('kv').get(k);x.onsuccess=()=>ok(x.result);x.onerror=()=>no(x.error)})},
  async set(k,v){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}};
-let tSave;function persist(){clearTimeout(tSave);tSave=setTimeout(async()=>{try{await DB.set('p',S);$('#saveState').textContent='Đã lưu trong trình duyệt lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}catch{$('#saveState').textContent='Trình duyệt không cho lưu: hãy xuất tệp dự án'}},500)}
+let tSave;function persist(){clearTimeout(tPg);tPg=setTimeout(()=>{try{rProg()}catch(e){}},300);clearTimeout(tSave);tSave=setTimeout(async()=>{try{await DB.set('p',S);$('#saveState').textContent='Đã lưu trong trình duyệt lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}catch{$('#saveState').textContent='Trình duyệt không cho lưu: hãy xuất tệp dự án'}},500)}
 
 function toast(msg,undo){const d=document.createElement('div');d.innerHTML=`<span>${esc(msg)}</span>`;if(undo){const b=document.createElement('button');b.textContent='Hoàn tác';b.onclick=()=>{undo();d.remove()};d.append(b)}$('#toast').append(d);setTimeout(()=>d.remove(),undo?8000:3800)}
 function ask(title,body){return new Promise(ok=>{$('#mTitle').textContent=title;$('#mBody').textContent=body;$('#modal').classList.add('on');const done=v=>{$('#modal').classList.remove('on');$('#mOk').onclick=$('#mNo').onclick=null;ok(v)};$('#mOk').onclick=()=>done(true);$('#mNo').onclick=()=>done(false);$('#mOk').focus()})}
@@ -786,15 +787,15 @@ const KLAB={minute:'đang giới hạn số lượt mỗi phút',overload:'đang
 function waitOnline(signal,ms){return new Promise((ok,no)=>{if(navigator.onLine)return ok();const t=setTimeout(done,ms);function done(){clearTimeout(t);removeEventListener('online',done);ok()}addEventListener('online',done);signal?.addEventListener('abort',()=>{clearTimeout(t);removeEventListener('online',done);no({code:'cancelled'})},{once:true})})}
 async function callTO(p,model,key,prompt,signal,ms){const ac=new AbortController();let to=false;const t=setTimeout(()=>{to=true;ac.abort()},ms);const fw=()=>ac.abort();signal?.addEventListener('abort',fw,{once:true});
  try{return await callProv(p,model,key,prompt,ac.signal)}catch(e){if(to&&!signal?.aborted)throw{timeout:true,message:'quá thời gian chờ'};throw e}finally{clearTimeout(t);signal?.removeEventListener('abort',fw)}}
-async function llm(prompt,signal){LASTP=prompt;if(HANDOFF){if(PASTE==null||PASTED)throw{code:'cancelled'};PASTED=true;let v=parseJSON(PASTE);if(v==null&&PI[CURK]?.ask)v={text:PASTE};if(v==null)throw{code:'invalid_json'};return v}const p=curProv();
- if(p=='claude-page'){if(!SM)throw{code:'no_ai'};return SM.json(prompt,{signal,modelTier:'default'})}
+async function llm(prompt,signal){LASTP=prompt;if(HANDOFF){if(PASTE==null||PASTED)throw{code:'cancelled'};PASTED=true;let v=parseJSON(PASTE);if(v==null&&PI[CURK]?.ask)v={text:PASTE};if(v==null)throw{code:'invalid_json'};return aiClean(v,prompt)}const p=curProv();
+ if(p=='claude-page'){if(!SM)throw{code:'no_ai'};return aiClean(await SM.json(prompt,{signal,modelTier:'default'}),prompt)}
  const key=KEYS.get(p);if(!key)throw{code:'no_key'};const first=curModel(p),G=p=='gemini';
  const chain=G?gemChain(first):[first];let mi=0,tries=0,fix=false,listed=false,last=null,lk='';const N=PROV[p].name;
  for(let guard=0;guard<60;guard++){const model=chain[mi];
   if(!model){if(G&&!listed){listed=true;await gemModels(key);const more=gemChain(first).filter(m=>!chain.includes(m));if(more.length){chain.push(...more);toast(`Thử thêm ${more.length} mô hình Gemini khác…`);continue}}break}
   await pace(p,signal);let kind,e0;
   try{const txt=await callTO(p,model,key,fix?prompt+'\n\nQUAN TRỌNG: chỉ trả về MỘT đối tượng JSON hợp lệ đúng định dạng trên, không thêm chữ, không dùng ```.':prompt,signal,G?240000:180000);
-   const v=parseJSON(txt);if(v!=null){const pc=PACE[p];if(pc&&pc.gap>pc.base)pc.gap=Math.max(pc.base,Math.round(pc.gap*.8));if(G){LASTM=model==first?'':model;aiPill()}return v}
+   const v=parseJSON(txt);if(v!=null){const pc=PACE[p];if(pc&&pc.gap>pc.base)pc.gap=Math.max(pc.base,Math.round(pc.gap*.8));if(G){LASTM=model==first?'':model;aiPill()}return aiClean(v,prompt)}
    kind='json';e0={code:'invalid_json',message:'trả lời không đúng JSON'}}
   catch(e){if(signal?.aborted||e?.code=='cancelled'||e?.name=='AbortError')throw{code:'cancelled'};e0=e;kind=errKind(e)}
   last=e0;lk=kind;
@@ -1051,7 +1052,7 @@ const b64u=s=>{const by=new TextEncoder().encode(s);let o='';for(let i=0;i<by.le
 const para=s=>lines(s).map(l=>/^[-•*]\s*/.test(l)?`<p style="margin:0 0 4pt 18pt">• ${esc(l.replace(/^[-•*]\s*/,''))}</p>`:`<p>${esc(l)}</p>`).join('');
 const DOCCSS=`body{font-family:"Times New Roman",serif;font-size:13pt;line-height:1.5}h1{font-size:16pt;text-align:center}h2{font-size:14pt;margin-top:14pt}h3{font-size:13pt}p{margin:0 0 6pt;text-align:justify}table{border-collapse:collapse;width:100%}td,th{border:1px solid #777;padding:3pt 5pt;font-size:11pt;vertical-align:top;text-align:left}th{background:#E6E9E8}.cap{text-align:center;font-style:italic;font-size:11pt}.ref{padding-left:36pt;text-indent:-36pt}`;
 const PB='<br clear="all" style="page-break-before:always">';
-async function saveDoc(name,title,body,imgs=[]){imgs=imgs.filter(Boolean);
+async function saveDoc(name,title,body,imgs=[]){body=htmlNoPH(body);imgs=imgs.filter(Boolean);
  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${DOCCSS}</style></head><body>${body.replace(/<img data-img="(\w+)"[^>]*>/g,(x,id)=>{const im=imgs.find(i=>i.id==id);return im?`<img src="file:///C:/ncs/${id}.png" width="${Math.round(im.w*.72)}" height="${Math.round(im.h*.72)}">`:''})}</body></html>`;
  const B='----=_NCS_'+Date.now().toString(36),wr=x=>x.replace(/.{1,76}/g,'$&\r\n');
  let o=`MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="${B}"; type="text/html"\r\n\r\n--${B}\r\nContent-Type: text/html; charset="utf-8"\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///C:/ncs/doc.htm\r\n\r\n${wr(b64u(html))}\r\n`;
@@ -1066,7 +1067,8 @@ let BIB=null,bibSig='';
 function bibData(){const cuts=String(S.cuts||'').split(/[,;\s]+/).map(Number).filter(Boolean);const sig=D.inc.length+'|'+D.inc.map(r=>r.id).join('').length+'|'+cuts.join(',');if(BIB&&sig==bibSig)return BIB;bibSig=sig;
  const net=C.cooc(C.kwSets(D.inc),36,2);const cu=cuts.length?cuts:C.autoCuts(D.inc);BIB={net,cl:C.clusters(net),tt:C.trendTopics(D.inc),cuts:cu,auto:!cuts.length,ev:C.evolution(D.inc,cu)};return BIB}
 const QL={motor:['Chủ đề động lực','Motor themes','Trung tâm cao, phát triển tốt: trục chính của lĩnh vực'],basic:['Chủ đề nền tảng','Basic themes','Trung tâm cao nhưng còn ít phát triển: nền chung, nhiều dư địa'],niche:['Chủ đề chuyên biệt','Niche themes','Phát triển sâu nhưng ít kết nối với phần còn lại'],emerging:['Chủ đề mới nổi hoặc suy giảm','Emerging or declining themes','Trung tâm thấp, phát triển thấp: cần xem xu hướng năm để biết đang nổi hay đang lụi']};
-function searchPara(){const s=S.search||{},o=S.opt;const dbs=S.files.map(f=>f.fmt);const db=s.db||C.uniq(dbs).join(' và ')||'[cơ sở dữ liệu]';
+function searchPara(){return cleanGaps(searchPara0(),(GAPT.sp=[]))}
+function searchPara0(){const s=S.search||{},o=S.opt;const dbs=S.files.map(f=>f.fmt);const db=s.db||C.uniq(dbs).join(' và ')||'[cơ sở dữ liệu]';
  const crit=[o.y0||o.y1?`năm xuất bản ${o.y0||'…'}–${o.y1||'nay'}`:'',o.xdt.length?`loại bỏ ${o.xdt.join(', ')}`:'',o.xla.length?`loại ngôn ngữ ${o.xla.join(', ')}`:'',o.abs?'bắt buộc có tóm tắt':'',o.black?`loại ${lines(o.black).length} tạp chí trong danh sách loại trừ`:''].filter(Boolean);
  return `Dữ liệu được truy xuất từ ${db}${s.date?` ngày ${s.date}`:''}${s.q?` với chuỗi tìm kiếm ${s.q}`:' [bổ sung chuỗi tìm kiếm]'}${s.field?` trên ${s.field}`:''}. ${S.files.length?`Có ${S.files.length} tệp được nhập (${S.files.map(f=>`${f.name}: ${f.n} bản ghi`).join('; ')}).`:''} Tiêu chí lựa chọn: ${crit.join('; ')||'[bổ sung tiêu chí]'}${o.query?`; nội dung phải khớp truy vấn chủ đề (${lines(o.query).map(l=>'('+l.split(',').map(x=>x.trim()).join(' OR ')+')').join(' AND ')})`:''}.${s.note?' '+s.note:''}`}
 /* ---------- evidence helpers: who supports each statement ---------- */
@@ -1123,12 +1125,12 @@ function guideHTML(v){const G={
  const hid=(S.hideGuide||[]).includes(v);if(hid)return `<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="link" data-act="guide" data-id="${v}">Hiện hướng dẫn</button></div>`;
  return `<div class="guide"><div><h2>${G[0]}</h2><ol>${G[1].map(s=>`<li>${s}</li>`).join('')}</ol>${G[3]?`<p class="small mute" style="margin:4px 0 0">${G[3]}</p>`:''}<p class="small" style="margin:6px 0 0"><b>Bằng chứng:</b> ${G[4]}</p></div>
  <div class="gact">${G[2].map(([a,id,l,p])=>a=='pick'&&id=='fin2'&&S.files.length&&v!='nhap'?`<a class="btn ghost" href="#nhap" style="text-align:center">Tải dữ liệu mới ở thẻ Nhập và gộp</a>`:`<button class="btn ${p?'acc':'ghost'}" data-act="${a}" ${id?`data-id="${id}"`:''}>${l}</button>`).join('')}<button class="link" data-act="guide" data-id="${v}">Ẩn hướng dẫn</button></div></div>`}
-function rGuide(){const g=$('#guide');if(g)g.innerHTML=srcStrip(view)+guideHTML(view)+promptsHTML(view)}
+function rGuide(){const g=$('#guide');if(g)g.innerHTML=srcStrip(view)+`<div id="pgBox">${progHTML(view)+gapsHTML(view)}</div>`+guideHTML(view)+promptsHTML(view);navProg()}
 
 /* ---------- file intake for every format ---------- */
 async function readXlsx(f){for(let i=0;i<50&&!window.XLSX;i++)await new Promise(r=>setTimeout(r,200));if(!window.XLSX)throw new Error('xlsx');const wb=window.XLSX.read(await f.arrayBuffer());
  const names=wb.SheetNames.includes('Giữ lại')&&wb.SheetNames.includes('Tổng hợp')?['Giữ lại']:wb.SheetNames;return names.map(n=>C.fromRows(window.XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:false}),wb.SheetNames.length>1?n:'')).filter(Boolean)}
-function openProject(j,name){const bak=S;S={...fresh(),...j};delete S.app;delete S.v;S.dc={...fresh().dc,...S.dc};S.mt={...fresh().mt,...S.mt};S.lk={...fresh().lk,...S.lk,st:''};mapSig='';sel=null;update();toast('Đã mở dự án '+name,()=>{S=bak;update()})}
+function openProject(j,name){const bak=S;S={...fresh(),...j};delete S.app;delete S.v;S.dc={...fresh().dc,...S.dc};S.mt={...fresh().mt,...S.mt};S.lk={...fresh().lk,...S.lk,st:''};migrateNoPH();mapSig='';sel=null;update();toast('Đã mở dự án '+name,()=>{S=bak;update()})}
 async function addFiles(list){let n=0,tb=0;for(const f of list){try{
   if(/\.(rdata|rda|rds)$/i.test(f.name)){await ask('Tệp R cần chuyển sang Excel','Trình duyệt không đọc được tệp .RData/.rds. Trong RStudio chạy: library(bibliometrix); load("'+f.name+'"); openxlsx::write.xlsx(M, "M.xlsx"), rồi tải M.xlsx lên đây. Trong Biblioshiny: Data → Export a bibliometrix file → Excel.');continue}
   let res=[];if(/\.xlsx?$/i.test(f.name))res=await readXlsx(f);else{const p=C.parse(f.name,await f.text());if(p.project){openProject(p.project,f.name);continue}res=p.table?[p.table]:[{kind:'recs',label:p.fmt,recs:p.recs||[]}]}
@@ -1220,7 +1222,7 @@ Rules:
 "model":{"description":"","level_of_analysis":"","method":""}}`,
   desc:()=>`toàn văn bài đang chọn${LKX.t?' ('+LKX.name+')':''} và danh sách bài trong dữ liệu thư mục`,data:()=>lkData(LKX.t||'[toàn văn bài báo]')},
  dc:{v:'de-cuong',lab:'Viết vấn đề, logic lý thuyết và đề cương 6 phần',run:'Viết bằng AI',t:`You are helping a Vietnamese PhD student in management write Exercise 1 of a literature-review course: a research problem, a preliminary conceptual model grounded in theory, and a 1–2 page literature-review OUTLINE with six fixed parts.
-Write everything in Vietnamese (keep construct and theory names in English). Use ONLY the facts given below and the attached raw data; where something is missing write "[cần bổ sung: ...]" instead of inventing it. Never invent citations, numbers or study counts. Support each claim in the outline with (Author, year) citations from the attached data.
+Write everything in Vietnamese (keep construct and theory names in English). Use ONLY the facts given below and the attached raw data; where something is missing, do NOT invent it and do NOT write placeholders or square brackets in the text: write only what the facts support, and list each missing item as a short Vietnamese phrase in a top-level JSON array "missing". Never invent citations, numbers or study counts. Support each claim in the outline with (Author, year) citations from the attached data.
 - problem: a one-page (about 350–450 words) description of the problem, research object, context and the research questions, as flowing paragraphs followed by the numbered questions.
 - logic: explanation of the level(s) of analysis and the theoretical logic of each hypothesis (about 200 words).
 - p1..p6: the outline parts below, each as headings and bullet lines ("- ") stating the planned content; keep each part 80–160 words.
@@ -1252,7 +1254,7 @@ const fillPH=s=>s.replace(/\{DE_TAI\}/g,S.dc.ti||'(not given)').replace(/\{KHAI_
 function fullPrompt(k,data){CURK=k;return fillPH(pins(k))+'\n'+PI[k].fmt+(data?'\n\n'+data:'')}
 function ftData(t){const fl=fieldsList();return `Fields (use these names exactly as the JSON keys):\n${fl.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\nPaper text (page markers look like [p.3]):\n${t.slice(0,PROV[curProv()].max)}`}
 function lkData(t){const mx=PROV[curProv()].max;const body=t.slice(0,Math.floor(mx*.85));return `Paper text (page markers look like [p.3]):\n${body}\n\n${ctxCorpus(Math.max(2000,Math.min(40000,mx-body.length-20000)))}`}
-function dcData(){const d=S.dc,auto=dcAuto();return `Topic: ${d.ti||'[chưa đặt tên]'}
+function dcData(){const d=S.dc,auto=dcAuto();return `Topic: ${d.ti||'(chưa đặt tên)'}
 Problem notes: ${d.prob||''}
 Research object: ${d.obj||''}
 Context and scope: ${d.ctx||''}
@@ -1319,7 +1321,7 @@ Object.assign(PI,{
 - vấn đề nghiên cứu (350–450 từ): hiện tượng thực tiễn, tính cấp thiết, điều nghiên cứu trước chưa giải thích được; mỗi nhận định về nghiên cứu trước phải dẫn (Tác giả, năm) có trong dữ liệu;
 - đối tượng nghiên cứu; phạm vi và bối cảnh; mục tiêu nghiên cứu;
 - 2–4 câu hỏi nghiên cứu.
-Viết tiếng Việt, giữ tên khái niệm tiếng Anh. Không bịa số liệu, tài liệu hay trích dẫn; thiếu thông tin thì ghi [cần bổ sung: ...].`,
+Viết tiếng Việt, giữ tên khái niệm tiếng Anh. Không bịa số liệu, tài liệu hay trích dẫn; thiếu thông tin thì không viết chỗ trống hay dấu ngoặc vuông trong văn bản; chỉ viết phần có căn cứ và liệt kê phần còn thiếu trong mảng "missing" ở cấp ngoài cùng của JSON (mỗi mục một cụm từ ngắn).`,
   fmt:'Return only JSON: {"title":"","problem":"","object":"","context":"","aim":"","rq":["RQ1. ..."]}',desc:()=>'những gì bạn đã nhập và toàn bộ dữ liệu: '+ctxDesc(),data:()=>dcInputs()+'\n\n'+ctxAll(Math.floor(PROV[curProv()].max*.6))},
  dc_model:{v:'de-cuong',lab:'Bước 2 và 4 · Đề xuất khái niệm, giả thuyết và mô hình',run:'AI đề xuất',t:`Đề xuất mô hình khái niệm sơ bộ cho đề tài của học viên, dựa trên dữ liệu đính kèm (ưu tiên các khái niệm và quan hệ đã có trong bản đồ quan hệ giữa biến):
 - 1 biến phụ thuộc, 3–6 biến độc lập, tối đa 2 biến trung gian, 1–2 biến điều tiết; có thể thêm biến kiểm soát.
@@ -1422,7 +1424,8 @@ async function runLk(){if(!aiReady()){openAI();return}if(busy)return;if(!LKX.t){
  catch(e){S.lk.st='';if(e?.code!='cancelled'){if(SAMPLE_OFF.includes(e?.code)&&curProv()=='claude-page'){SM=null;aiPill()}toast(aiErr(e))}}
  busy=false;xCtl=null;persist();rLk()}
 function lkStats(o){const ev=[...o.th,...o.hyp].flatMap(x=>x.ev);return{n:ev.length,ok:ev.filter(e=>e.m=='exact').length,bad:ev.filter(e=>e.m=='none').length}}
-function lkText(){const o=S.lk.out;if(!o)return'';const thUsed=t=>o.hyp.filter(h=>C.normT(h.th).includes(C.normT(t.name))&&t.name).map(h=>h.id);const q=E=>{const L=(Array.isArray(E)?E:[E]).filter(Boolean).slice(0,2);return L.map((e,i)=>` ${i?'Và':'Bằng chứng: tác giả viết'} “${e.quote}” (${e.loc||'không rõ trang'}${e.m=='exact'?', đã khớp nguyên văn với PDF':e.m=='partial'?', khớp một phần với PDF':''}).`).join('')};
+function lkText(){return cleanGaps(lkText0(),(GAPT.lk=[]))}
+function lkText0(){const o=S.lk.out;if(!o)return'';const thUsed=t=>o.hyp.filter(h=>C.normT(h.th).includes(C.normT(t.name))&&t.name).map(h=>h.id);const q=E=>{const L=(Array.isArray(E)?E:[E]).filter(Boolean).slice(0,2);return L.map((e,i)=>` ${i?'Và':'Bằng chứng: tác giả viết'} “${e.quote}” (${e.loc||'không rõ trang'}${e.m=='exact'?', đã khớp nguyên văn với PDF':e.m=='partial'?', khớp một phần với PDF':''}).`).join('')};
  return [`LƯỢC KHẢO BÀI BÁO THỰC NGHIỆM`,`${o.authors||'[Tác giả]'} (${o.year||'n.d.'}). ${o.title||S.lk.name}. ${o.journal||''}`.trim(),``,
  `1. Lý thuyết được sử dụng`,o.th.length?`Bài báo dựa trên ${o.th.length} lý thuyết: ${o.th.map(t=>`${t.name} (${THR[t.role].toLowerCase()})`).join('; ')}.`:'[Chưa xác định lý thuyết]',
  ...o.th.flatMap((t,i)=>[``,`1.${i+1}. ${t.name}`,`- Nguồn gốc: ${t.auth||'[tác giả đề xuất]'} đề xuất trong ${t.work||'[công trình nền tảng]'}${t.yr?` (${t.yr})`:''}.${t.osrc=='ai'?' [Thông tin nguồn gốc do AI bổ sung từ kiến thức nền: cần kiểm chứng bằng công trình gốc.]':''}`,`- Khái niệm cốt lõi: ${t.concepts||'[bổ sung]'}`,`- Luận điểm cốt lõi: ${t.props||'[bổ sung]'}`,`- Quá trình phát triển:`,...(lines(t.dev).length?lines(t.dev).map(x=>'  + '+x):['  + [bổ sung các công trình tiêu biểu]']),`- Vai trò trong bài: ${t.inpaper||'[bổ sung]'}${thUsed(t).length?` Lý thuyết này làm cơ sở cho ${thUsed(t).join(', ')}.`:''}${q(t.ev)}`]),
@@ -1486,7 +1489,8 @@ function gEdge(a,b){const al=C.parseAlias(S.alias);const ka=C.canon(a,al),kb=C.c
 function gNode(a){const al=C.parseAlias(S.alias);const k=C.canon(a,al);return G.nodes.find(n=>n.k==k)}
 function methFor(rids){const m=new Map;for(const id of rids){const r=D.recs.find(x=>x.id==id);for(const x of methOf(r?.ab||''))m.set(x,(m.get(x)||0)+1)}return[...m].sort((a,b)=>b[1]-a[1])}
 const defOf=n=>{const c=dcCons().find(x=>C.normT(x.n)==C.normT(n));if(c?.def)return c.def;const d=(S.mt.defs||[]).find(x=>C.normT(x.c)==C.normT(n)&&x.d);return d?`${d.d}${d.src?' '+d.src:''}`:''};
-function dcAuto(){const d=S.dc,cons=dcCons(),DV=cons.filter(c=>c.role=='DV'),IV=cons.filter(c=>c.role=='IV'),MM=cons.filter(c=>c.role=='MED'||c.role=='MOD'),CT=cons.filter(c=>c.role=='CTL');
+function dcAuto(){return cleanDeep(dcAuto0(),(GAPT.dc=[]))}
+function dcAuto0(){const d=S.dc,cons=dcCons(),DV=cons.filter(c=>c.role=='DV'),IV=cons.filter(c=>c.role=='IV'),MM=cons.filter(c=>c.role=='MED'||c.role=='MOD'),CT=cons.filter(c=>c.role=='CTL');
  const ys=D.inc.map(r=>r.py).filter(Boolean);const per=ys.length?`${Math.min(...ys)}–${Math.max(...ys)}`:'[giai đoạn]';const ths=C.uniq(cons.map(c=>c.th).concat((d.hyp||[]).map(h=>h.th)).flatMap(x=>String(x||'').split(/[,;]/)).map(x=>x.trim()).filter(Boolean));
  const dvN=DV.map(c=>c.n).join(', ')||'[biến phụ thuộc]',ivN=IV.map(c=>c.n).join(', ')||'[các biến độc lập]';
  const o={};
@@ -1580,7 +1584,7 @@ async function oaEnrich(only){const set=only?new Set(only):null;const recs=(set?
  let nAb=0,nOa=0;for(const r of S.raw){const d=String(r.doi||'').replace(/^https?:\/\/(dx\.)?doi\.org\//,'').toLowerCase();const w=d&&hit.get(d);if(!w)continue;
   if(!String(r.ab||'').trim()){const a=oaAbs(w.abstract_inverted_index);if(a){r.ab=a;nAb++}}r.tc=Math.max(+r.tc||0,+w.cited_by_count||0);
   const u=w.best_oa_location?.pdf_url||w.best_oa_location?.landing_page_url||w.open_access?.oa_url;if(u&&w.open_access?.is_oa){if(!r.oa)nOa++;r.oa=u;r.oaPdf=!!w.best_oa_location?.pdf_url}}
- mapSig='';bibSig='';update();
+ S.done=S.done||{};S.done['nhap.enrich']=true;mapSig='';bibSig='';update();
  const list=D.inc.filter(r=>r.oa&&(!set||set.has(r.id)));const m=oaModal();
  m.innerHTML=`<div class="card ho" role="dialog" aria-modal="true" aria-labelledby="oaT"><h2 id="oaT" style="margin-top:0">Kết quả tra OpenAlex</h2>
  <p>Đã tra ${dois.length} DOI, tìm thấy ${hit.size}. Bổ sung <b>${nAb}</b> tóm tắt còn thiếu, cập nhật số trích dẫn, và có <b>${list.length}</b> bài đọc miễn phí được.</p>
@@ -1592,6 +1596,67 @@ function toBib(recs){const seen={};const e=s=>String(s||'').replace(/[{}]/g,'').
   const f=[['author',(r.au||[]).join(' and ')],['title',r.ti],[ty=='article'?'journal':'booktitle',r.so],['year',r.py||''],['volume',r.vl],['number',r.is],['pages',r.bp?(r.ep&&r.ep!=r.bp?r.bp+'--'+r.ep:r.bp):''],['abstract',r.ab],['keywords',(r.de||[]).join(', ')]].filter(([,v])=>String(v||'').trim()).map(([a,v])=>`  ${a} = {${e(v)}}`);
   if(r.doi)f.push(`  doi = {${String(r.doi).replace(/[{}]/g,'')}}`);if(r.oa)f.push(`  url = {${String(r.oa).replace(/[{}]/g,'')}}`);
   return `@${ty}{${k},\n${f.join(',\n')}\n}`}).join('\n\n')+'\n'}
+
+/* ---------- no bracket placeholders: text stays clean, missing items go to a notice ---------- */
+const PHRE=/\[(?=[^\]\[\n]*[à-ỹđÀ-ỸĐ])[^\]\[\n]{2,140}\]/g;let GAPT={};
+function cleanGaps(s,gaps){if(typeof s!='string'||!s.includes('['))return s;s=s.replace(/\[cần kiểm chứng[^\]]*\]/gi,'(cần kiểm chứng)');const out=[];
+ for(let ln of s.split('\n')){PHRE.lastIndex=0;if(!PHRE.test(ln)){out.push(ln);continue}PHRE.lastIndex=0;
+  const lab=((ln.replace(/<[^>]+>/g,'').match(/^\s*(?:[-+•*]|\d+[.)])?\s*([^:\n\[]{2,70}):/)||[])[1]||'').trim();
+  let mm;const re2=new RegExp(PHRE.source,'g');while((mm=re2.exec(ln))){const m=mm[0];const pre=ln.slice(0,mm.index).replace(/<[^>]+>/g,'').split(/[;.!?]\s/).pop().replace(/^\s*(?:[-+•*]|\d+[.)])?\s*/,'').replace(/[:\s,]+$/,'').trim();
+   let g=m.slice(1,-1).replace(/^(cần bổ sung|bổ sung|chưa có|chưa rõ|xác định|điền|chưa)\s*:?\s*/i,'').replace(/^\.\.\.$|^…$/,'').trim();
+   if(!g||/^(trong bản đồ biến|tiêu chí|chuỗi tìm kiếm)$/i.test(g)||g.split(' ').length<2&&pre)g=(pre.length>2&&pre.length<90?pre:lab)||g;else if(pre&&pre.length<50&&!g.toLowerCase().includes(pre.toLowerCase())&&/^[^:]{2,49}$/.test(pre)&&pre!=lab)g=pre+': '+g;
+   if(g&&g.length>1&&gaps&&!gaps.includes(g))gaps.push(g)}
+  const T=[];let w=ln.replace(new RegExp(PHRE.source,'g'),m=>{T.push(m);return '\u0001'});w=w.split(/(?<=[.!?])\s+/).filter(x=>!/\S\s*\u0001\s*[^\s;.,:)\u0001]/.test(x)).join(' ');
+  const keep=[];for(let sg of w.split(/;\s*/)){if(!sg.includes('\u0001')){keep.push(sg);continue}sg=sg.replace(/\s*\u0001\s*/g,' ').replace(/[\s.,]+$/,'').replace(/\(\s*\)/g,'');
+   if(/:\s*$/.test(sg)){const c=(sg.match(/:/g)||[]).length;if(c>=2)sg=sg.replace(/\s*[^:]{1,60}:\s*$/,'');else if(keep.length)continue}if(sg.trim())keep.push(sg.replace(/\s+$/,''))}
+  ln=keep.reduce((a,x)=>a===null?x:/:\s*$/.test(a)?a.replace(/\s*$/,' ')+x.trim():a+'; '+x.trim(),null)||'';ln=ln.replace(/[ \t]{2,}/g,' ').replace(/\s+([.,;:])/g,'$1');
+  const bare=ln.replace(/<[^>]+>/g,'').trim();if(!bare||/^(?:[-+•*]|\d+[.)])?\s*[.;,]?$/.test(bare)||/^(?:[-+•*]|\d+[.)])?\s*[^:]{1,80}:\s*[.;,]?$/.test(bare)||bare.replace(/^(?:[-+•*]|\d+[.)])\s*/,'').split(/\s+/).length<3)continue;
+  out.push(/[.!?:)]$/.test(bare)||!/[.!?]$/.test(s.split('\n').find(x=>x.includes(T[0]||'\u0002'))||'')?ln:ln+'.')}
+ return out.join('\n')}
+function cleanDeep(v,g){if(typeof v=='string')return cleanGaps(v,g);if(Array.isArray(v))return v.map(x=>cleanDeep(x,g));if(v&&typeof v=='object'){const o={};for(const k in v)o[k]=k=='missing'?v[k]:cleanDeep(v[k],g);return o}return v}
+function htmlNoPH(h){return String(h).replace(/\[cần kiểm chứng[^\]]*\]/gi,'(cần kiểm chứng)').replace(/<(p|li|td|h[1-6])(\s[^>]*)?>([\s\S]*?)<\/\1>/g,(all,t,at,inner)=>{PHRE.lastIndex=0;if(!PHRE.test(inner))return all;PHRE.lastIndex=0;
+ const c=inner.replace(new RegExp(PHRE.source+'\\s*[;,.]?\\s*','g'),'').replace(/[;,]\s*(?=[.;]|$)/g,'').replace(/[ \t]{2,}/g,' ');const bare=c.replace(/<[^>]+>/g,'').trim();
+ if(t!='td'&&(!bare||/^[^:]{0,80}:\s*[.;,]?$/.test(bare)))return '';return `<${t}${at||''}>${c}</${t}>`}).replace(PHRE,'')}
+function addGaps(k,g){S.gaps=S.gaps||{};const old=S.gaps[k]||[];S.gaps[k]=g.length?[...new Set(g.map(x=>String(x).trim()).filter(Boolean))].slice(0,30):[];if(String(old)!=String(S.gaps[k])){persist();setTimeout(rProg,0)}}
+var tPg;function rProg(){const b=$('#pgBox');if(b)b.innerHTML=progHTML(view)+gapsHTML(view);navProg()}
+function gapGo(g){g=g.toLowerCase();return /định nghĩa/.test(g)?['#ma-tran','Mở Bài tập 2 (bảng định nghĩa)']:/chuỗi tìm kiếm|cơ sở dữ liệu|ngày truy xuất|tiêu chí/.test(g)?['#tong-quan','Mở thẻ Trắc lượng (thông tin tìm kiếm)']:/thang đo|đo lường|biến|giả thuyết|lý thuyết|mô hình|cấp độ|điều tiết|trung gian/.test(g)?['dcS4','Đi tới Bước 4']:/tên đề tài|vấn đề nghiên cứu|câu hỏi nghiên cứu|mục tiêu|đối tượng nghiên cứu/.test(g)?['dcS3','Đi tới Bước 3']:['dcS5','Đi tới Bước 5']}
+const GAPV={'dc-auto':['de-cuong','Khung đề cương tạo từ dữ liệu','dc-ai','Nhờ AI viết lại đề cương']};
+function gapsHTML(v){const rows=[];for(const [k,g] of Object.entries(S.gaps||{})){if(!g?.length)continue;const vv=GAPV[k]?.[0]||PI[k]?.v;if(vv!=v)continue;
+  const lab=GAPV[k]?.[1]||PI[k]?.lab||k;const ai=GAPV[k]?`<button class="btn sm acc" data-act="${GAPV[k][2]}">${GAPV[k][3]}</button>`:PI[k]?`<button class="btn sm acc" data-act="pk-run" data-id="${k}">Nhờ AI làm lại phần này</button>`:'';
+  rows.push(`<div class="gapb"><div class="row" style="justify-content:space-between;align-items:center"><b>${esc(lab)}: còn ${g.length} mục chưa có căn cứ</b><div class="row">${ai}<button class="btn sm ghost" data-act="gap-x" data-id="${esc(k)}">Đã bổ sung xong</button></div></div><ul>${g.map(x=>{const [to,tl]=v=='de-cuong'||to0(x)?gapGo(x):['',''];return `<li>${esc(x)}${to?(to[0]=='#'?` · <a href="${to}">${tl}</a>`:` · <button class="link small" data-act="scroll" data-id="${to}">${tl}</button>`):''}</li>`}).join('')}</ul></div>`)}
+ return rows.length?`<div class="gaps" role="status"><h3>Việc còn thiếu</h3><p class="small mute" style="margin:0 0 6px">Văn bản đã bỏ các chỗ trống. Những mục dưới đây chưa có căn cứ: làm tay ở bước tương ứng, hoặc nhờ AI làm lại.</p>${rows.join('')}</div>`:''}
+const to0=x=>/định nghĩa|chuỗi tìm kiếm/.test(String(x).toLowerCase());
+
+/* ---------- progress: every step ticks when done (by hand or by AI); the next unfinished step is suggested ---------- */
+const TABN={nhap:'Nhập và gộp','sang-loc':'Sàng lọc','tong-quan':'Trắc lượng','ban-do':'Bản đồ biến','toan-van':'Toàn văn AI','luoc-khao':'Lược khảo','de-cuong':'Bài tập 1','ma-tran':'Bài tập 2',prisma:'PRISMA và xuất'};
+function stepsOf(v){const o=S.opt||{},s=S.search||{},d=S.dc||{},M=S.mt||{};const B=(a,id,l,cls)=>({a,id,l,cls});const AI=k=>B('pk-run',k,'Nhờ AI làm','acc');
+ if(v=='nhap')return[['Tải dữ liệu thư mục (hoặc tìm bài trên OpenAlex)',S.files.length&&!S.demo,[B('pick','fin2','Tải tệp'),B('oa-open','','Tìm trên OpenAlex')]],['Bổ sung tóm tắt thiếu, số trích dẫn, PDF miễn phí',S.done?.['nhap.enrich'],[B('oa-enrich','','Tra OpenAlex')],1]];
+ if(v=='sang-loc')return[['Đặt tiêu chí: năm, loại tài liệu, ngôn ngữ, truy vấn chủ đề',!!(o.y0||o.y1||(o.xdt||[]).length||(o.xla||[]).length||o.query),[]],['Rà danh sách, giữ hoặc loại thủ công',Object.keys(S.ov||{}).length>0,[]]];
+ if(v=='tong-quan')return[['Ghi cơ sở dữ liệu, ngày truy xuất, chuỗi tìm kiếm',!!(s.db&&s.q&&s.date),[B('hash','de-cuong','AI gợi ý chuỗi tìm kiếm (Bài tập 1)')]],['Tải kết quả Biblioshiny/VOSviewer để đối chiếu',(S.bsr||[]).length>0,[B('pick','fbs','Tải kết quả')],1],['Hoàn thiện bản nháp tổng quan trắc lượng',String(S.bibTxt||'').trim().length>300,[AI('bib')]]];
+ if(v=='ban-do')return[['Trích quan hệ giữa các biến bằng AI',(S.rels||[]).some(r=>r.by=='ai'),[B('ai','','Trích bằng AI','acc')]],['Hỏi AI diễn giải bản đồ',!!S.ans?.['ask_ban-do'],[AI('ask_ban-do')],1]];
+ if(v=='toan-van'){const o2=S.ft.filter(x=>x.out);return[['Tải bài báo PDF',S.ft.length>0,[B('pick','fpaper','Tải PDF')]],['AI đọc và điền phiếu toàn văn',o2.length>0,[AI('ft')]],['Mở từng phiếu, kiểm tra trích dẫn và xác nhận',o2.length>0&&o2.every(x=>x.out.ok),[]]]}
+ if(v=='luoc-khao')return[['Tải bài báo và để AI phân tích',!!S.lk?.out,[B('lk-run','','Tải bài và phân tích','acc')]],['Kiểm tra lý thuyết, giả thuyết và trích dẫn',false,[B('lk-verify','','Đối chiếu trích dẫn')]],['Xuất Word',S.done?.['luoc-khao.doc'],[B('lk-doc','','Xuất Word')]]];
+ if(v=='de-cuong'){const cons=dcCons(),hyp=(d.hyp||[]).filter(h=>h.from&&h.to),w1=words([d.ti,d.prob,d.obj,d.ctx,d.aim,d.rq].join(' ')),n6=OUTL.filter(([k])=>String(d.out?.[k]||'').trim().length>40).length;
+  return[['Bước 1. Dữ liệu làm căn cứ',S.files.length&&!S.demo,[B('pick','fin2','Tải tệp'),AI('dc_search')],1],['Bước 2. Từ khoá đề tài, chọn khái niệm',cons.length>0,[B('scroll','dcS2','Làm tay'),AI('dc_model')]],['Bước 3. Vấn đề và câu hỏi nghiên cứu (Sản phẩm 1)',w1>=250,[B('scroll','dcS3','Làm tay'),AI('dc_prob')]],['Bước 4. Khái niệm, giả thuyết, sơ đồ (Sản phẩm 2)',cons.some(c=>c.role=='DV')&&cons.some(c=>c.role=='IV')&&hyp.length>0,[B('scroll','dcS4','Làm tay'),AI('dc_model')]],['Bước 5. Đề cương 6 phần (Sản phẩm 3)',n6==6,[B('scroll','dcS5','Làm tay'),B('dc-ai','','Nhờ AI viết','acc')]]].map((x,i)=>{if(!x[1]&&S.dc.skip?.[i+1])x[4]='skip';return x})}
+ if(v=='ma-tran'){const R=mtRecs(),cells=M.cells||{},defs=M.defs||[],cons=dcCons();const filled=R.length?R.reduce((a,r)=>a+MCOLS.filter(([k])=>String(cells[r.id]?.[k]||'').trim()).length,0)/(R.length*MCOLS.length):0;
+  return[['Chọn 6–8 bài 2022–2026',R.length>=6&&R.length<=8&&R.every(r=>r.py>=2022&&r.py<=2026),[B('oa-open','2022','Tìm thêm bài trên OpenAlex')]],['Điền ma trận tổng quan (≥ 80% ô)',filled>=.8,[B('mt-upn','','Tải PDF để AI điền'),B('mt-ai','','AI điền từ tóm tắt','acc')]],['Định nghĩa mỗi khái niệm kèm nguồn',cons.length?cons.every(c=>defs.some(x=>C.normT(x.c)==C.normT(c.n)&&x.d)):defs.some(x=>x.d),[B('mt-def-ai','','Nhờ AI làm','acc')]],['Danh mục tài liệu tham khảo APA 7',apaList().length>=6,[]],['Phát hiện chính và vấn đề cần làm rõ',String(M.find||'').length>40&&String(M.issues||'').length>20,[B('mt-find','','Nhờ AI làm','acc')]]]}
+ if(v=='prisma')return[['Xuất Excel hoặc PowerPoint',S.done?.['prisma.exp'],[B('exp-xlsx','','Xuất Excel'),B('exp-pptx','','Xuất PowerPoint')]]];return[]}
+function stepState(v){return stepsOf(v).map((x,i)=>{const key=v+'#'+i,man=!!S.done?.[key];return{lab:x[0],auto:!!x[1],man,done:!!x[1]||man,acts:x[2]||[],opt:!!x[3],skip:x[4]=='skip',key}})}
+function tabDone(v){const st=stepState(v).filter(x=>!x.opt);return st.length>0&&st.every(x=>x.done||x.skip)}
+function progHTML(v){const st=stepState(v);if(!st.length)return'';const req=st.filter(x=>!x.opt),n=req.filter(x=>x.done||x.skip).length;const nx=st.find(x=>!x.done&&!x.skip&&!x.opt);
+ const nextTab=VIEWS.slice(VIEWS.indexOf(v)+1).find(t=>!tabDone(t));
+ const btn=x=>x.a=='hash'?`<a class="btn sm ghost" href="#${x.id}">${x.l}</a>`:`<button class="btn sm ${x.cls||'ghost'}" data-act="${x.a}" ${x.id?`data-id="${esc(x.id)}"`:''}>${x.l}</button>`;
+ return `<div class="stprog" role="region" aria-label="Tiến độ thẻ này"><div class="row" style="justify-content:space-between;align-items:center"><b>Tiến độ ${esc(TABN[v])}: ${n}/${req.length} bước bắt buộc</b>${n==req.length?`<span class="pill in">Xong thẻ này</span>${nextTab?` <a href="#${nextTab}">Đi tiếp: ${esc(TABN[nextTab])} →</a>`:''}`:nx?`<span class="small">Nên làm tiếp: <b>${esc(nx.lab)}</b></span>`:''}</div>
+ <ol class="pl">${st.map(x=>`<li class="${x.done?'ok':x.skip?'skip':''}"><span class="pk" aria-hidden="true">${x.done?'✓':x.skip?'–':'○'}</span><div><span>${esc(x.lab)}${x.opt?' <span class="tag">tuỳ chọn</span>':''}</span> <span class="small mute">${x.auto?'đã xong':x.man?'bạn đã đánh dấu xong':x.skip?'đã bỏ qua':'chưa làm'}</span>
+  ${x.auto?'':`<div class="row pa">${x.done?'':x.acts.map(btn).join('')}<label class="small chkl"><input type="checkbox" data-act="step-done" data-id="${x.key}" ${x.man?'checked':''}> Tôi đã làm xong bước này</label></div>`}</div></li>`).join('')}</ol></div>`}
+function navProg(){document.querySelectorAll('nav.tabs a[data-v]').forEach(a=>{const v=a.dataset.v,st=stepState(v).filter(x=>!x.opt);if(!st.length)return;const n=st.filter(x=>x.done||x.skip).length;let t=a.querySelector('.tk');if(!t){t=document.createElement('span');t.className='tk';a.append(t)}
+ t.textContent=n==st.length?' ✓':` ${n}/${st.length}`;t.classList.toggle('done',n==st.length);a.title=n==st.length?'Đã xong mọi bước bắt buộc':`Đã xong ${n}/${st.length} bước bắt buộc`})}
+function aiClean(v,prompt){const g=[];const out=cleanDeep(v,g);if(Array.isArray(v?.missing))g.push(...v.missing.map(x=>typeof x=='string'?x:x?.what||x?.item||x?.text||'').filter(Boolean));
+ const P=String(prompt||'');let k=CURK&&PI[CURK]&&P.includes(fillPH(pins(CURK)).slice(0,80))?CURK:'';if(!k)k=Object.keys(PI).find(x=>{try{return P.includes(fillPH(pins(x)).slice(0,80))}catch{return false}})||'';if(k)addGaps(k,g);return out}
+function migrateNoPH(){try{const take=(k,v)=>{const g=[];const o=cleanDeep(v,g);if(g.length)addGaps(k,g);return o};
+ if(S.dc?.out)S.dc.out=take('dc',S.dc.out);if(S.lk?.out)S.lk.out=take('lk',S.lk.out);if(S.bibTxt)S.bibTxt=take('bib',S.bibTxt);
+ if(S.mt){for(const f of ['cells','defs','find','issues'])if(S.mt[f])S.mt[f]=take('mt',S.mt[f])}
+ if(S.ans)for(const k in S.ans)S.ans[k]=take(k,S.ans[k])}catch(e){}}
 
 function dcKwHits(){const kws=String(S.dc.kw||'').split(/[,;\n]/).map(x=>x.trim().toLowerCase()).filter(x=>x.length>1);if(!kws.length)return null;
  const hit=t=>kws.some(k=>t.toLowerCase().includes(k));const nodes=G.nodes.filter(n=>hit(n.label)||hit(n.k)).sort((a,b)=>b.n-a.n).slice(0,15);
@@ -1644,7 +1709,7 @@ function rDc(){if(view!='de-cuong')return;const d=S.dc;const cons=d.cons||[],hyp
   <label class="fld" style="margin-top:14px">Giải thích cấp độ phân tích và logic lý thuyết${ta('dc.logic',d.logic,'',150)}</label><button class="btn ghost" data-act="dc-logic">Tạo đoạn giải thích từ mô hình</button></div>
  <div class="card" id="dcS5" style="margin-top:20px"><div class="row" style="justify-content:space-between;align-items:end"><div><h2>Bước 5. Sản phẩm 3: Đề cương tổng quan tài liệu</h2><p class="mute" style="margin:0">Sáu phần theo đúng cấu trúc đề bài. Đề cương thể hiện đề mục và nội dung dự kiến, dài 1–2 trang (khoảng 500–1.000 từ). Hiện có ${w3} từ.</p></div>
   <div class="row"><button class="btn ghost" data-act="dc-auto">Tạo khung từ dữ liệu</button><button class="btn acc" data-act="dc-ai" ${busy?'disabled':''}>Viết bằng AI</button><button class="link small" data-act="pk-open" data-id="dc">xem, sửa prompt</button><button class="btn ghost" data-act="stop" ${busy?'':'hidden'}>Dừng</button></div></div>
-  <p class="small mute">“Tạo khung từ dữ liệu” lấy số nghiên cứu, chiều tác động và phương pháp từ bản đồ biến, định nghĩa từ Bài tập 2; chỗ thiếu được đánh dấu [bổ sung]. “Viết bằng AI” chỉ dùng các dữ kiện đó và nội dung bạn nhập.</p>
+  <p class="small mute">“Tạo khung từ dữ liệu” lấy số nghiên cứu, chiều tác động và phương pháp từ bản đồ biến, định nghĩa từ Bài tập 2; mục nào chưa có căn cứ được liệt kê ở khung “Việc còn thiếu” đầu trang, văn bản không để chỗ trống. “Viết bằng AI” chỉ dùng các dữ kiện đó và nội dung bạn nhập.</p>
   ${OUTL.map(([k,t,hint])=>`<div class="olp"><h3>${t}</h3><p class="small mute">${hint}</p>${ta('dc.out.'+k,d.out[k],'',150)}</div>`).join('')}</div>`;
  putModel('dcModel',dcSpec(),'dc');dcDraftRefresh()}
 async function dcDocBody(){const d=S.dc;const im=await modelImg(dcSpec(),'dc1');const cons=dcCons();
@@ -1748,6 +1813,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]
  if(a=='sug-use'||a=='sug-use-all'){const j=S.dc.sug?.dc_prob;if(!j)return;const M={title:'ti',problem:'prob',object:'obj',context:'ctx',aim:'aim',rq:'rq'};const val=f=>Array.isArray(j[f])?j[f].join('\n'):String(j[f]||'');
   const fs=a=='sug-use'?[id.split('|')[0]]:Object.keys(M).filter(f=>val(f).trim());if(fs.some(f=>String(S.dc[M[f]]||'').trim())&&!await ask('Thay nội dung đã viết?','Ô đã có nội dung sẽ được thay bằng gợi ý của AI.'))return;fs.forEach(f=>{S.dc[M[f]]=val(f)});persist();rDc();toast('Đã điền vào Sản phẩm 1; hãy đọc lại và sửa');return}
  if(a=='sug-model'){if(id=='replace'&&(S.dc.cons||[]).length&&!await ask('Thay mô hình hiện tại?','Khái niệm và giả thuyết hiện có sẽ được thay bằng đề xuất của AI.'))return;applySugModel(id);return}
+ if(a=='step-done'){S.done=S.done||{};S.done[id]=!S.done[id];if(!S.done[id])delete S.done[id];persist();render();return}
+ if(a=='gap-x'){S.gaps=S.gaps||{};S.gaps[id]=[];persist();render();toast('Đã xoá nhắc việc');return}
+ if(/^lk-(verify|doc|copy|print)$/.test(a)&&!S.lk?.out){toast('Chưa có kết quả lược khảo. Bấm “Tải bài và phân tích” trước.');return}
+ if(a=='lk-doc'||a=='exp-xlsx'||a=='exp-pptx'){S.done=S.done||{};S.done[a=='lk-doc'?'luoc-khao.doc':'prisma.exp']=true;persist()}
  if(a=='clear-raw'||a=='reimport'){const re=a=='reimport';if(!S.raw.length&&re){$('#fin2').click();return}
   if(!await ask(re?'Xoá dữ liệu thô rồi nhập lại?':'Xoá dữ liệu thô?',`Sẽ xoá ${S.raw.length} bản ghi từ ${S.files.length} tệp, các lựa chọn giữ/loại thủ công và quan hệ biến trích từ tóm tắt. Vẫn giữ: bài làm Bài tập 1 và 2, prompt đã sửa, bài báo PDF và phiếu toàn văn, kết quả Biblioshiny/VOSviewer, tiêu chí sàng lọc.${re?' Sau khi xoá, cửa sổ chọn tệp sẽ mở để bạn nhập dữ liệu mới.':''}`))return;
   const bak=structuredClone(S);S.raw=[];S.files=[];S.ov={};S.rels=(S.rels||[]).filter(r=>String(r.rid||'').startsWith('ft:')||r.by=='fulltext');S.demo=false;sel=null;mapSig='';bibSig='';update();
@@ -1850,13 +1919,13 @@ function loadPptx(){const add=src=>new Promise((ok,no)=>{const s=document.create
  return pptxP||(pptxP=(async()=>{try{await add('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js')}catch{await add('https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js')}if(!window.PptxGenJS)throw new Error('no lib');return window.PptxGenJS})().catch(e=>{pptxP=null;throw e}))}
 const tr=(s,n)=>{s=String(s??'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1).trimEnd()+'…':s};
 const trL=(s,n,k)=>lines(s).slice(0,k).map(l=>tr(l.replace(/^[-•*]\s*/,''),n));
-async function buildDeck(){const P=await loadPptx();const px=new P();px.layout='LAYOUT_WIDE';px.title=S.dc.ti||'Tổng quan tài liệu';px.author='NCS VAA k1';
+async function buildDeck(){const P=await loadPptx();const px=new P();{const _as=px.addSlide.bind(px);px.addSlide=(...a)=>{const sl=_as(...a);const _t=sl.addText.bind(sl);sl.addText=(t,o)=>_t(typeof t=='string'?cleanGaps(t):Array.isArray(t)?t.map(r=>r&&typeof r.text=='string'?{...r,text:cleanGaps(r.text)}:r):t,o);return sl}}px.layout='LAYOUT_WIDE';px.title=S.dc.ti||'Tổng quan tài liệu';px.author='NCS VAA k1';
  const F='Arial',G1='00433D',G2='0F5C55',AC='C87A19',INK='191C1C',MU='3F4947',BG='F8FAF9',LO='EEF2F1';
  let no=0;const W=13.33;
  const slide=(title,sec)=>{const s=px.addSlide();no++;s.background={color:BG};s.addShape(px.ShapeType.rect,{x:0,y:0,w:W,h:.9,fill:{color:G1},line:{color:G1}});
   s.addText(title,{x:.45,y:.12,w:10.6,h:.66,fontFace:F,fontSize:24,bold:true,color:'FFFFFF',valign:'middle',fit:'shrink'});if(sec)s.addText(sec,{x:10.9,y:.12,w:2.1,h:.66,fontFace:F,fontSize:11,color:'9ED8CF',align:'right',valign:'middle'});
   s.addText(String(no),{x:12.4,y:7.05,w:.6,h:.3,fontFace:F,fontSize:10,color:MU,align:'right'});return s};
- const bul=(s,arr,o={})=>{const a=arr.filter(Boolean);if(!a.length)return;const fs=o.fs||(a.join(' ').length>900?13:a.join(' ').length>550?15:17);
+ const bul=(s,arr,o={})=>{const a=arr.map(x=>typeof x=='string'?cleanGaps(x):x).filter(x=>x&&!(typeof x=='string'&&/^[^:]{1,80}:\s*$/.test(x.trim())));if(!a.length)return;const fs=o.fs||(a.join(' ').length>900?13:a.join(' ').length>550?15:17);
   s.addText(a.map(t=>({text:t,options:{bullet:o.nob?false:{indent:16},breakLine:true,paraSpaceAfter:6}})),{x:o.x??.5,y:o.y??1.15,w:o.w??12.3,h:o.h??5.8,fontFace:F,fontSize:fs,color:INK,valign:'top'})};
  const sect=(t,sub)=>{const s=px.addSlide();no++;s.background={color:G1};s.addText(t,{x:.8,y:2.6,w:11.7,h:1.2,fontFace:F,fontSize:36,bold:true,color:'FFFFFF'});if(sub)s.addText(sub,{x:.8,y:3.8,w:11.7,h:1,fontFace:F,fontSize:18,color:'9ED8CF'});};
  const table=(s,head,rows,colW,o={})=>{const fs=o.fs||11;s.addTable([head.map(h=>({text:h,options:{bold:true,color:'FFFFFF',fill:{color:G2}}})),...rows.map((r,i)=>r.map(c=>({text:String(c??''),options:{fill:{color:i%2?'FFFFFF':LO}}})))],
@@ -1919,7 +1988,7 @@ async function buildDeck(){const P=await loadPptx();const px=new P();px.layout='
  /* Part 3 */
  if(hasDc){sect('Phần 3. Bài tập 1: Mô hình nghiên cứu và đề cương',d.ti);
   {const s=slide('Vấn đề và câu hỏi nghiên cứu','Bài tập 1');bul(s,[`Vấn đề: ${tr(d.prob,420)||'[bổ sung]'}`,`Đối tượng: ${tr(d.obj,160)||'[bổ sung]'}`,`Phạm vi và bối cảnh: ${tr(d.ctx,160)||'[bổ sung]'}`,d.aim?`Mục tiêu: ${tr(d.aim,200)}`:''],{w:7.4});
-   s.addShape(px.ShapeType.roundRect,{x:8.1,y:1.15,w:4.8,h:5.6,rectRadius:.1,fill:{color:LO},line:{color:'BEC9C6'}});s.addText([{text:'Câu hỏi nghiên cứu',options:{bold:true,fontSize:15,color:G1,breakLine:true,paraSpaceAfter:8}},...(lines(d.rq).length?lines(d.rq).slice(0,6).map(q=>({text:tr(q,170),options:{fontSize:13,breakLine:true,paraSpaceAfter:6}})):[{text:'[bổ sung]',options:{fontSize:13}}])],{x:8.3,y:1.3,w:4.4,h:5.3,fontFace:F,color:INK,valign:'top'})}
+   s.addShape(px.ShapeType.roundRect,{x:8.1,y:1.15,w:4.8,h:5.6,rectRadius:.1,fill:{color:LO},line:{color:'BEC9C6'}});s.addText([{text:'Câu hỏi nghiên cứu',options:{bold:true,fontSize:15,color:G1,breakLine:true,paraSpaceAfter:8}},...(lines(d.rq).length?lines(d.rq).slice(0,6).map(q=>({text:tr(q,170),options:{fontSize:13,breakLine:true,paraSpaceAfter:6}})):[{text:'',options:{fontSize:13}}])],{x:8.3,y:1.3,w:4.4,h:5.3,fontFace:F,color:INK,valign:'top'})}
   {const s=slide('Mô hình khái niệm sơ bộ','Bài tập 1');const okImg=await img(dcSpec(),'pk2',{s,x:.45,y:1.1,w:8.4,h:5.7});
    bul(s,trL(d.logic||dcLogic(),170,7),{x:okImg?9.05:.5,w:okImg?3.9:12.3,fs:12});s.addNotes(d.logic||dcLogic())}
   for(let i=0;i<6;i+=3){const s=slide('Đề cương tổng quan tài liệu'+(i?' (tiếp)':''),'Bài tập 1');OUTL.slice(i,i+3).forEach(([k,t],j)=>{const x=.45+j*4.2;
@@ -1974,10 +2043,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]
  else if(a=='bib-ai')bibAI();
  else if(a=='lk-run'){if(!LKX.t){lkAuto=true;$('#flk')?.click();return}if(S.lk.out&&!await ask('Phân tích lại bài báo?','Kết quả và phần bạn đã sửa ở dưới sẽ được thay bằng kết quả mới của AI.'))return;runLk()}
  else if(a=='lk-blank'){if(!S.lk.out)S.lk.out=lkNorm({title:LKX.name||S.lk.name||''});if(!S.lk.out.th.length)S.lk.out.th.push(tplFor('lk.out.th'));if(!S.lk.out.hyp.length)S.lk.out.hyp.push(tplFor('lk.out.hyp'));OPEN.set('lk.out.hyp.0',true);persist();rLk()}
- else if(a=='lk-verify'){lkVerify();persist();rLk();const s=lkStats(S.lk.out);toast(`Đã đối chiếu: ${s.ok}/${s.n} trích dẫn khớp nguyên văn`)}
- else if(a=='lk-copy')copyText(lkText(),'Đã chép bản nháp lược khảo');
- else if(a=='lk-doc'){const x=await lkDocBody();saveDoc('luoc-khao-bai-bao.doc','Lược khảo bài báo thực nghiệm',x.body,x.imgs)}
- else if(a=='lk-print'){const x=await lkDocBody();printDoc('Lược khảo bài báo thực nghiệm',x.body,x.imgs)}
+ else if(a=='lk-verify'){if(!S.lk?.out)return;lkVerify();persist();rLk();const s=lkStats(S.lk.out);toast(`Đã đối chiếu: ${s.ok}/${s.n} trích dẫn khớp nguyên văn`)}
+ else if(a=='lk-copy'&&S.lk?.out)copyText(lkText(),'Đã chép bản nháp lược khảo');
+ else if(a=='lk-doc'){if(!S.lk?.out)return;const x=await lkDocBody();saveDoc('luoc-khao-bai-bao.doc','Lược khảo bài báo thực nghiệm',x.body,x.imgs)}
+ else if(a=='lk-print'){if(!S.lk?.out)return;const x=await lkDocBody();printDoc('Lược khảo bài báo thực nghiệm',x.body,x.imgs)}
  else if(a=='dc-from-map'){const k=$('#dcDv')?.value||dcBestDV();if(!k){toast('Bản đồ biến chưa có quan hệ nào. Sang thẻ Bản đồ biến bấm “Trích bằng AI”, hoặc dùng nút “AI đề xuất khái niệm và mô hình”.');return}if((S.dc.cons||[]).length&&!await ask('Thay mô hình hiện tại?','Danh sách khái niệm và giả thuyết hiện có sẽ được thay bằng mô hình dựng từ bản đồ biến.'))return;
   const lab=x=>G.nodes.find(n=>n.k==x)?.label||x;const th=x=>[...(G.nodes.find(n=>n.k==x)?.th||[])].sort((a,b)=>b[1]-a[1])[0]?.[0]||'';const dv=lab(k);
   const ins=G.edges.filter(e=>e.to==k&&e.kind=='dir').sort((a,b)=>b.n-a.n).slice(0,5),mods=G.edges.filter(e=>e.to==k&&e.kind=='mod').sort((a,b)=>b.n-a.n).slice(0,2);
@@ -1988,7 +2057,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-act]
  else if(a=='dc-from-lk'){const o=S.lk.out;if(!o){if(await ask('Chưa có bài lược khảo','Nút này lấy mô hình (khái niệm, giả thuyết, lý thuyết) từ một bài báo thực nghiệm đã lược khảo. Sang thẻ Lược khảo bài báo để chọn tệp PDF ngay bây giờ?')){location.hash='luoc-khao';setTimeout(()=>$('[data-act=lk-run]')?.click(),400)}return}if((S.dc.cons||[]).length&&!await ask('Thay mô hình hiện tại?','Danh sách khái niệm và giả thuyết hiện có sẽ được thay bằng mô hình của bài đã lược khảo.'))return;
   const sp=modelSpec(o.hyp);modelSVG(sp,800,true);S.dc.cons=sp.nodes.map(n=>({n:n.label,role:n.role,lvl:'Cá nhân',th:'',def:''}));S.dc.hyp=o.hyp.map(h=>({id:h.id,from:h.from,to:h.to,med:h.med,mod:h.mod,sign:h.sign=='ns'?'?':h.sign,th:h.th,logic:h.arg}));persist();rDc();toast('Đã lấy mô hình từ bài lược khảo')}
  else if(a=='dc-logic'){if(String(S.dc.logic||'').trim()&&!await ask('Thay đoạn giải thích?','Đoạn bạn đã viết sẽ được thay bằng đoạn tạo từ mô hình.'))return;S.dc.logic=dcLogic();persist();rDc()}
- else if(a=='dc-auto'){if(OUTL.some(([k])=>String(S.dc.out[k]||'').trim())&&!await ask('Tạo lại khung đề cương?','Nội dung hiện có trong 6 phần sẽ được thay bằng khung tạo từ dữ liệu.'))return;S.dc.out=dcAuto();persist();rDc();toast('Đã tạo khung 6 phần; điền các chỗ [bổ sung]')}
+ else if(a=='dc-auto'){if(OUTL.some(([k])=>String(S.dc.out[k]||'').trim())&&!await ask('Tạo lại khung đề cương?','Nội dung hiện có trong 6 phần sẽ được thay bằng khung tạo từ dữ liệu.'))return;S.dc.out=dcAuto();addGaps('dc-auto',GAPT.dc||[]);persist();render();toast(GAPT.dc?.length?`Đã tạo khung 6 phần. Còn ${GAPT.dc.length} mục chưa có căn cứ: xem khung “Việc còn thiếu” ở đầu trang`:'Đã tạo khung 6 phần')}
  else if(a=='dc-ai'){if(OUTL.some(([k])=>String(S.dc.out[k]||'').trim())&&!await ask('Để AI viết lại đề cương?','Nội dung hiện có trong 6 phần và đoạn giải thích mô hình sẽ được thay bằng bản AI viết.'))return;runDcAI()}
  else if(a=='dc-use-prob'){S.dc.prob=S.dc.probAI;delete S.dc.probAI;persist();rDc()}
  else if(a=='dc-doc'){const x=await dcDocBody();saveDoc('bai-tap-1-mo-hinh-de-cuong.doc','Bài tập 1',x.body,x.imgs)}
@@ -2010,7 +2079,7 @@ let tRs;addEventListener('resize',()=>{clearTimeout(tRs);tRs=setTimeout(()=>{if(
 
 /* boot */
 (async()=>{let saved=null;try{saved=await DB.get('p')}catch{}
- if(saved&&Array.isArray(saved.raw)&&(saved.raw.length||saved.ft?.length)){S={...fresh(),...saved,opt:{...fresh().opt,...saved.opt},ai:{...fresh().ai,...saved.ai}};if(S.ai.prov=='claude-page'&&!window.claude)S.ai.prov='gemini';S.ft.forEach(x=>{if(x.st!='xong'&&x.st!='lỗi')x.st='chờ'});S.lk={...fresh().lk,...S.lk,st:''};S.dc={...fresh().dc,...S.dc};S.mt={...fresh().mt,...S.mt};S.search={...fresh().search,...S.search}}else{loadDemo();compute();demoPick()}
+ if(saved&&Array.isArray(saved.raw)&&(saved.raw.length||saved.ft?.length)){S={...fresh(),...saved,opt:{...fresh().opt,...saved.opt},ai:{...fresh().ai,...saved.ai}};if(S.ai.prov=='claude-page'&&!window.claude)S.ai.prov='gemini';S.ft.forEach(x=>{if(x.st!='xong'&&x.st!='lỗi')x.st='chờ'});S.lk={...fresh().lk,...S.lk,st:''};S.dc={...fresh().dc,...S.dc};S.mt={...fresh().mt,...S.mt};S.search={...fresh().search,...S.search};migrateNoPH()}else{loadDemo();compute();demoPick()}
  compute();rPipe();$('#demoNote').hidden=!S.demo;go();aiPill();
  if(window.claude?.use){
   window.claude.use('downloads').then(x=>{DL=x??null}).catch(()=>{});
